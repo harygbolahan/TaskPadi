@@ -1,10 +1,11 @@
+/* eslint-disable react-refresh/only-export-components */
 import * as React from "react"
 import { Toast } from "@base-ui/react/toast"
 import { cva, type VariantProps } from "class-variance-authority"
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { toastManager } from "@/lib/toast-manager"
+import { toastManager } from "@/lib/ToastManager"
 
 const toastVariants = cva(
   "group pointer-events-auto relative flex w-full items-start gap-3 rounded-lg border p-4 shadow-lg transition-all data-[starting-style]:translate-y-1 data-[starting-style]:opacity-0 data-[ending-style]:translate-x-2 data-[ending-style]:opacity-0",

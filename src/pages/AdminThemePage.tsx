@@ -5,10 +5,10 @@ import {
   THEME_COLOR_TOKENS,
   THEME_PRESETS,
   useAdminTheme,
-} from "@/components/admin-theme-provider"
-import { ColorField } from "@/components/admin/color-field"
-import { Button } from "@/components/ui/button"
-import { toast } from "@/lib/toast-manager"
+} from "@/components/AdminThemeProvider"
+import { ColorField } from "@/components/admin/ColorField"
+import { Button } from "@/components/ui/Button"
+import { toast } from "@/lib/ToastManager"
 import { cn } from "@/lib/utils"
 
 export function AdminThemePage() {

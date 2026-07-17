@@ -3,10 +3,10 @@ import { createRoot } from "react-dom/client"
 
 import "./index.css"
 import App from "./App.tsx"
-import { AdminThemeProvider } from "@/components/admin-theme-provider.tsx"
-import { ConfirmDialogProvider } from "@/components/confirm-dialog-provider.tsx"
-import { ThemeProvider } from "@/components/theme-provider.tsx"
-import { Toaster } from "@/components/ui/toast.tsx"
+import { AdminThemeProvider } from "@/components/AdminThemeProvider.tsx"
+import { ConfirmDialogProvider } from "@/components/ConfirmDialogProvider.tsx"
+import { ThemeProvider } from "@/components/ThemeProvider.tsx"
+import { Toaster } from "@/components/ui/Toast.tsx"
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

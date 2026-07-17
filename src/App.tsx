@@ -1,79 +1,58 @@
-import * as React from "react"
+import { BrowserRouter, Route, Routes } from "react-router-dom"
 
-import { Button } from "@/components/ui/button"
-import { AdminThemePage } from "@/pages/admin-theme-page"
-import { ShowcasePage } from "@/pages/showcase-page"
-import { cn } from "@/lib/utils"
-
-type View = "home" | "showcase" | "admin"
-
-const NAV_ITEMS: { view: View; label: string }[] = [
-  { view: "home", label: "Home" },
-  { view: "showcase", label: "Showcase" },
-  { view: "admin", label: "Admin Theme" },
-]
-
-function Nav({
-  view,
-  onChange,
-}: {
-  view: View
-  onChange: (view: View) => void
-}) {
-  return (
-    <nav className="flex items-center gap-1 border-b border-border px-6 py-3">
-      <span className="mr-4 font-heading text-sm font-semibold">Task Farm</span>
-      {NAV_ITEMS.map((item) => (
-        <button
-          key={item.view}
-          type="button"
-          onClick={() => onChange(item.view)}
-          className={cn(
-            "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-            view === item.view
-              ? "bg-primary/10 text-primary"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground"
-          )}
-        >
-          {item.label}
-        </button>
-      ))}
-    </nav>
-  )
-}
-
-function HomeView() {
-  return (
-    <div className="flex min-h-[60vh] p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>
-            Check out the <span className="font-medium">Showcase</span> page for
-            toasts and modals, or <span className="font-medium">Admin Theme</span>{" "}
-            to customize colors live.
-          </p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
-  )
-}
+import { AppShellLayout } from "@/components/layout/AppShellLayout"
+import { LandingPage } from "@/pages/LandingPage"
+import { ShowcasePage } from "@/pages/ShowcasePage"
+import { AdminThemePage } from "@/pages/AdminThemePage"
+import { NotFoundPage } from "@/pages/NotFoundPage"
+import { LoginPage } from "@/pages/auth/LoginPage"
+import { RegisterPage } from "@/pages/auth/RegisterPage"
+import { VerifyEmailPage } from "@/pages/auth/VerifyEmailPage"
+import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage"
+import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage"
+import { ChangePasswordPage } from "@/pages/auth/ChangePasswordPage"
+import { DashboardPage } from "@/pages/DashboardPage"
+import { TaskMarketplacePage } from "@/pages/TaskMarketplacePage"
+import { TaskDetailPage } from "@/pages/TaskDetailPage"
+import { MyTasksPage } from "@/pages/MyTasksPage"
+import { WalletPage } from "@/pages/WalletPage"
+import { WithdrawalsPage } from "@/pages/WithdrawalsPage"
+import { ReferralsPage } from "@/pages/ReferralsPage"
+import { AchievementsPage } from "@/pages/AchievementsPage"
+import { NotificationsPage } from "@/pages/NotificationsPage"
+import { ProfilePage } from "@/pages/ProfilePage"
 
 export function App() {
-  const [view, setView] = React.useState<View>("home")
-
   return (
-    <div className="min-h-svh">
-      <Nav view={view} onChange={setView} />
-      {view === "home" ? <HomeView /> : null}
-      {view === "showcase" ? <ShowcasePage /> : null}
-      {view === "admin" ? <AdminThemePage /> : null}
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/showcase" element={<ShowcasePage />} />
+        <Route path="/admin/theme" element={<AdminThemePage />} />
+
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/change-password" element={<ChangePasswordPage />} />
+
+        <Route element={<AppShellLayout />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/tasks" element={<TaskMarketplacePage />} />
+          <Route path="/tasks/:taskId" element={<TaskDetailPage />} />
+          <Route path="/my-tasks" element={<MyTasksPage />} />
+          <Route path="/wallet" element={<WalletPage />} />
+          <Route path="/withdrawals" element={<WithdrawalsPage />} />
+          <Route path="/referrals" element={<ReferralsPage />} />
+          <Route path="/achievements" element={<AchievementsPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 

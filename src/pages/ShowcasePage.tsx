@@ -1,8 +1,8 @@
 import * as React from "react"
 
-import { THEME_COLOR_TOKENS } from "@/components/admin-theme-provider"
-import { confirm, confirmDelete } from "@/components/confirm-dialog-provider"
-import { Button } from "@/components/ui/button"
+import { THEME_COLOR_TOKENS } from "@/components/AdminThemeProvider"
+import { confirm, confirmDelete } from "@/components/ConfirmDialogProvider"
+import { Button } from "@/components/ui/Button"
 import {
   Dialog,
   DialogClose,
@@ -12,8 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { toast } from "@/lib/toast-manager"
+} from "@/components/ui/Dialog"
+import { toast } from "@/lib/ToastManager"
 
 function Section({
   title,

@@ -31,7 +31,7 @@ export const THEME_COLOR_TOKENS: {
 ]
 
 export const DEFAULT_HEX_FALLBACKS: Record<ThemeColorToken, string> = {
-  primary: "#171717",
+  primary: "#f2540c",
   secondary: "#f5f5f5",
   accent: "#f5f5f5",
   destructive: "#e7000b",
@@ -51,6 +51,14 @@ export const THEME_PRESETS: ThemePreset[] = [
   {
     name: "Default",
     colors: {},
+  },
+  {
+    name: "Task Farm",
+    colors: {
+      primary: "#f2540c",
+      secondary: "#fff3ec",
+      accent: "#ffe4d3",
+    },
   },
   {
     name: "Ocean",
