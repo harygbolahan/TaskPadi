@@ -76,7 +76,7 @@ function Toaster() {
   return (
     <Toast.Provider toastManager={toastManager} limit={5}>
       <Toast.Portal>
-        <Toast.Viewport className="fixed top-0 right-0 z-100 flex w-full max-w-sm flex-col gap-2 p-4 outline-none sm:top-4 sm:right-4">
+        <Toast.Viewport className="pointer-events-none fixed top-0 right-0 z-100 flex w-full max-w-sm flex-col gap-2 p-4 outline-none sm:top-4 sm:right-4">
           <ToastList />
         </Toast.Viewport>
       </Toast.Portal>

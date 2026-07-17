@@ -2,42 +2,49 @@ import { Link, NavLink, Outlet } from "react-router-dom"
 import { Bell } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/Avatar"
+import { ThemeToggle } from "@/components/ThemeToggle"
 import { SIDEBAR_NAV_ITEMS } from "@/data/SidebarNavItems"
 import { cn } from "@/lib/utils"
 
 export function AppShellLayout() {
   return (
     <div className="flex min-h-svh">
-      <aside className="sticky top-0 flex h-svh w-16 shrink-0 flex-col items-center gap-2 border-r border-border py-4">
-        <Link
-          to="/"
-          className="mb-4 flex size-9 items-center justify-center rounded-lg bg-primary font-heading text-sm font-semibold text-primary-foreground"
-        >
-          TF
+      <aside
+        id="sidebar"
+        className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col gap-1 border-r border-border p-4 md:flex"
+      >
+        <Link to="/" className="mb-6 flex items-center gap-2 px-2">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary font-heading text-sm font-semibold text-primary-foreground">
+            TF
+          </span>
+          <span className="font-heading text-base font-semibold">Task Farm</span>
         </Link>
+
         {SIDEBAR_NAV_ITEMS.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
-            title={item.label}
             className={({ isActive }) =>
               cn(
-                "flex size-10 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
                 isActive && "bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary"
               )
             }
           >
-            <item.icon className="size-5" />
+            <item.icon className="size-5 shrink-0" />
+            {item.label}
           </NavLink>
         ))}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-border px-6 py-3">
-          <Link to="/" className="font-heading text-sm font-semibold">
+          <Link to="/" className="font-heading text-sm font-semibold md:hidden">
             Task Farm
           </Link>
+          <span className="hidden md:block" />
           <div className="flex items-center gap-4">
+            <ThemeToggle />
             <NavLink
               to="/notifications"
               className="relative text-muted-foreground hover:text-foreground"

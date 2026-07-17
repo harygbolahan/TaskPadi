@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 
 import { Card } from "@/components/ui/Card"
+import { ThemeToggle } from "@/components/ThemeToggle"
 
 export function AuthLayout({
   title,
@@ -14,7 +15,11 @@ export function AuthLayout({
   footer?: React.ReactNode
 }) {
   return (
-    <div className="flex min-h-svh items-center justify-center bg-muted/30 px-6 py-12">
+    <div className="relative flex min-h-svh items-center justify-center bg-muted/30 px-6 py-12">
+      <div className="absolute top-6 right-6">
+        <ThemeToggle />
+      </div>
+
       <div className="w-full max-w-sm">
         <Link
           to="/"
