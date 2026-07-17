@@ -38,6 +38,7 @@ import {
   type WithdrawalStatus,
 } from "@/data/Withdrawals"
 import { WALLET_SUMMARY } from "@/data/Wallet"
+import { formatCurrency } from "@/lib/currency"
 import { toast } from "@/lib/ToastManager"
 
 const STATUS_VARIANT: Record<WithdrawalStatus, "default" | "secondary" | "destructive"> = {
@@ -76,7 +77,7 @@ export function WithdrawalsPage() {
                   type="number"
                   min={MINIMUM_WITHDRAWAL}
                   step="0.01"
-                  placeholder={`Min. $${MINIMUM_WITHDRAWAL}`}
+                  placeholder={`Min. ${formatCurrency(MINIMUM_WITHDRAWAL)}`}
                   required
                 />
               </div>
@@ -106,9 +107,9 @@ export function WithdrawalsPage() {
 
         <Card className="rounded-2xl bg-primary p-5 text-primary-foreground">
           <p className="text-sm opacity-80">Available to withdraw</p>
-          <p className="mt-2 text-3xl font-semibold">${WALLET_SUMMARY.balance.toFixed(2)}</p>
+          <p className="mt-2 text-3xl font-semibold">{formatCurrency(WALLET_SUMMARY.balance)}</p>
           <p className="mt-1 text-xs opacity-80">
-            Minimum withdrawal ${MINIMUM_WITHDRAWAL.toFixed(2)}
+            Minimum withdrawal {formatCurrency(MINIMUM_WITHDRAWAL)}
           </p>
         </Card>
       </div>
@@ -187,28 +188,36 @@ export function WithdrawalsPage() {
         <div className="p-5 pb-0">
           <h2 className="font-heading text-lg font-medium">Withdrawal history</h2>
         </div>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Amount</TableHead>
-              <TableHead>Bank</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Date</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {WITHDRAWAL_HISTORY.map((withdrawal) => (
-              <TableRow key={withdrawal.id}>
-                <TableCell className="font-medium">${withdrawal.amount.toFixed(2)}</TableCell>
-                <TableCell className="text-muted-foreground">{withdrawal.bank}</TableCell>
-                <TableCell>
-                  <Badge variant={STATUS_VARIANT[withdrawal.status]}>{withdrawal.status}</Badge>
-                </TableCell>
-                <TableCell className="text-muted-foreground">{withdrawal.date}</TableCell>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Amount</TableHead>
+                <TableHead className="hidden sm:table-cell">Bank</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="hidden sm:table-cell">Date</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {WITHDRAWAL_HISTORY.map((withdrawal) => (
+                <TableRow key={withdrawal.id}>
+                  <TableCell className="font-medium whitespace-nowrap">
+                    {formatCurrency(withdrawal.amount)}
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">
+                    {withdrawal.bank}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={STATUS_VARIANT[withdrawal.status]}>{withdrawal.status}</Badge>
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">
+                    {withdrawal.date}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </Card>
     </div>
   )

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Copy, Share2, Users, UserCheck, DollarSign, Percent } from "lucide-react"
+import { Copy, Share2, Users, UserCheck, Coins, Percent } from "lucide-react"
 
 import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/Table"
 import { StatCard } from "@/components/dashboard/StatCard"
 import { REFERRAL_LINK, REFERRAL_SUMMARY, REFERRED_USERS } from "@/data/Referrals"
+import { formatCurrency } from "@/lib/currency"
 import { toast } from "@/lib/ToastManager"
 
 export function ReferralsPage() {
@@ -36,10 +37,10 @@ export function ReferralsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Total referrals" value={String(REFERRAL_SUMMARY.totalReferrals)} icon={Users} highlighted />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Total referrals" value={String(REFERRAL_SUMMARY.totalReferrals)} icon={Users} variant="primary" />
         <StatCard label="Active referrals" value={String(REFERRAL_SUMMARY.activeReferrals)} icon={UserCheck} />
-        <StatCard label="Referral earnings" value={`$${REFERRAL_SUMMARY.totalEarnings.toFixed(2)}`} icon={DollarSign} />
+        <StatCard label="Referral earnings" value={formatCurrency(REFERRAL_SUMMARY.totalEarnings)} icon={Coins} />
         <StatCard label="Commission rate" value={`${REFERRAL_SUMMARY.commissionRate}%`} icon={Percent} />
       </div>
 
@@ -65,30 +66,34 @@ export function ReferralsPage() {
         <div className="p-5 pb-0">
           <h2 className="font-heading text-lg font-medium">Referral history</h2>
         </div>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Joined</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Earned for you</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {REFERRED_USERS.map((user) => (
-              <TableRow key={user.id}>
-                <TableCell className="font-medium">{user.name}</TableCell>
-                <TableCell className="text-muted-foreground">{user.joinedDate}</TableCell>
-                <TableCell>
-                  <Badge variant={user.status === "Active" ? "default" : "outline"}>
-                    {user.status}
-                  </Badge>
-                </TableCell>
-                <TableCell>${user.earned.toFixed(2)}</TableCell>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead className="hidden sm:table-cell">Joined</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Earned for you</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {REFERRED_USERS.map((user) => (
+                <TableRow key={user.id}>
+                  <TableCell className="font-medium">{user.name}</TableCell>
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">
+                    {user.joinedDate}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={user.status === "Active" ? "default" : "outline"}>
+                      {user.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">{formatCurrency(user.earned)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </Card>
     </div>
   )

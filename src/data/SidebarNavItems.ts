@@ -17,14 +17,38 @@ export type SidebarNavItem = {
   icon: LucideIcon
 }
 
-export const SIDEBAR_NAV_ITEMS: SidebarNavItem[] = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutGrid },
-  { to: "/tasks", label: "Tasks", icon: ClipboardList },
-  { to: "/my-tasks", label: "My tasks", icon: ListChecks },
-  { to: "/wallet", label: "Wallet", icon: Wallet },
-  { to: "/withdrawals", label: "Withdrawals", icon: Banknote },
-  { to: "/referrals", label: "Referrals", icon: Users },
-  { to: "/achievements", label: "Achievements", icon: Award },
-  { to: "/notifications", label: "Notifications", icon: Bell },
-  { to: "/profile", label: "Profile", icon: User },
+export type SidebarNavGroup = {
+  label: string
+  items: SidebarNavItem[]
+}
+
+export const SIDEBAR_NAV_GROUPS: SidebarNavGroup[] = [
+  {
+    label: "Main",
+    items: [
+      { to: "/dashboard", label: "Dashboard", icon: LayoutGrid },
+      { to: "/tasks", label: "Tasks", icon: ClipboardList },
+      { to: "/my-tasks", label: "My tasks", icon: ListChecks },
+    ],
+  },
+  {
+    label: "Earnings",
+    items: [
+      { to: "/wallet", label: "Wallet", icon: Wallet },
+      { to: "/withdrawals", label: "Withdrawals", icon: Banknote },
+      { to: "/referrals", label: "Referrals", icon: Users },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      { to: "/achievements", label: "Achievements", icon: Award },
+      { to: "/notifications", label: "Notifications", icon: Bell },
+      { to: "/profile", label: "Profile", icon: User },
+    ],
+  },
 ]
+
+export const SIDEBAR_NAV_ITEMS: SidebarNavItem[] = SIDEBAR_NAV_GROUPS.flatMap(
+  (group) => group.items
+)

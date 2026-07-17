@@ -22,10 +22,10 @@ export const BANK_ACCOUNTS: BankAccount[] = [
 ]
 
 export const WITHDRAWAL_HISTORY: WithdrawalRequest[] = [
-  { id: "WD-104", amount: 50, bank: "GTBank ****1234", status: "Completed", date: "15 Jul 2026" },
-  { id: "WD-103", amount: 30, bank: "GTBank ****1234", status: "Completed", date: "01 Jul 2026" },
-  { id: "WD-102", amount: 20, bank: "Access Bank ****5678", status: "Processing", date: "17 Jul 2026" },
-  { id: "WD-101", amount: 15, bank: "GTBank ****1234", status: "Rejected", date: "20 Jun 2026" },
+  { id: "WD-104", amount: 75_000, bank: "GTBank ****1234", status: "Completed", date: "15 Jul 2026" },
+  { id: "WD-103", amount: 45_000, bank: "GTBank ****1234", status: "Completed", date: "01 Jul 2026" },
+  { id: "WD-102", amount: 30_000, bank: "Access Bank ****5678", status: "Processing", date: "17 Jul 2026" },
+  { id: "WD-101", amount: 22_500, bank: "GTBank ****1234", status: "Rejected", date: "20 Jun 2026" },
 ]
 
-export const MINIMUM_WITHDRAWAL = 10
+export const MINIMUM_WITHDRAWAL = 15_000

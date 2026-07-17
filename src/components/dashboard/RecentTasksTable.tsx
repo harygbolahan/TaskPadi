@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/Table"
 import { TaskStatusBadge } from "@/components/TaskStatusBadge"
 import { RECENT_TASKS } from "@/data/DashboardMock"
+import { formatCurrency } from "@/lib/currency"
 
 export function RecentTasksTable() {
   return (
@@ -16,30 +17,38 @@ export function RecentTasksTable() {
       <div className="flex items-center justify-between p-5 pb-0">
         <h2 className="font-heading text-lg font-medium">Recent activity</h2>
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Task</TableHead>
-            <TableHead>Platform</TableHead>
-            <TableHead>Reward</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Date</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {RECENT_TASKS.map((task) => (
-            <TableRow key={task.id}>
-              <TableCell className="font-medium">{task.title}</TableCell>
-              <TableCell className="text-muted-foreground">{task.platform}</TableCell>
-              <TableCell>${task.reward.toFixed(2)}</TableCell>
-              <TableCell>
-                <TaskStatusBadge status={task.status} />
-              </TableCell>
-              <TableCell className="text-muted-foreground">{task.date}</TableCell>
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Task</TableHead>
+              <TableHead className="hidden sm:table-cell">Platform</TableHead>
+              <TableHead>Reward</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="hidden sm:table-cell">Date</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {RECENT_TASKS.map((task) => (
+              <TableRow key={task.id}>
+                <TableCell className="max-w-[160px] truncate font-medium sm:max-w-none">
+                  {task.title}
+                </TableCell>
+                <TableCell className="hidden text-muted-foreground sm:table-cell">
+                  {task.platform}
+                </TableCell>
+                <TableCell className="whitespace-nowrap">{formatCurrency(task.reward)}</TableCell>
+                <TableCell>
+                  <TaskStatusBadge status={task.status} />
+                </TableCell>
+                <TableCell className="hidden text-muted-foreground sm:table-cell">
+                  {task.date}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </Card>
   )
 }

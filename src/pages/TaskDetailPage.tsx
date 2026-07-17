@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
 import { Textarea } from "@/components/ui/Textarea"
 import { TASKS } from "@/data/Tasks"
+import { formatCurrency } from "@/lib/currency"
 
 export function TaskDetailPage() {
   const { taskId } = useParams<{ taskId: string }>()
@@ -41,7 +42,7 @@ export function TaskDetailPage() {
       <Card className="rounded-2xl p-5">
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">Reward</p>
-          <p className="text-xl font-semibold text-primary">${task.reward.toFixed(2)}</p>
+          <p className="text-xl font-semibold text-primary">{formatCurrency(task.reward)}</p>
         </div>
       </Card>
 

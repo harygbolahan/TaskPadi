@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
 import type { TaskListing } from "@/data/Tasks"
+import { formatCurrency } from "@/lib/currency"
 
 export function TaskCard({ task }: { task: TaskListing }) {
   return (
@@ -15,7 +16,7 @@ export function TaskCard({ task }: { task: TaskListing }) {
           <Badge variant="outline">{task.category}</Badge>
         </div>
         <span className="shrink-0 text-lg font-semibold text-primary">
-          ${task.reward.toFixed(2)}
+          {formatCurrency(task.reward)}
         </span>
       </div>
 

@@ -3,6 +3,7 @@ import { Flame } from "lucide-react"
 import { Card } from "@/components/ui/Card"
 import { Progress } from "@/components/ui/Progress"
 import { DAILY_CHALLENGE } from "@/data/DashboardMock"
+import { formatCurrency } from "@/lib/currency"
 
 export function DailyChallengeCard() {
   const percent = Math.round((DAILY_CHALLENGE.progress / DAILY_CHALLENGE.goal) * 100)
@@ -24,7 +25,7 @@ export function DailyChallengeCard() {
         <span>
           {DAILY_CHALLENGE.progress}/{DAILY_CHALLENGE.goal} tasks
         </span>
-        <span>+${DAILY_CHALLENGE.reward.toFixed(2)} bonus</span>
+        <span>+{formatCurrency(DAILY_CHALLENGE.reward)} bonus</span>
       </div>
     </Card>
   )

@@ -55,13 +55,13 @@ export function HeroSection() {
         <motion.div variants={fadeInUp} className="relative">
           <Card className="rounded-3xl bg-primary p-8 text-primary-foreground shadow-lg">
             <p className="text-sm font-medium opacity-80">Paid out to workers</p>
-            <p className="mt-2 text-4xl font-semibold">$1,284,900+</p>
+            <p className="mt-2 text-4xl font-semibold">₦1.93B+</p>
             <p className="mt-1 text-sm opacity-80">and growing every day</p>
           </Card>
 
           <Card className="absolute -bottom-6 -left-6 hidden rounded-2xl px-5 py-4 shadow-md sm:block">
             <p className="text-xs text-muted-foreground">Today's earnings</p>
-            <p className="text-lg font-semibold">$18.50</p>
+            <p className="text-lg font-semibold">₦27,750</p>
           </Card>
 
           <Card className="absolute -top-6 -right-4 hidden rounded-2xl px-5 py-4 shadow-md sm:block">

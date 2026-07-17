@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/Badge"
 import { Card } from "@/components/ui/Card"
 import { Progress } from "@/components/ui/Progress"
 import { BADGES, MONTHLY_MILESTONES, PROFILE_PROGRESS } from "@/data/Achievements"
+import { formatCurrency } from "@/lib/currency"
 import { cn } from "@/lib/utils"
 
 export function AchievementsPage() {
@@ -29,7 +30,7 @@ export function AchievementsPage() {
           <p className="mt-2 text-3xl font-semibold">Level {PROFILE_PROGRESS.level}</p>
           <Progress
             value={xpPercent}
-            className="mt-4 **:data-[slot=progress-track]:bg-primary-foreground/20 **:data-[slot=progress-indicator]:bg-primary-foreground"
+            className="mt-4 **:data-[slot=progress-track]:bg-primary-foreground/20"
           />
           <p className="mt-2 text-xs opacity-80">
             {PROFILE_PROGRESS.xp} / {PROFILE_PROGRESS.xpForNextLevel} XP
@@ -104,7 +105,7 @@ export function AchievementsPage() {
                 )}
               </div>
               <Badge variant={milestone.achievedDate ? "default" : "outline"}>
-                +${milestone.reward.toFixed(2)}
+                +{formatCurrency(milestone.reward)}
               </Badge>
             </div>
           ))}

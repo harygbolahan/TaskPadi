@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/Table"
 import { StatCard } from "@/components/dashboard/StatCard"
 import { TRANSACTIONS, WALLET_SUMMARY } from "@/data/Wallet"
+import { formatCurrency } from "@/lib/currency"
+import { cn } from "@/lib/utils"
 
 export function WalletPage() {
   return (
@@ -30,44 +32,56 @@ export function WalletPage() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Wallet balance" value={`$${WALLET_SUMMARY.balance.toFixed(2)}`} icon={Wallet} highlighted />
-        <StatCard label="Pending earnings" value={`$${WALLET_SUMMARY.pendingEarnings.toFixed(2)}`} icon={Clock} />
-        <StatCard label="Total earnings" value={`$${WALLET_SUMMARY.totalEarnings.toFixed(2)}`} icon={TrendingUp} />
-        <StatCard label="Total bonuses" value={`$${WALLET_SUMMARY.totalBonuses.toFixed(2)}`} icon={Gift} />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Wallet balance" value={formatCurrency(WALLET_SUMMARY.balance)} icon={Wallet} variant="primary" />
+        <StatCard label="Pending earnings" value={formatCurrency(WALLET_SUMMARY.pendingEarnings)} icon={Clock} />
+        <StatCard label="Total earnings" value={formatCurrency(WALLET_SUMMARY.totalEarnings)} icon={TrendingUp} />
+        <StatCard label="Total bonuses" value={formatCurrency(WALLET_SUMMARY.totalBonuses)} icon={Gift} />
       </div>
 
       <Card className="rounded-2xl p-0">
         <div className="p-5 pb-0">
           <h2 className="font-heading text-lg font-medium">Transaction history</h2>
         </div>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Description</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead>Date</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {TRANSACTIONS.map((txn) => (
-              <TableRow key={txn.id}>
-                <TableCell className="font-medium">{txn.description}</TableCell>
-                <TableCell>
-                  <Badge variant="outline">{txn.type}</Badge>
-                </TableCell>
-                <TableCell className={txn.amount < 0 ? "text-destructive" : "text-success"}>
-                  {txn.amount < 0 ? "-" : "+"}${Math.abs(txn.amount).toFixed(2)}
-                  {txn.pending ? (
-                    <span className="ml-1.5 text-xs text-muted-foreground">(pending)</span>
-                  ) : null}
-                </TableCell>
-                <TableCell className="text-muted-foreground">{txn.date}</TableCell>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Description</TableHead>
+                <TableHead className="hidden sm:table-cell">Type</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead className="hidden sm:table-cell">Date</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {TRANSACTIONS.map((txn) => (
+                <TableRow key={txn.id}>
+                  <TableCell className="max-w-[160px] truncate font-medium sm:max-w-none">
+                    {txn.description}
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    <Badge variant="outline">{txn.type}</Badge>
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      "whitespace-nowrap",
+                      txn.amount < 0 ? "text-destructive" : "text-success"
+                    )}
+                  >
+                    {txn.amount < 0 ? "-" : "+"}
+                    {formatCurrency(Math.abs(txn.amount))}
+                    {txn.pending ? (
+                      <span className="ml-1.5 text-xs text-muted-foreground">(pending)</span>
+                    ) : null}
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">
+                    {txn.date}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </Card>
     </div>
   )

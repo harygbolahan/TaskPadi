@@ -3,29 +3,33 @@ import type { LucideIcon } from "lucide-react"
 import { Card } from "@/components/ui/Card"
 import { cn } from "@/lib/utils"
 
+type StatCardVariant = "default" | "primary" | "dark"
+
 export function StatCard({
   label,
   value,
   icon: Icon,
-  highlighted,
+  variant = "default",
 }: {
   label: string
   value: string
   icon: LucideIcon
-  highlighted?: boolean
+  variant?: StatCardVariant
 }) {
   return (
     <Card
       className={cn(
         "rounded-2xl p-5",
-        highlighted && "bg-primary text-primary-foreground"
+        variant === "primary" && "bg-primary text-primary-foreground",
+        variant === "dark" && "bg-neutral-950 text-white"
       )}
     >
       <div className="flex items-center justify-between">
         <p
           className={cn(
             "text-sm text-muted-foreground",
-            highlighted && "text-primary-foreground/80"
+            variant === "primary" && "text-primary-foreground/80",
+            variant === "dark" && "text-neutral-400"
           )}
         >
           {label}
@@ -33,7 +37,8 @@ export function StatCard({
         <div
           className={cn(
             "flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary",
-            highlighted && "bg-primary-foreground/15 text-primary-foreground"
+            variant === "primary" && "bg-primary-foreground/15 text-primary-foreground",
+            variant === "dark" && "bg-primary/20 text-primary"
           )}
         >
           <Icon className="size-4" />

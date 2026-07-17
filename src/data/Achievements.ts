@@ -36,7 +36,7 @@ export type Milestone = {
 }
 
 export const MONTHLY_MILESTONES: Milestone[] = [
-  { id: "1", title: "Complete 50 tasks this month", reward: 5, achievedDate: "05 Jul 2026" },
-  { id: "2", title: "Earn $100 this month", reward: 10, achievedDate: "15 Jul 2026" },
-  { id: "3", title: "Refer 3 new workers this month", reward: 8 },
+  { id: "1", title: "Complete 50 tasks this month", reward: 7_500, achievedDate: "05 Jul 2026" },
+  { id: "2", title: "Earn ₦150,000 this month", reward: 15_000, achievedDate: "15 Jul 2026" },
+  { id: "3", title: "Refer 3 new workers this month", reward: 12_000 },
 ]
