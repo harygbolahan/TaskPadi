@@ -1,7 +1,7 @@
 import * as React from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Link } from "react-router-dom"
-import { ArrowRight, Sparkles, Wallet, Leaf, CheckCircle2 } from "lucide-react"
+import { ArrowRight, Wallet, Leaf, CheckCircle2 } from "lucide-react"
 
 import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
@@ -92,11 +92,7 @@ export function HeroSection() {
         animate="visible"
         className="z-10 flex max-w-3xl flex-col items-center gap-6"
       >
-        <motion.div variants={fadeInUp}>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary">
-            <Sparkles className="size-3.5" /> Best Financial Microtasks
-          </span>
-        </motion.div>
+        
 
         <motion.h1
           variants={fadeInUp}
