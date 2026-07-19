@@ -28,9 +28,13 @@ export const RANGE_OPTIONS: { key: RangeKey; label: string }[] = [
 export type RangeSummary = {
   chart: EarningsPoint[]
   earned: number
+  earnedTrend: number
   tasksCompleted: number
+  tasksTrend: number
   pendingEarnings: number
+  pendingTrend: number
   withdrawn: number
+  withdrawnTrend: number
 }
 
 export const RANGE_DATA: Record<RangeKey, RangeSummary> = {
@@ -44,9 +48,13 @@ export const RANGE_DATA: Record<RangeKey, RangeSummary> = {
       { label: "9pm", value: 27_750 },
     ],
     earned: 27_750,
+    earnedTrend: 12.5,
     tasksCompleted: 4,
+    tasksTrend: 8.3,
     pendingEarnings: 6_000,
+    pendingTrend: -2.1,
     withdrawn: 0,
+    withdrawnTrend: 0,
   },
   week: {
     chart: [
@@ -59,9 +67,13 @@ export const RANGE_DATA: Record<RangeKey, RangeSummary> = {
       { label: "Sun", value: 27_750 },
     ],
     earned: 144_375,
+    earnedTrend: 15.4,
     tasksCompleted: 19,
+    tasksTrend: 12.8,
     pendingEarnings: 18_900,
+    pendingTrend: 4.2,
     withdrawn: 75_000,
+    withdrawnTrend: 25.0,
   },
   month: {
     chart: [
@@ -71,9 +83,13 @@ export const RANGE_DATA: Record<RangeKey, RangeSummary> = {
       { label: "Week 4", value: 156_000 },
     ],
     earned: 619_200,
+    earnedTrend: 22.1,
     tasksCompleted: 84,
+    tasksTrend: 18.5,
     pendingEarnings: 32_000,
+    pendingTrend: -7.5,
     withdrawn: 225_000,
+    withdrawnTrend: 15.2,
   },
   all: {
     chart: [
@@ -85,9 +101,13 @@ export const RANGE_DATA: Record<RangeKey, RangeSummary> = {
       { label: "Jul", value: 619_200 },
     ],
     earned: 4_260_900,
+    earnedTrend: 35.8,
     tasksCompleted: 612,
+    tasksTrend: 24.6,
     pendingEarnings: 45_000,
+    pendingTrend: -12.3,
     withdrawn: 1_850_000,
+    withdrawnTrend: 8.9,
   },
 }
 
@@ -103,6 +123,21 @@ export const LEADERBOARD_POSITION = {
   totalWorkers: 50120,
   percentile: 1,
 }
+
+export type LeaderboardWorker = {
+  rank: number
+  name: string
+  earnings: number
+  avatar: string
+  isCurrentUser?: boolean
+}
+
+export const LEADERBOARD_TOP_WORKERS: LeaderboardWorker[] = [
+  { rank: 1, name: "Sarah Chen", earnings: 420500, avatar: "SC" },
+  { rank: 2, name: "Alex Rivera", earnings: 385000, avatar: "AR" },
+  { rank: 3, name: "Marcus Johnson", earnings: 312000, avatar: "MJ" },
+  { rank: 214, name: "Jamie Doe", earnings: 144375, avatar: "JD", isCurrentUser: true },
+]
 
 export type RecentTask = {
   id: string

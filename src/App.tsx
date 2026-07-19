@@ -11,6 +11,8 @@ import { VerifyEmailPage } from "@/pages/auth/VerifyEmailPage"
 import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage"
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage"
 import { ChangePasswordPage } from "@/pages/auth/ChangePasswordPage"
+import { TermsPage } from "@/pages/TermsPage"
+import { PrivacyPage } from "@/pages/PrivacyPage"
 import { DashboardPage } from "@/pages/DashboardPage"
 import { TaskMarketplacePage } from "@/pages/TaskMarketplacePage"
 import { TaskDetailPage } from "@/pages/TaskDetailPage"
@@ -36,6 +38,8 @@ export function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/change-password" element={<ChangePasswordPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
 
         <Route element={<AppShellLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />

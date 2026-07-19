@@ -5,16 +5,37 @@ import { formatCurrency } from "@/lib/currency"
 
 const VIEW_WIDTH = 600
 const VIEW_HEIGHT = 240
-const PAD_LEFT = 56
-const PAD_RIGHT = 16
-const PAD_TOP = 24
-const PAD_BOTTOM = 28
+const PAD_LEFT = 42
+const PAD_RIGHT = 12
+const PAD_TOP = 20
+const PAD_BOTTOM = 24
 
 function niceMax(max: number): number {
   if (max <= 0) return 10
   const magnitude = 10 ** Math.floor(Math.log10(max))
   const step = magnitude / 2
   return Math.ceil(max / step) * step
+}
+
+function getBezierPath(points: { x: number; y: number }[]): string {
+  if (points.length === 0) return ""
+  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`
+  
+  let path = `M ${points[0].x} ${points[0].y}`
+  
+  for (let i = 0; i < points.length - 1; i++) {
+    const curr = points[i]
+    const next = points[i + 1]
+    
+    const cp1x = curr.x + (next.x - curr.x) / 3
+    const cp1y = curr.y
+    const cp2x = curr.x + 2 * (next.x - curr.x) / 3
+    const cp2y = next.y
+    
+    path += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${next.x} ${next.y}`
+  }
+  
+  return path
 }
 
 export function EarningsAreaChart({ data }: { data: EarningsPoint[] }) {
@@ -32,7 +53,7 @@ export function EarningsAreaChart({ data }: { data: EarningsPoint[] }) {
     y: PAD_TOP + chartHeight - (point.value / max) * chartHeight,
   }))
 
-  const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ")
+  const linePath = getBezierPath(points)
   const areaPath = `${linePath} L ${points[points.length - 1].x} ${PAD_TOP + chartHeight} L ${points[0].x} ${PAD_TOP + chartHeight} Z`
 
   const gridSteps = 4
@@ -65,7 +86,7 @@ export function EarningsAreaChart({ data }: { data: EarningsPoint[] }) {
   return (
     <div
       ref={containerRef}
-      className="relative h-64 w-full"
+      className="relative h-64 w-full select-none"
       onPointerMove={handlePointerMove}
       onPointerLeave={() => setHoverIndex(null)}
     >
@@ -74,6 +95,14 @@ export function EarningsAreaChart({ data }: { data: EarningsPoint[] }) {
         className="h-full w-full overflow-visible"
         preserveAspectRatio="none"
       >
+        <defs>
+          <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.0" />
+          </linearGradient>
+        </defs>
+
+        {/* Grid Lines */}
         {gridLines.map((line) => (
           <g key={line.value}>
             <line
@@ -81,109 +110,98 @@ export function EarningsAreaChart({ data }: { data: EarningsPoint[] }) {
               x2={VIEW_WIDTH - PAD_RIGHT}
               y1={line.y}
               y2={line.y}
-              className="stroke-border"
+              className="stroke-border/40"
               strokeWidth={1}
+              strokeDasharray="4 4"
             />
             <text
-              x={PAD_LEFT - 10}
+              x={PAD_LEFT - 12}
               y={line.y}
               textAnchor="end"
               dominantBaseline="middle"
-              className="fill-muted-foreground text-[10px]"
+              className="fill-muted-foreground font-mono text-[9px] font-medium"
             >
               {Math.round(line.value / 1000)}k
             </text>
           </g>
         ))}
 
-        <path d={areaPath} className="fill-primary/10" />
+        {/* Areas & Lines */}
+        <path d={areaPath} fill="url(#chartGradient)" />
         <path
           d={linePath}
           fill="none"
           className="stroke-primary"
-          strokeWidth={2}
+          strokeWidth={2.5}
           strokeLinejoin="round"
           strokeLinecap="round"
         />
 
+        {/* Hover Line */}
         {hovered ? (
           <line
             x1={hovered.x}
             x2={hovered.x}
             y1={PAD_TOP}
             y2={PAD_TOP + chartHeight}
-            className="stroke-muted-foreground/40"
-            strokeWidth={1}
+            className="stroke-muted-foreground/35"
+            strokeWidth={1.5}
+            strokeDasharray="3 3"
           />
         ) : null}
 
+        {/* Pulsing indicator on the last point */}
         <circle
           cx={last.x}
           cy={last.y}
-          r={5}
+          r={7}
+          className="fill-primary/20 stroke-none"
+          style={{ transformOrigin: `${last.x}px ${last.y}px` }}
+        />
+        <circle
+          cx={last.x}
+          cy={last.y}
+          r={4}
           className="fill-primary stroke-background"
           strokeWidth={2}
         />
+        
+        {/* Hover Dot */}
         {hovered && hoverIndex !== points.length - 1 ? (
           <circle
             cx={hovered.x}
             cy={hovered.y}
-            r={5}
-            className="fill-primary stroke-background"
+            r={4.5}
+            className="fill-primary stroke-background shadow-sm"
             strokeWidth={2}
           />
         ) : null}
 
-        {(() => {
-          const labelText = formatCurrency(last.value)
-          const labelWidth = labelText.length * 6.5 + 12
-          const labelBelow = last.y < PAD_TOP + chartHeight / 2
-          const labelY = labelBelow ? last.y + 18 : last.y - 14
-          return (
-            <g>
-              <rect
-                x={last.x - labelWidth}
-                y={labelY - 13}
-                width={labelWidth}
-                height={18}
-                rx={4}
-                className="fill-card"
-              />
-              <text
-                x={last.x - 6}
-                y={labelY}
-                textAnchor="end"
-                className="fill-foreground text-[11px] font-medium"
-              >
-                {labelText}
-              </text>
-            </g>
-          )
-        })()}
-
+        {/* X Axis Labels */}
         {points.map((p) => (
           <text
             key={p.label}
             x={p.x}
             y={VIEW_HEIGHT - 6}
             textAnchor="middle"
-            className="fill-muted-foreground text-[10px]"
+            className="fill-muted-foreground font-sans text-[9px] font-semibold"
           >
             {p.label}
           </text>
         ))}
       </svg>
 
+      {/* Glassmorphic Tooltip */}
       {hovered ? (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg border border-border bg-popover px-3 py-1.5 text-xs whitespace-nowrap text-popover-foreground shadow-md"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-xl border border-border/60 bg-popover/90 backdrop-blur-md px-3.5 py-2 text-xs whitespace-nowrap text-popover-foreground shadow-xl transition-all duration-150"
           style={{
             left: `${(hovered.x / VIEW_WIDTH) * 100}%`,
-            top: `${(hovered.y / VIEW_HEIGHT) * 100 - 4}%`,
+            top: `${(hovered.y / VIEW_HEIGHT) * 100 - 6}%`,
           }}
         >
-          <p className="font-semibold">{formatCurrency(hovered.value)}</p>
-          <p className="text-muted-foreground">{hovered.label}</p>
+          <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider mb-0.5">{hovered.label}</p>
+          <p className="font-heading text-sm font-bold text-foreground">{formatCurrency(hovered.value)}</p>
         </div>
       ) : null}
     </div>

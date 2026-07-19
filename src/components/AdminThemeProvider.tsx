@@ -31,9 +31,9 @@ export const THEME_COLOR_TOKENS: {
 ]
 
 export const DEFAULT_HEX_FALLBACKS: Record<ThemeColorToken, string> = {
-  primary: "#f2540c",
-  secondary: "#f5f5f5",
-  accent: "#f5f5f5",
+  primary: "#10b981",
+  secondary: "#ecfdf5",
+  accent: "#d1fae5",
   destructive: "#e7000b",
   success: "#16a34a",
   warning: "#eab308",
@@ -55,9 +55,9 @@ export const THEME_PRESETS: ThemePreset[] = [
   {
     name: "Task Farm",
     colors: {
-      primary: "#f2540c",
-      secondary: "#fff3ec",
-      accent: "#ffe4d3",
+      primary: "#10b981",
+      secondary: "#ecfdf5",
+      accent: "#d1fae5",
     },
   },
   {
@@ -130,8 +130,15 @@ function readStoredSettings(): { colors: AdminThemeColors; radius: number } {
       radius?: number
     }
 
+    const colors = parsed.colors ?? {}
+    if (colors.primary === "#f2540c" || colors.primary === "#ea580c") {
+      colors.primary = "#10b981"
+      if (colors.secondary === "#fff3ec") colors.secondary = "#ecfdf5"
+      if (colors.accent === "#ffe4d3") colors.accent = "#d1fae5"
+    }
+
     return {
-      colors: parsed.colors ?? {},
+      colors,
       radius: typeof parsed.radius === "number" ? parsed.radius : DEFAULT_RADIUS,
     }
   } catch {

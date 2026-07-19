@@ -1,75 +1,515 @@
-import { motion } from "framer-motion"
+import * as React from "react"
+import { motion, AnimatePresence } from "framer-motion"
 import { Link } from "react-router-dom"
-import { ArrowRight, Sparkles } from "lucide-react"
+import { ArrowRight, Sparkles, Wallet, Leaf, CheckCircle2 } from "lucide-react"
 
 import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
-import { staggerContainer, fadeInUp } from "@/lib/motion"
+import { fadeInUp, staggerContainer } from "@/lib/motion"
 
 export function HeroSection() {
+  const [balance, setBalance] = React.useState(12450.75)
+  const [goalProgress, setGoalProgress] = React.useState(62)
+
+  // Simulated phone metrics
+  const [phoneBalance, setPhoneBalance] = React.useState(1420)
+  const [taskState, setTaskState] = React.useState<"idle" | "hover" | "clicking" | "loading" | "done">("idle")
+
+  // Increment simulated balance and progress slightly over time (Right Card)
+  React.useEffect(() => {
+    const timer = setInterval(() => {
+      setBalance((prev) => prev + Math.floor(Math.random() * 15) + 5.5)
+      setGoalProgress((prev) => Math.min(100, prev + 0.1))
+    }, 2800)
+    return () => clearInterval(timer)
+  }, [])
+
+  // Interactive Simulated Phone Task Loop
+  React.useEffect(() => {
+    let t1: any, t2: any, t3: any, t4: any, t5: any
+
+    const runLoop = () => {
+      // 1. Move simulated cursor to "Go" button
+      t1 = setTimeout(() => {
+        setTaskState("hover")
+
+        // 2. Click the button (scale down cursor)
+        t2 = setTimeout(() => {
+          setTaskState("clicking")
+
+          // 3. Trigger button loading spinner
+          t3 = setTimeout(() => {
+            setTaskState("loading")
+
+            // 4. Set task completed, increment balance inside phone
+            t4 = setTimeout(() => {
+              setTaskState("done")
+              setPhoneBalance(1440)
+
+              // 5. Reset back to idle and restart loop
+              t5 = setTimeout(() => {
+                setTaskState("idle")
+                setPhoneBalance(1420)
+                runLoop()
+              }, 4000)
+            }, 1200)
+          }, 450)
+        }, 900)
+      }, 3500)
+    }
+
+    runLoop()
+
+    return () => {
+      clearTimeout(t1)
+      clearTimeout(t2)
+      clearTimeout(t3)
+      clearTimeout(t4)
+      clearTimeout(t5)
+    }
+  }, [])
+
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-16 pb-20 sm:pt-24 sm:pb-28">
+    <section className="relative mx-auto max-w-6xl px-6 pt-16 pb-28 sm:pt-24 sm:pb-36 overflow-hidden text-center flex flex-col items-center">
+      {/* Dynamic Glowing Blobs in Background */}
+      <div className="absolute top-1/3 left-1/2 -z-10 h-[450px] w-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-[120px] opacity-75 dark:opacity-40 animate-pulse" />
+      <div className="absolute top-1/2 left-1/4 -z-10 h-[350px] w-[350px] rounded-full bg-emerald-500/10 blur-[100px] opacity-50" />
+      <div className="absolute top-1/2 right-1/4 -z-10 h-[350px] w-[350px] rounded-full bg-blue-500/10 blur-[100px] opacity-50" />
+
+      {/* Grid Background */}
+      <div className="absolute inset-0 -z-20 bg-[linear-gradient(to_right,rgba(128,128,128,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(128,128,128,0.04)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_80%,transparent_100%)]" />
+
+      {/* Hero Typography & CTAs */}
       <motion.div
         variants={staggerContainer}
         initial="hidden"
         animate="visible"
-        className="grid items-center gap-12 lg:grid-cols-2"
+        className="flex flex-col items-center max-w-3xl gap-6 z-10"
       >
-        <div className="flex flex-col gap-6">
-          <motion.div variants={fadeInUp}>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-              <Sparkles className="size-3.5" />
-              Earn money completing simple tasks
-            </span>
-          </motion.div>
+        <motion.div variants={fadeInUp}>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary border border-primary/20">
+            <Sparkles className="size-3.5" /> Best Financial Microtasks
+          </span>
+        </motion.div>
 
-          <motion.h1
-            variants={fadeInUp}
-            className="text-4xl leading-tight font-semibold sm:text-5xl"
+        <motion.h1
+          variants={fadeInUp}
+          className="font-heading text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl leading-[1.1]"
+        >
+          Enhance your financial control <br />
+          with{" "}
+          <span className="relative inline-block px-4 py-1.5 text-white bg-gradient-to-r from-primary to-emerald-600 rounded-2xl shadow-lg shadow-primary/25 overflow-hidden">
+            Task Farm
+          </span>
+        </motion.h1>
+
+        <motion.p
+          variants={fadeInUp}
+          className="max-w-xl text-base sm:text-lg text-muted-foreground leading-relaxed mt-2"
+        >
+          Streamline your digital earning with our intuitive, scalable task platform.
+          Designed for instant rewards, simplifying complex microtasks into steady payouts.
+        </motion.p>
+
+        <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto mt-4">
+          <Button
+            size="lg"
+            nativeButton={false}
+            render={<Link to="/register" />}
+            className="w-full sm:w-auto gap-2 shadow-lg shadow-primary/25 hover:shadow-primary/35 transition-all duration-200 font-bold animate-pulse-slow"
           >
-            Turn your spare time into steady income
-          </motion.h1>
-
-          <motion.p variants={fadeInUp} className="max-w-md text-lg text-muted-foreground">
-            Follow, like, share, subscribe, and vote your way to real rewards.
-            Task Farm connects you with paid social tasks from advertisers
-            around the world — no experience required.
-          </motion.p>
-
-          <motion.div variants={fadeInUp} className="flex flex-col gap-3 sm:flex-row">
-            <Button size="lg" nativeButton={false} render={<Link to="/register" />}>
-              Start earning
-              <ArrowRight />
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              nativeButton={false}
-              render={<a href="#tasks" />}
-            >
-              Browse tasks
-            </Button>
-          </motion.div>
-        </div>
-
-        <motion.div variants={fadeInUp} className="relative">
-          <Card className="rounded-3xl bg-primary p-8 text-primary-foreground shadow-lg">
-            <p className="text-sm font-medium opacity-80">Paid out to workers</p>
-            <p className="mt-2 text-4xl font-semibold">₦1.93B+</p>
-            <p className="mt-1 text-sm opacity-80">and growing every day</p>
-          </Card>
-
-          <Card className="absolute -bottom-6 -left-6 hidden rounded-2xl px-5 py-4 shadow-md sm:block">
-            <p className="text-xs text-muted-foreground">Today's earnings</p>
-            <p className="text-lg font-semibold">₦27,750</p>
-          </Card>
-
-          <Card className="absolute -top-6 -right-4 hidden rounded-2xl px-5 py-4 shadow-md sm:block">
-            <p className="text-xs text-muted-foreground">Active workers</p>
-            <p className="text-lg font-semibold">50k+</p>
-          </Card>
+            Start free trial
+            <ArrowRight className="size-4" />
+          </Button>
+          <Button
+            size="lg"
+            variant="outline"
+            nativeButton={false}
+            render={<a href="#how-it-works" />}
+            className="w-full sm:w-auto hover:bg-muted/50 font-bold"
+          >
+            Learn more
+          </Button>
         </motion.div>
       </motion.div>
+
+      {/* Clamped Wrapper for device + floating glass cards */}
+      <div className="relative mt-28 w-full max-w-[620px] flex justify-center items-center">
+        
+        {/* Orbital Background with Rotating Platform Icons */}
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+          className="absolute inset-0 flex items-center justify-center -z-10 opacity-70 scale-95 md:scale-100"
+        >
+          <svg className="w-full max-w-[620px] aspect-square" viewBox="0 0 500 500" fill="none">
+            <circle cx="250" cy="250" r="215" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 8" className="text-primary/20 dark:text-primary/15" />
+            <circle cx="250" cy="250" r="150" stroke="currentColor" strokeWidth="1" strokeDasharray="4 6" className="text-emerald-500/10" />
+          </svg>
+
+          {/* Twitter Node */}
+          <div className="absolute top-[35px] left-[250px] -translate-x-1/2 -translate-y-1/2">
+            <motion.div
+              animate={{ rotate: -360 }}
+              transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+              className="flex size-10 items-center justify-center rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-500 backdrop-blur-md shadow-lg"
+            >
+              <svg className="size-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </motion.div>
+          </div>
+
+          {/* Telegram Node */}
+          <div className="absolute bottom-[35px] left-[250px] -translate-x-1/2 -translate-y-1/2">
+            <motion.div
+              animate={{ rotate: -360 }}
+              transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+              className="flex size-10 items-center justify-center rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-500 backdrop-blur-md shadow-lg"
+            >
+              <svg className="size-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 9.743a.5.5 0 01.07-.887L20 4l-4.5 15.5-5.5-4.5-3.5 3V12z" />
+              </svg>
+            </motion.div>
+          </div>
+
+          {/* YouTube Node */}
+          <div className="absolute top-[250px] left-[35px] -translate-x-1/2 -translate-y-1/2">
+            <motion.div
+              animate={{ rotate: -360 }}
+              transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+              className="flex size-10 items-center justify-center rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 backdrop-blur-md shadow-lg"
+            >
+              <svg className="size-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.5 12 3.5 12 3.5s-7.518 0-9.388.503a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.87.503 9.388.503 9.388.503s7.518 0 9.388-.503a3.003 3.003 0 0 0 2.11-2.11c.502-1.87.502-5.837.502-5.837s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+              </svg>
+            </motion.div>
+          </div>
+
+          {/* Tik Tok Node */}
+          <div className="absolute top-[250px] right-[35px] -translate-x-1/2 -translate-y-1/2">
+            <motion.div
+              animate={{ rotate: -360 }}
+              transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+              className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 backdrop-blur-md shadow-lg"
+            >
+              <svg className="size-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.02 1.59 4.23.95 1.2 2.27 2.05 3.73 2.45v3.83c-1.32-.08-2.61-.53-3.71-1.27-1.1-1.12-1.83-2.55-2.08-4.09H16v10.35c.12 1.34-.23 2.72-.99 3.82-.76 1.1-1.92 1.88-3.23 2.19-1.31.31-2.7.13-3.89-.5-1.19-.63-2.11-1.68-2.58-2.94-.47-1.26-.46-2.67.04-3.91.5-1.24 1.45-2.25 2.66-2.84 1.21-.59 2.6-.71 3.89-.35v3.91c-.69-.16-1.42-.09-2.06.21-.64.3-1.14.83-1.4 1.49-.26.66-.25 1.4.03 2.05.28.65.8 1.15 1.45 1.39.65.24 1.37.21 2-.09.63-.3 1.11-.84 1.33-1.5.21-.66.21-1.38.21-2.09V0z" />
+              </svg>
+            </motion.div>
+          </div>
+        </motion.div>
+
+        {/* 1. Left Card: Earning History (Glassmorphic) */}
+        <motion.div
+          animate={{
+            y: [0, -10, 0],
+          }}
+          transition={{
+            duration: 5,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          whileHover={{ scale: 1.04 }}
+          className="absolute left-[-45px] md:left-[-75px] bottom-[70px] sm:bottom-[100px] z-20 w-[190px] sm:w-[230px]"
+        >
+          <Card className="rounded-[24px] border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/35 p-4.5 shadow-2xl backdrop-blur-xl text-left transition-all duration-300 hover:border-primary/45 hover:shadow-primary/10">
+            <div className="flex items-center gap-1.5 text-muted-foreground mb-3">
+              <span className="flex size-2 rounded-full bg-emerald-500 animate-pulse" />
+              <p className="text-[10px] font-bold uppercase tracking-wider">History</p>
+            </div>
+            
+            {/* Tabs */}
+            <div className="flex items-center gap-1 bg-muted/60 dark:bg-neutral-800/40 p-0.5 rounded-lg text-[9px] font-bold text-center mb-4">
+              <span className="flex-1 bg-background text-foreground py-0.5 rounded-md shadow-xs">Daily</span>
+              <span className="flex-1 text-muted-foreground py-0.5">Weekly</span>
+              <span className="flex-1 text-muted-foreground py-0.5">Yearly</span>
+            </div>
+
+            {/* List */}
+            <div className="space-y-4">
+              {/* Item 1 */}
+              <div className="flex items-center gap-2.5 text-xs">
+                <div className="flex size-7.5 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-500 shrink-0">
+                  <svg className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 9.743a.5.5 0 01.07-.887L20 4l-4.5 15.5-5.5-4.5-3.5 3V12z" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-foreground truncate">Telegram Join</p>
+                  <p className="text-[9px] text-muted-foreground mt-0.5">August 16, 2026</p>
+                </div>
+                <span className="font-extrabold text-emerald-500 font-mono text-[10px] bg-emerald-500/10 dark:bg-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
+                  +₦25.0
+                </span>
+              </div>
+
+              {/* Item 2 */}
+              <div className="flex items-center gap-2.5 text-xs">
+                <div className="flex size-7.5 items-center justify-center rounded-lg bg-red-500/10 text-red-500 shrink-0">
+                  <svg className="size-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.5 12 3.5 12 3.5s-7.518 0-9.388.503a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.87.503 9.388.503 9.388.503s7.518 0 9.388-.503a3.003 3.003 0 0 0 2.11-2.11c.502-1.87.502-5.837.502-5.837s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-foreground truncate">YouTube Like</p>
+                  <p className="text-[9px] text-muted-foreground mt-0.5">August 15, 2026</p>
+                </div>
+                <span className="font-extrabold text-emerald-500 font-mono text-[10px] bg-emerald-500/10 dark:bg-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
+                  +₦15.0
+                </span>
+              </div>
+
+              {/* Item 3 */}
+              <div className="flex items-center gap-2.5 text-xs">
+                <div className="flex size-7.5 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500 shrink-0">
+                  <svg className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-foreground truncate">App Download</p>
+                  <p className="text-[9px] text-muted-foreground mt-0.5">August 15, 2026</p>
+                </div>
+                <span className="font-extrabold text-emerald-500 font-mono text-[10px] bg-emerald-500/10 dark:bg-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
+                  +₦150.0
+                </span>
+              </div>
+            </div>
+          </Card>
+        </motion.div>
+
+        {/* 2. Center Phone Mockup (Floating & Tilting) */}
+        <motion.div
+          animate={{
+            y: [0, -6, 0]
+          }}
+          transition={{
+            duration: 6,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 0.3
+          }}
+          whileHover={{ rotateY: -8, rotateX: 6, z: 12 }}
+          className="relative w-[235px] sm:w-[275px] h-[480px] sm:h-[540px] bg-neutral-950 dark:bg-neutral-900 border-[8px] border-neutral-900 rounded-[44px] shadow-[0_30px_70px_-15px_rgba(0,0,0,0.6)] overflow-hidden z-10 select-none flex flex-col justify-between"
+        >
+          {/* Glass Glossy Screen Reflection Shine */}
+          <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.03] to-white/[0.08] pointer-events-none z-25" />
+
+          {/* Dynamic Island Notch */}
+          <div className="absolute top-3.5 left-1/2 -translate-x-1/2 w-20 h-4.5 bg-neutral-950 rounded-full z-30 flex items-center justify-end px-2.5">
+            <div className="size-1 rounded-full bg-neutral-800/80 mr-1" />
+            <div className="size-2 rounded-full bg-blue-950/90" />
+          </div>
+
+          {/* Screen Content Area */}
+          <div className="relative flex-1 bg-background p-4 pt-11 flex flex-col justify-between overflow-hidden">
+            {/* Ambient inner glow */}
+            <div className="absolute top-[-50px] right-[-30px] size-28 rounded-full bg-primary/20 blur-xl" />
+
+            {/* iOS Status Bar */}
+            <div className="absolute top-2.5 left-0 right-0 px-5 flex justify-between items-center text-[8.5px] font-bold text-foreground/75 z-30 select-none">
+              <span>9:41</span>
+              <div className="flex items-center gap-1">
+                {/* Signal bars */}
+                <div className="flex items-end gap-[1px] h-2">
+                  <div className="w-[1.5px] h-[3px] bg-foreground/75 rounded-[0.5px]" />
+                  <div className="w-[1.5px] h-[4.5px] bg-foreground/75 rounded-[0.5px]" />
+                  <div className="w-[1.5px] h-[6px] bg-foreground/75 rounded-[0.5px]" />
+                  <div className="w-[1.5px] h-[7px] bg-foreground/30 rounded-[0.5px]" />
+                </div>
+                {/* Wifi icon */}
+                <svg className="size-2.5 text-foreground/75" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 21a2 2 0 0 1-1.41-.59l-10-10a2 2 0 0 1 0-2.82 17.56 17.56 0 0 1 22.84 0 2 2 0 0 1 0 2.82l-10 10A2 2 0 0 1 12 21zm-7.17-12l7.17 7.17 7.17-7.17a12.67 12.67 0 0 0-14.34 0z"/>
+                </svg>
+                {/* Battery */}
+                <div className="w-4 h-2.5 border border-foreground/60 rounded-[3px] p-[0.5px] flex items-center shrink-0">
+                  <div className="h-full w-2.5 bg-foreground/80 rounded-[1px]" />
+                </div>
+              </div>
+            </div>
+
+            {/* Inner Dashboard Header */}
+            <div className="flex justify-between items-center mt-2.5">
+              <div className="flex items-center gap-1.5">
+                <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Leaf className="size-4" />
+                </div>
+                <span className="text-[10px] font-extrabold tracking-tight">Task Farm</span>
+              </div>
+              <div className="size-6.5 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-[9px] font-bold text-foreground">
+                T
+              </div>
+            </div>
+
+            {/* Analytics chart */}
+            <div className="mt-3.5 bg-muted/40 dark:bg-muted/15 border border-border/40 p-3 rounded-xl text-left">
+              <span className="text-[8px] font-bold uppercase tracking-wider text-muted-foreground">My Balance</span>
+              <p className="text-xs font-black text-foreground mt-0.5">₦{phoneBalance.toLocaleString()}.00</p>
+              
+              <div className="mt-2 h-10 w-full relative">
+                <svg className="w-full h-full" viewBox="0 0 100 40" preserveAspectRatio="none">
+                  <motion.path
+                    d="M0 35 Q 20 30, 40 25 T 80 15 T 100 8"
+                    fill="none"
+                    stroke="var(--color-primary)"
+                    strokeWidth="2"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 1.5 }}
+                  />
+                  <motion.circle
+                    cx="100"
+                    cy="8"
+                    r="2"
+                    fill="var(--color-primary)"
+                    animate={{ scale: [1, 1.4, 1] }}
+                    transition={{ repeat: Infinity, duration: 1.8 }}
+                  />
+                </svg>
+              </div>
+            </div>
+
+            {/* Dynamic Active Microtasks List */}
+            <div className="mt-4 flex-1 text-left">
+              <div className="flex justify-between items-center mb-1.5">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-muted-foreground">Recommended Tasks</span>
+                <span className="flex items-center gap-0.5 text-[7px] text-emerald-500 font-bold animate-pulse">● Active</span>
+              </div>
+              
+              <div className="space-y-2">
+                {/* Task Item 1: Interactive Loop Target */}
+                <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between text-[10px] relative overflow-hidden transition-all duration-300">
+                  <div>
+                    <p className="font-bold text-foreground leading-tight">Twitter Follow</p>
+                    <p className="text-[8px] text-muted-foreground mt-0.5">Reward: ₦20.0</p>
+                  </div>
+                  
+                  {/* Floating click cursor indicator */}
+                  <AnimatePresence>
+                    {(taskState === "hover" || taskState === "clicking") && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 1.5, x: 28, y: 15 }}
+                        animate={
+                          taskState === "clicking"
+                            ? { opacity: 1, scale: 0.75, x: 10, y: 5 }
+                            : { opacity: 1, scale: 1, x: [28, 18, 10], y: [15, 8, 5] }
+                        }
+                        exit={{ opacity: 0, scale: 1.4, x: -10, y: -10 }}
+                        transition={{ duration: 0.7, ease: "easeOut" }}
+                        className="absolute size-4.5 rounded-full bg-primary/40 border border-primary shadow-lg pointer-events-none z-50 flex items-center justify-center"
+                      >
+                        <div className="size-1.5 rounded-full bg-primary" />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Floating +₦20 payout indicator */}
+                  <AnimatePresence>
+                    {taskState === "done" && (
+                      <motion.span
+                        initial={{ opacity: 0, y: 0 }}
+                        animate={{ opacity: [0, 1, 1, 0], y: -26 }}
+                        transition={{ duration: 1.8, times: [0, 0.2, 0.8, 1] }}
+                        className="absolute top-2 right-12 font-extrabold text-emerald-500 text-[10px] font-mono pointer-events-none"
+                      >
+                        +₦20.0
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+
+                  <div className="relative">
+                    {taskState === "done" ? (
+                      <span className="flex items-center gap-0.5 text-emerald-500 font-extrabold text-[9px] py-1">
+                        <CheckCircle2 className="size-3.5 text-emerald-500" />
+                        Done
+                      </span>
+                    ) : (
+                      <button className={`px-2.5 py-1 rounded-md font-bold text-[8px] transition-all duration-200 ${
+                        taskState === "loading"
+                          ? "bg-muted text-muted-foreground animate-pulse"
+                          : "bg-primary text-primary-foreground hover:scale-105"
+                      }`}>
+                        {taskState === "loading" ? "..." : "Go"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Task Item 2 */}
+                <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between text-[10px]">
+                  <div>
+                    <p className="font-bold text-foreground leading-tight">Telegram Group</p>
+                    <p className="text-[8px] text-muted-foreground mt-0.5">Reward: ₦30.0</p>
+                  </div>
+                  <button className="px-2.5 py-1 rounded-md bg-primary/10 text-primary font-bold text-[8px]">
+                    Go
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Inner bottom navbar navigation */}
+            <div className="mt-2 pt-2 border-t border-border/40 flex justify-between text-[9px] font-bold text-muted-foreground">
+              <span className="text-primary">Market</span>
+              <span>My Tasks</span>
+              <span>Wallet</span>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* 3. Right Card: Wallet Balance (Glassmorphic) */}
+        <motion.div
+          animate={{
+            y: [0, 10, 0],
+          }}
+          transition={{
+            duration: 6,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 0.8,
+          }}
+          whileHover={{ scale: 1.04 }}
+          className="absolute right-[-45px] md:right-[-75px] top-[70px] sm:top-[100px] z-20 w-[190px] sm:w-[230px]"
+        >
+          <Card className="rounded-[24px] border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/35 p-4.5 shadow-2xl backdrop-blur-xl text-left transition-all duration-300 hover:border-primary/45 hover:shadow-primary/10">
+            <div className="flex justify-between items-center mb-3">
+              <div className="flex items-center gap-1.5 text-muted-foreground">
+                <div className="p-1 rounded-lg bg-primary/10 text-primary">
+                  <Wallet className="size-3.5" />
+                </div>
+                <p className="text-[10px] font-bold uppercase tracking-wider">Income</p>
+              </div>
+              <span className="flex items-center gap-0.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
+                <svg className="size-2.5" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
+                </svg>
+                +12.4%
+              </span>
+            </div>
+
+            <p className="text-2xl font-black font-heading text-foreground font-mono">
+              ₦{balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </p>
+            
+            {/* Progress goal bar */}
+            <div className="mt-4">
+              <div className="flex justify-between items-center text-[9px] font-bold text-muted-foreground mb-1">
+                <span>Daily Payout Goal</span>
+                <span>{Math.round(goalProgress)}%</span>
+              </div>
+              <div className="h-2 w-full bg-muted/60 dark:bg-neutral-800/40 rounded-full overflow-hidden">
+                <motion.div
+                  className="h-full bg-gradient-to-r from-primary via-emerald-400 to-primary"
+                  style={{ width: `${goalProgress}%`, backgroundSize: "200% 100%" }}
+                  animate={{ backgroundPosition: ["0% center", "-200% center"] }}
+                  transition={{ ease: "linear", duration: 2.5, repeat: Infinity }}
+                />
+              </div>
+            </div>
+          </Card>
+        </motion.div>
+      </div>
     </section>
   )
 }

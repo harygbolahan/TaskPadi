@@ -1,11 +1,16 @@
 import * as React from "react"
+import { useNavigate } from "react-router-dom"
+import { Loader2 } from "lucide-react"
 
 import { AuthLayout } from "@/components/layout/AuthLayout"
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
+import { toast } from "@/lib/ToastManager"
 
 export function VerifyEmailPage() {
+  const navigate = useNavigate()
   const [code, setCode] = React.useState(["", "", "", "", "", ""])
+  const [isLoading, setIsLoading] = React.useState(false)
   const inputRefs = React.useRef<(HTMLInputElement | null)[]>([])
 
   function handleChange(index: number, value: string) {
@@ -16,24 +21,56 @@ export function VerifyEmailPage() {
     }
   }
 
+  // Handle backspace navigation between fields
+  function handleKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace" && !code[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus()
+    }
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+
+    const fullCode = code.join("")
+    if (fullCode.length < 6) {
+      toast.error("Please enter the complete 6-digit verification code")
+      return
+    }
+
+    setIsLoading(true)
+
+    // Simulate API call
+    setTimeout(() => {
+      setIsLoading(false)
+      toast.success("Email verified successfully! Welcome to Task Farm.")
+      navigate("/dashboard")
+    }, 1500)
+  }
+
   return (
     <AuthLayout
       title="Verify your email"
-      description="Enter the 6-digit code we sent to your inbox"
+      description="We sent a 6-digit verification code to your inbox"
       footer={
         <>
           Didn't get a code?{" "}
-          <button type="button" className="font-medium text-primary hover:underline">
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={() => {
+              if (!isLoading) {
+                toast.success("A new verification code has been sent to your inbox.")
+              }
+            }}
+            className="font-bold text-primary hover:text-emerald-500 transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+          >
             Resend code
           </button>
         </>
       }
     >
-      <form
-        className="flex flex-col gap-6"
-        onSubmit={(e) => e.preventDefault()}
-      >
-        <div className="flex justify-between gap-2">
+      <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+        <div className="flex justify-between gap-2.5">
           {code.map((digit, index) => (
             <Input
               key={index}
@@ -41,15 +78,30 @@ export function VerifyEmailPage() {
                 inputRefs.current[index] = el
               }}
               value={digit}
+              disabled={isLoading}
               onChange={(e) => handleChange(index, e.target.value)}
+              onKeyDown={(e) => handleKeyDown(index, e)}
               inputMode="numeric"
               maxLength={1}
-              className="h-12 w-11 text-center text-lg"
+              className="h-12 w-11 text-center text-lg font-bold rounded-xl bg-background/40 dark:bg-black/20 border-border/80 focus-visible:border-primary focus-visible:ring-primary/10 transition-all disabled:opacity-50"
             />
           ))}
         </div>
 
-        <Button type="submit">Verify email</Button>
+        <Button
+          type="submit"
+          disabled={isLoading}
+          className="h-11 rounded-xl font-bold bg-primary text-primary-foreground hover:bg-primary/95 shadow-md shadow-primary/10 transition-all hover:scale-[1.01] flex items-center justify-center gap-2"
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="size-4 animate-spin" />
+              Verifying email...
+            </>
+          ) : (
+            "Verify email"
+          )}
+        </Button>
       </form>
     </AuthLayout>
   )
