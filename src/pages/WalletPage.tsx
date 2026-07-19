@@ -34,7 +34,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/Table"
-import { TRANSACTIONS, WALLET_SUMMARY, type TransactionType } from "@/data/Wallet"
+import {
+  TRANSACTIONS,
+  WALLET_SUMMARY,
+  type TransactionType,
+} from "@/data/Wallet"
 import { formatCurrency } from "@/lib/currency"
 import { cn } from "@/lib/utils"
 
@@ -72,13 +76,14 @@ const itemVariants: Variants = {
 }
 
 export function WalletPage() {
-  const [activeTab, setActiveTab] = React.useState<"All" | TransactionType>("All")
+  const [activeTab, setActiveTab] = React.useState<"All" | TransactionType>(
+    "All"
+  )
   const [searchQuery, setSearchQuery] = React.useState("")
   const [viewMode, setViewMode] = React.useState<"grid" | "table">("grid")
   const [copiedText, setCopiedText] = React.useState<string | null>(null)
   const [isWithdrawModalOpen, setIsWithdrawModalOpen] = React.useState(false)
   const [withdrawAmount, setWithdrawAmount] = React.useState("")
-
 
   // Filter Transactions
   const filteredTransactions = React.useMemo(() => {
@@ -118,32 +123,36 @@ export function WalletPage() {
   }
 
   const getTransactionTypeColor = (type: TransactionType, amount: number) => {
-    if (amount < 0) return "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
-    if (type === "Bonus") return "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
-    if (type === "Referral") return "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20"
+    if (amount < 0)
+      return "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+    if (type === "Bonus")
+      return "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
+    if (type === "Referral")
+      return "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20"
     return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
   }
 
   return (
-    <div className="min-h-screen pb-16 pt-2 space-y-6 sm:space-y-8 px-4 sm:px-6 max-w-7xl mx-auto">
+    <div className="mx-auto min-h-screen max-w-7xl space-y-6 px-4 pt-2 pb-16 sm:space-y-8 sm:px-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold text-primary mb-2">
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
             <Wallet className="size-3.5" /> Financial Center
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-foreground tracking-tight">
+          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Wallet & Earnings
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Manage your wallet balance, payout methods, bonus rewards, and withdrawal history.
+          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+            Manage your wallet balance, payout methods, bonus rewards, and
+            withdrawal history.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <Button
             onClick={() => setIsWithdrawModalOpen(true)}
-            className="w-full sm:w-auto font-bold rounded-2xl shadow-lg shadow-primary/20 gap-2 cursor-pointer"
+            className="w-full cursor-pointer gap-2 rounded-2xl font-bold shadow-lg shadow-primary/20 sm:w-auto"
           >
             <ArrowUpRight className="size-4 stroke-[2.5]" /> Withdraw Funds
           </Button>
@@ -151,20 +160,20 @@ export function WalletPage() {
       </div>
 
       {/* 1. Hero Balance Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-neutral-900 to-emerald-950 border border-emerald-500/20 shadow-xl p-6 sm:p-8 text-white">
+      <div className="relative overflow-hidden rounded-3xl border border-emerald-500/20 bg-linear-to-br from-slate-950 via-neutral-900 to-emerald-950 p-6 text-white shadow-xl sm:p-8">
         {/* Background Ambient Glow */}
-        <div className="absolute -right-12 -bottom-12 size-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute -left-12 -top-12 size-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+        <div className="pointer-events-none absolute -right-12 -bottom-12 size-64 rounded-full bg-emerald-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -top-12 -left-12 size-64 rounded-full bg-primary/10 blur-3xl" />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <span className="text-xs font-bold tracking-wider text-emerald-400 uppercase">
                 Available Wallet Balance
               </span>
               <button
                 onClick={() => handleCopy(WALLET_SUMMARY.accountNumber)}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-medium text-emerald-300 transition-colors cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300 transition-colors hover:bg-white/20"
               >
                 <span>ID: {WALLET_SUMMARY.accountNumber}</span>
                 {copiedText === WALLET_SUMMARY.accountNumber ? (
@@ -176,31 +185,32 @@ export function WalletPage() {
             </div>
 
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading text-white tracking-tight">
+              <span className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
                 {formatCurrency(WALLET_SUMMARY.balance)}
               </span>
-              <span className="text-xs font-semibold text-emerald-400 bg-emerald-500/20 px-2.5 py-1 rounded-xl">
+              <span className="rounded-xl bg-emerald-500/20 px-2.5 py-1 text-xs font-semibold text-emerald-400">
                 Ready for payout
               </span>
             </div>
 
-            <p className="text-xs text-slate-300/80 max-w-md">
-              Payouts are processed instantly to your verified bank account with zero platform withdrawal fees.
+            <p className="max-w-md text-xs text-slate-300/80">
+              Payouts are processed instantly to your verified bank account with
+              zero platform withdrawal fees.
             </p>
           </div>
 
           {/* Quick Hero Actions */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
             <Button
               onClick={() => setIsWithdrawModalOpen(true)}
-              className="flex-1 sm:flex-initial bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold rounded-2xl px-5 py-6 shadow-lg shadow-emerald-500/25 gap-2 border-0 cursor-pointer"
+              className="flex-1 cursor-pointer gap-2 rounded-2xl border-0 bg-emerald-500 px-5 py-6 font-extrabold text-white shadow-lg shadow-emerald-500/25 hover:bg-emerald-600 sm:flex-initial"
             >
               <CreditCard className="size-4" /> Withdraw Now
             </Button>
             <Link to="/withdrawals" className="flex-1 sm:flex-initial">
               <Button
                 variant="outline"
-                className="w-full bg-white/10 hover:bg-white/20 text-white border-white/20 font-bold rounded-2xl px-5 py-6 gap-2 cursor-pointer"
+                className="w-full cursor-pointer gap-2 rounded-2xl border-white/20 bg-white/10 px-5 py-6 font-bold text-white hover:bg-white/20"
               >
                 <History className="size-4" /> Payout History
               </Button>
@@ -210,82 +220,82 @@ export function WalletPage() {
       </div>
 
       {/* 2. Secondary Stat Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {/* Pending Earnings */}
-        <Card className="p-4 rounded-3xl bg-gradient-to-br from-card to-amber-500/5 border-amber-500/20 shadow-sm flex flex-col justify-between">
+        <Card className="flex flex-col justify-between rounded-3xl border-amber-500/20 bg-linear-to-br from-card to-amber-500/5 p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
               Pending Earnings
             </span>
-            <div className="p-2 rounded-xl bg-amber-500/10 text-amber-500">
+            <div className="rounded-xl bg-amber-500/10 p-2 text-amber-500">
               <Clock className="size-4" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-xl sm:text-2xl font-extrabold font-heading text-amber-500">
+            <span className="font-heading text-xl font-extrabold text-amber-500 sm:text-2xl">
               {formatCurrency(WALLET_SUMMARY.pendingEarnings)}
             </span>
-            <span className="text-[10px] text-muted-foreground block mt-0.5">
+            <span className="mt-0.5 block text-[10px] text-muted-foreground">
               Under advertiser review
             </span>
           </div>
         </Card>
 
         {/* Total Earnings */}
-        <Card className="p-4 rounded-3xl bg-gradient-to-br from-card to-emerald-500/5 border-emerald-500/20 shadow-sm flex flex-col justify-between">
+        <Card className="flex flex-col justify-between rounded-3xl border-emerald-500/20 bg-linear-to-br from-card to-emerald-500/5 p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
               Total Earnings
             </span>
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-500">
+            <div className="rounded-xl bg-emerald-500/10 p-2 text-emerald-500">
               <TrendingUp className="size-4" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-xl sm:text-2xl font-extrabold font-heading text-emerald-500">
+            <span className="font-heading text-xl font-extrabold text-emerald-500 sm:text-2xl">
               {formatCurrency(WALLET_SUMMARY.totalEarnings)}
             </span>
-            <span className="text-[10px] text-muted-foreground block mt-0.5">
+            <span className="mt-0.5 block text-[10px] text-muted-foreground">
               All-time task payouts
             </span>
           </div>
         </Card>
 
         {/* Total Bonuses */}
-        <Card className="p-4 rounded-3xl bg-gradient-to-br from-card to-purple-500/5 border-purple-500/20 shadow-sm flex flex-col justify-between">
+        <Card className="flex flex-col justify-between rounded-3xl border-purple-500/20 bg-linear-to-br from-card to-purple-500/5 p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
               Total Bonuses
             </span>
-            <div className="p-2 rounded-xl bg-purple-500/10 text-purple-500">
+            <div className="rounded-xl bg-purple-500/10 p-2 text-purple-500">
               <Gift className="size-4" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-xl sm:text-2xl font-extrabold font-heading text-purple-500">
+            <span className="font-heading text-xl font-extrabold text-purple-500 sm:text-2xl">
               {formatCurrency(WALLET_SUMMARY.totalBonuses)}
             </span>
-            <span className="text-[10px] text-muted-foreground block mt-0.5">
+            <span className="mt-0.5 block text-[10px] text-muted-foreground">
               Streaks & referrals
             </span>
           </div>
         </Card>
 
         {/* Total Withdrawn */}
-        <Card className="p-4 rounded-3xl bg-gradient-to-br from-card to-sky-500/5 border-sky-500/20 shadow-sm flex flex-col justify-between">
+        <Card className="flex flex-col justify-between rounded-3xl border-sky-500/20 bg-linear-to-br from-card to-sky-500/5 p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
               Total Withdrawn
             </span>
-            <div className="p-2 rounded-xl bg-sky-500/10 text-sky-500">
+            <div className="rounded-xl bg-sky-500/10 p-2 text-sky-500">
               <ArrowUpRight className="size-4" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-xl sm:text-2xl font-extrabold font-heading text-sky-500">
+            <span className="font-heading text-xl font-extrabold text-sky-500 sm:text-2xl">
               {formatCurrency(WALLET_SUMMARY.totalWithdrawn)}
             </span>
-            <span className="text-[10px] text-muted-foreground block mt-0.5">
+            <span className="mt-0.5 block text-[10px] text-muted-foreground">
               Successfully paid out
             </span>
           </div>
@@ -293,21 +303,21 @@ export function WalletPage() {
       </div>
 
       {/* 3. Transaction Toolbar & Filter Tabs */}
-      <Card className="p-4 sm:p-5 rounded-3xl border-border/50 shadow-sm space-y-4">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <Card className="space-y-4 rounded-3xl border-border/50 p-4 shadow-sm sm:p-5">
+        <div className="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
           {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search transactions by description or reference ID..."
-              className="pl-10 pr-9 h-11 rounded-2xl text-xs sm:text-sm bg-muted/40 border-border/60 focus:border-primary"
+              className="h-11 rounded-2xl border-border/60 bg-muted/40 pr-9 pl-10 text-xs focus:border-primary sm:text-sm"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted text-muted-foreground cursor-pointer"
+                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full p-1 text-muted-foreground hover:bg-muted"
               >
                 <X className="size-3.5" />
               </button>
@@ -315,11 +325,11 @@ export function WalletPage() {
           </div>
 
           {/* Desktop View Switcher */}
-          <div className="hidden sm:flex items-center p-1 rounded-2xl bg-muted/50 border border-border/50 shrink-0">
+          <div className="hidden shrink-0 items-center rounded-2xl border border-border/50 bg-muted/50 p-1 sm:flex">
             <button
               onClick={() => setViewMode("grid")}
               className={cn(
-                "p-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5",
+                "flex cursor-pointer items-center gap-1.5 rounded-xl p-2 text-xs font-bold transition-all",
                 viewMode === "grid"
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -327,12 +337,12 @@ export function WalletPage() {
               title="Cards View"
             >
               <LayoutGrid className="size-4" />
-              <span className="hidden md:inline text-xs">Cards</span>
+              <span className="hidden text-xs md:inline">Cards</span>
             </button>
             <button
               onClick={() => setViewMode("table")}
               className={cn(
-                "p-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5",
+                "flex cursor-pointer items-center gap-1.5 rounded-xl p-2 text-xs font-bold transition-all",
                 viewMode === "table"
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -340,13 +350,13 @@ export function WalletPage() {
               title="Table View"
             >
               <List className="size-4" />
-              <span className="hidden md:inline text-xs">Table</span>
+              <span className="hidden text-xs md:inline">Table</span>
             </button>
           </div>
         </div>
 
         {/* Type Filter Tabs */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none pt-2 pb-1 border-t border-border/40">
+        <div className="flex scrollbar-none items-center gap-1.5 overflow-x-auto border-t border-border/40 pt-2 pb-1 sm:gap-2">
           {TYPE_TABS.map((tab) => {
             const count = getTabCount(tab)
             const isActive = activeTab === tab
@@ -356,19 +366,19 @@ export function WalletPage() {
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={cn(
-                  "relative px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 border-0 overflow-hidden",
+                  "relative flex cursor-pointer items-center gap-2 overflow-hidden rounded-2xl border-0 px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-all",
                   isActive
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 font-extrabold"
-                    : "bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                    ? "bg-primary font-extrabold text-primary-foreground shadow-md shadow-primary/20"
+                    : "bg-muted/40 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                 )}
               >
                 <span>{tab === "All" ? "All Activity" : tab}</span>
                 <span
                   className={cn(
-                    "px-1.5 py-0.5 rounded-full text-[10px] font-extrabold transition-colors",
+                    "rounded-full px-1.5 py-0.5 text-[10px] font-extrabold transition-colors",
                     isActive
                       ? "bg-primary-foreground/20 text-primary-foreground"
-                      : "bg-background text-muted-foreground border border-border/50"
+                      : "border border-border/50 bg-background text-muted-foreground"
                   )}
                 >
                   {count}
@@ -387,16 +397,16 @@ export function WalletPage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            className="py-16 px-4 text-center rounded-3xl border border-dashed border-border/80 bg-card/40 flex flex-col items-center justify-center space-y-4"
+            className="flex flex-col items-center justify-center space-y-4 rounded-3xl border border-dashed border-border/80 bg-card/40 px-4 py-16 text-center"
           >
-            <div className="p-4 rounded-3xl bg-muted/50 text-muted-foreground border border-border/50">
+            <div className="rounded-3xl border border-border/50 bg-muted/50 p-4 text-muted-foreground">
               <FileCheck2 className="size-10 stroke-1 text-primary" />
             </div>
             <div className="max-w-md space-y-1">
-              <h3 className="text-lg font-bold font-heading text-foreground">
+              <h3 className="font-heading text-lg font-bold text-foreground">
                 No transactions found
               </h3>
-              <p className="text-xs sm:text-sm text-muted-foreground">
+              <p className="text-xs text-muted-foreground sm:text-sm">
                 {searchQuery
                   ? "No transactions match your current search query."
                   : `There are no "${activeTab}" transactions logged in your wallet.`}
@@ -409,7 +419,7 @@ export function WalletPage() {
                   setSearchQuery("")
                   setActiveTab("All")
                 }}
-                className="rounded-2xl text-xs font-bold gap-1.5"
+                className="gap-1.5 rounded-2xl text-xs font-bold"
               >
                 <RefreshCw className="size-3.5" /> Clear Filters
               </Button>
@@ -422,7 +432,7 @@ export function WalletPage() {
             variants={containerVariants}
             initial="hidden"
             animate="show"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+            className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
           >
             {filteredTransactions.map((txn) => {
               const IconComponent = getTransactionIcon(txn.type)
@@ -430,14 +440,14 @@ export function WalletPage() {
 
               return (
                 <motion.div key={txn.id} variants={itemVariants}>
-                  <Card className="p-4 sm:p-5 rounded-3xl border-border/50 hover:border-primary/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between h-full bg-card">
+                  <Card className="flex h-full flex-col justify-between rounded-3xl border-border/50 bg-card p-4 transition-all duration-300 hover:border-primary/40 hover:shadow-lg sm:p-5">
                     <div className="space-y-3">
                       {/* Top Row: Type Icon + Type Badge + Status */}
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <div
                             className={cn(
-                              "p-2 rounded-2xl border flex items-center justify-center",
+                              "flex items-center justify-center rounded-2xl border p-2",
                               getTransactionTypeColor(txn.type, txn.amount)
                             )}
                           >
@@ -450,10 +460,10 @@ export function WalletPage() {
 
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border",
+                            "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold",
                             txn.status === "Completed"
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                              : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 animate-pulse-subtle"
+                              ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                              : "animate-pulse-subtle border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400"
                           )}
                         >
                           {txn.status === "Completed" ? (
@@ -467,23 +477,23 @@ export function WalletPage() {
 
                       {/* Description */}
                       <div>
-                        <h4 className="font-bold text-sm text-foreground line-clamp-2">
+                        <h4 className="line-clamp-2 text-sm font-bold text-foreground">
                           {txn.description}
                         </h4>
-                        <span className="text-[10px] text-muted-foreground font-mono mt-0.5 block">
+                        <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground">
                           Ref: {txn.referenceId}
                         </span>
                       </div>
                     </div>
 
                     {/* Footer: Amount & Date */}
-                    <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between">
-                      <span className="text-[11px] text-muted-foreground font-medium">
+                    <div className="mt-4 flex items-center justify-between border-t border-border/40 pt-3">
+                      <span className="text-[11px] font-medium text-muted-foreground">
                         {txn.date}
                       </span>
                       <span
                         className={cn(
-                          "font-heading font-extrabold text-base sm:text-lg",
+                          "font-heading text-base font-extrabold sm:text-lg",
                           isPositive
                             ? "text-emerald-600 dark:text-emerald-400"
                             : "text-rose-500 dark:text-rose-400"
@@ -506,17 +516,19 @@ export function WalletPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <Card className="rounded-3xl border-border/50 overflow-hidden shadow-sm">
+            <Card className="overflow-hidden rounded-3xl border-border/50 shadow-sm">
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-muted/40 border-border/50">
+                    <TableRow className="border-border/50 bg-muted/40">
                       <TableHead className="font-bold">Reference ID</TableHead>
                       <TableHead className="font-bold">Description</TableHead>
                       <TableHead className="font-bold">Type</TableHead>
                       <TableHead className="font-bold">Status</TableHead>
                       <TableHead className="font-bold">Date & Time</TableHead>
-                      <TableHead className="text-right font-bold">Amount</TableHead>
+                      <TableHead className="text-right font-bold">
+                        Amount
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -526,12 +538,12 @@ export function WalletPage() {
                       return (
                         <TableRow
                           key={txn.id}
-                          className="hover:bg-muted/30 border-border/40 transition-colors"
+                          className="border-border/40 transition-colors hover:bg-muted/30"
                         >
                           <TableCell className="font-mono text-xs font-semibold text-muted-foreground">
                             <button
                               onClick={() => handleCopy(txn.referenceId)}
-                              className="inline-flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
+                              className="inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-primary"
                             >
                               <span>{txn.referenceId}</span>
                               {copiedText === txn.referenceId ? (
@@ -541,13 +553,13 @@ export function WalletPage() {
                               )}
                             </button>
                           </TableCell>
-                          <TableCell className="font-bold text-foreground max-w-[280px]">
+                          <TableCell className="max-w-[280px] font-bold text-foreground">
                             {txn.description}
                           </TableCell>
                           <TableCell>
                             <span
                               className={cn(
-                                "px-2.5 py-0.5 rounded-xl text-xs font-bold border",
+                                "rounded-xl border px-2.5 py-0.5 text-xs font-bold",
                                 getTransactionTypeColor(txn.type, txn.amount)
                               )}
                             >
@@ -571,7 +583,7 @@ export function WalletPage() {
                           </TableCell>
                           <TableCell
                             className={cn(
-                              "text-right font-heading font-extrabold text-sm sm:text-base",
+                              "text-right font-heading text-sm font-extrabold sm:text-base",
                               isPositive
                                 ? "text-emerald-600 dark:text-emerald-400"
                                 : "text-rose-500 dark:text-rose-400"
@@ -594,23 +606,23 @@ export function WalletPage() {
       {/* 5. Quick Withdrawal Modal Preview */}
       <AnimatePresence>
         {isWithdrawModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-card border border-border/60 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5 relative"
+              className="relative w-full max-w-md space-y-5 rounded-3xl border border-border/60 bg-card p-6 shadow-2xl"
             >
               {/* Close Button */}
               <button
                 onClick={() => setIsWithdrawModalOpen(false)}
-                className="absolute right-4 top-4 p-2 rounded-full hover:bg-muted text-muted-foreground transition-colors cursor-pointer"
+                className="absolute top-4 right-4 cursor-pointer rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted"
               >
                 <X className="size-4" />
               </button>
 
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-xs font-bold">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-500">
                   <Building2 className="size-3.5" /> Instant Withdrawal
                 </div>
                 <h3 className="font-heading text-xl font-extrabold text-foreground">
@@ -622,16 +634,16 @@ export function WalletPage() {
               </div>
 
               {/* Balance Card in Modal */}
-              <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/50 flex items-center justify-between">
+              <div className="flex items-center justify-between rounded-2xl border border-border/50 bg-muted/40 p-3.5">
                 <div>
-                  <span className="text-[10px] text-muted-foreground font-bold uppercase block">
+                  <span className="block text-[10px] font-bold text-muted-foreground uppercase">
                     Available Balance
                   </span>
-                  <span className="text-lg font-extrabold font-heading text-emerald-500">
+                  <span className="font-heading text-lg font-extrabold text-emerald-500">
                     {formatCurrency(WALLET_SUMMARY.balance)}
                   </span>
                 </div>
-                <span className="text-xs text-muted-foreground font-semibold bg-background px-2.5 py-1 rounded-xl border border-border/50">
+                <span className="rounded-xl border border-border/50 bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground">
                   Fee: ₦0
                 </span>
               </div>
@@ -639,7 +651,7 @@ export function WalletPage() {
               {/* Form Input */}
               <div className="space-y-4 text-xs">
                 <div>
-                  <label className="font-bold text-foreground block mb-1.5">
+                  <label className="mb-1.5 block font-bold text-foreground">
                     Amount to Withdraw (₦)
                   </label>
                   <Input
@@ -647,42 +659,52 @@ export function WalletPage() {
                     value={withdrawAmount}
                     onChange={(e) => setWithdrawAmount(e.target.value)}
                     placeholder="Enter amount (e.g. 50000)"
-                    className="h-11 rounded-2xl text-sm font-semibold bg-muted/30 border-border/60"
+                    className="h-11 rounded-2xl border-border/60 bg-muted/30 text-sm font-semibold"
                   />
-                  <div className="flex items-center gap-2 mt-2">
-                    {[10000, 50000, 100000, WALLET_SUMMARY.balance].map((amt) => (
-                      <button
-                        key={amt}
-                        onClick={() => setWithdrawAmount(amt.toString())}
-                        className="px-2.5 py-1 rounded-xl bg-muted/60 hover:bg-primary/10 hover:text-primary text-[11px] font-bold text-muted-foreground transition-colors cursor-pointer"
-                      >
-                        {amt === WALLET_SUMMARY.balance ? "Max" : `₦${amt.toLocaleString()}`}
-                      </button>
-                    ))}
+                  <div className="mt-2 flex items-center gap-2">
+                    {[10000, 50000, 100000, WALLET_SUMMARY.balance].map(
+                      (amt) => (
+                        <button
+                          key={amt}
+                          onClick={() => setWithdrawAmount(amt.toString())}
+                          className="cursor-pointer rounded-xl bg-muted/60 px-2.5 py-1 text-[11px] font-bold text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                        >
+                          {amt === WALLET_SUMMARY.balance
+                            ? "Max"
+                            : `₦${amt.toLocaleString()}`}
+                        </button>
+                      )
+                    )}
                   </div>
                 </div>
 
                 <div>
-                  <label className="font-bold text-foreground block mb-1.5">
+                  <label className="mb-1.5 block font-bold text-foreground">
                     Payout Bank Account
                   </label>
-                  <div className="p-3 rounded-2xl bg-muted/30 border border-border/50 flex items-center justify-between">
+                  <div className="flex items-center justify-between rounded-2xl border border-border/50 bg-muted/30 p-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="p-2 rounded-xl bg-primary/10 text-primary">
+                      <div className="rounded-xl bg-primary/10 p-2 text-primary">
                         <Building2 className="size-4" />
                       </div>
                       <div>
-                        <span className="font-bold text-foreground block">GTBank ****1234</span>
-                        <span className="text-[10px] text-muted-foreground">Verified • Task Farm Payout</span>
+                        <span className="block font-bold text-foreground">
+                          GTBank ****1234
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          Verified • Task Farm Payout
+                        </span>
                       </div>
                     </div>
-                    <Badge variant="outline" className="text-[10px] font-bold">Primary</Badge>
+                    <Badge variant="outline" className="text-[10px] font-bold">
+                      Primary
+                    </Badge>
                   </div>
                 </div>
               </div>
 
               {/* Actions */}
-              <div className="pt-2 flex items-center justify-end gap-3 border-t border-border/40">
+              <div className="flex items-center justify-end gap-3 border-t border-border/40 pt-2">
                 <Button
                   variant="outline"
                   onClick={() => setIsWithdrawModalOpen(false)}
@@ -691,7 +713,7 @@ export function WalletPage() {
                   Cancel
                 </Button>
                 <Link to="/withdrawals">
-                  <Button className="rounded-2xl text-xs font-bold gap-1.5 shadow-md shadow-emerald-500/20 bg-emerald-500 hover:bg-emerald-600 text-white border-0">
+                  <Button className="gap-1.5 rounded-2xl border-0 bg-emerald-500 text-xs font-bold text-white shadow-md shadow-emerald-500/20 hover:bg-emerald-600">
                     <Check className="size-4" /> Confirm & Payout
                   </Button>
                 </Link>

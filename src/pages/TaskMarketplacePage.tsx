@@ -1,5 +1,16 @@
 import * as React from "react"
-import { Search, X, Zap, Trophy, Clock, LayoutGrid, List, Filter, Sparkles, RefreshCw } from "lucide-react"
+import {
+  Search,
+  X,
+  Zap,
+  Trophy,
+  Clock,
+  LayoutGrid,
+  List,
+  Filter,
+  Sparkles,
+  RefreshCw,
+} from "lucide-react"
 import { motion, AnimatePresence, type Variants } from "framer-motion"
 
 import { Button } from "@/components/ui/Button"
@@ -66,7 +77,9 @@ export function TaskMarketplacePage() {
   const [viewMode, setViewMode] = React.useState<"grid" | "list">("grid")
 
   // Handle Quick Category Pill Selection
-  const handleQuickPillSelect = (pill: typeof QUICK_CATEGORY_PILLS[number]) => {
+  const handleQuickPillSelect = (
+    pill: (typeof QUICK_CATEGORY_PILLS)[number]
+  ) => {
     setQuickPill(pill.label)
     if (pill.category) {
       setCategory(pill.category)
@@ -97,16 +110,25 @@ export function TaskMarketplacePage() {
       const matchesSearch =
         task.title.toLowerCase().includes(search.toLowerCase()) ||
         task.description.toLowerCase().includes(search.toLowerCase())
-      const matchesPlatform = platform === PLATFORMS[0] || task.platform === platform
-      const matchesCategory = category === CATEGORIES[0] || task.category === category
-      const matchesCountry = country === COUNTRIES[0] || task.country === country
+      const matchesPlatform =
+        platform === PLATFORMS[0] || task.platform === platform
+      const matchesCategory =
+        category === CATEGORIES[0] || task.category === category
+      const matchesCountry =
+        country === COUNTRIES[0] || task.country === country
 
       let matchesHighReward = true
       if (quickPill === "High Reward") {
         matchesHighReward = task.reward >= 1000
       }
 
-      return matchesSearch && matchesPlatform && matchesCategory && matchesCountry && matchesHighReward
+      return (
+        matchesSearch &&
+        matchesPlatform &&
+        matchesCategory &&
+        matchesCountry &&
+        matchesHighReward
+      )
     })
 
     result = [...result].sort((a, b) => {
@@ -127,56 +149,59 @@ export function TaskMarketplacePage() {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="flex flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto w-full"
+      className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6"
     >
       {/* 1. Hero Marketplace Banner */}
       <motion.div
         variants={itemVariants}
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-neutral-900 via-neutral-950 to-neutral-900 text-white p-5 sm:p-8 shadow-xl shadow-black/10 border-0 before:absolute before:top-0 before:left-0 before:right-0 before:h-[3px] before:bg-gradient-to-r before:from-primary before:via-emerald-400 before:to-teal-400"
+        className="relative overflow-hidden rounded-3xl border-0 bg-linear-to-br from-neutral-900 via-neutral-950 to-neutral-900 p-5 text-white shadow-xl shadow-black/10 before:absolute before:top-0 before:right-0 before:left-0 before:h-[3px] before:bg-linear-to-r before:from-primary before:via-emerald-400 before:to-teal-400 sm:p-8"
       >
         {/* Subtle decorative glow */}
-        <div className="absolute -right-10 -top-10 size-64 rounded-full bg-primary/15 blur-3xl pointer-events-none" />
-        <div className="absolute left-1/3 bottom-0 size-40 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none" />
+        <div className="pointer-events-none absolute -top-10 -right-10 size-64 rounded-full bg-primary/15 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-0 left-1/3 size-40 rounded-full bg-emerald-500/10 blur-2xl" />
 
         <div className="relative z-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-col gap-2 max-w-2xl">
+          <div className="flex max-w-2xl flex-col gap-2">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-400 uppercase">
                 <Sparkles className="size-3" /> Live Marketplace
               </span>
-              <span className="text-[11px] text-neutral-400 font-medium">Updated 2 mins ago</span>
+              <span className="text-[11px] font-medium text-neutral-400">
+                Updated 2 mins ago
+              </span>
             </div>
-            <h1 className="font-heading text-xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <h1 className="font-heading text-xl font-extrabold tracking-tight text-white sm:text-3xl">
               Task Marketplace
             </h1>
-            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-              Complete verified micro-tasks, engage with advertisers, and instantly earn cash rewards directly to your wallet.
+            <p className="text-xs leading-relaxed text-neutral-300 sm:text-sm">
+              Complete verified micro-tasks, engage with advertisers, and
+              instantly earn cash rewards directly to your wallet.
             </p>
           </div>
 
           {/* Quick Stat Badges */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-3 bg-white/5 backdrop-blur-md p-2.5 sm:p-3 rounded-2xl border border-white/10 shrink-0">
-            <div className="flex flex-col items-center justify-center p-1.5 sm:p-2 text-center">
-              <span className="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">
+          <div className="grid shrink-0 grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-white/5 p-2.5 backdrop-blur-md sm:gap-3 sm:p-3">
+            <div className="flex flex-col items-center justify-center p-1.5 text-center sm:p-2">
+              <span className="flex items-center gap-1 text-[9px] font-semibold tracking-wider text-neutral-400 uppercase sm:text-[10px]">
                 <Zap className="size-3 text-emerald-400" /> Tasks
               </span>
-              <span className="text-sm sm:text-base font-extrabold text-white mt-0.5 font-heading">
+              <span className="mt-0.5 font-heading text-sm font-extrabold text-white sm:text-base">
                 {TASKS.length} Active
               </span>
             </div>
-            <div className="flex flex-col items-center justify-center p-1.5 sm:p-2 text-center border-x border-white/10">
-              <span className="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">
+            <div className="flex flex-col items-center justify-center border-x border-white/10 p-1.5 text-center sm:p-2">
+              <span className="flex items-center gap-1 text-[9px] font-semibold tracking-wider text-neutral-400 uppercase sm:text-[10px]">
                 <Trophy className="size-3 text-amber-400" /> Pool
               </span>
-              <span className="text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5 font-heading">
+              <span className="mt-0.5 font-heading text-sm font-extrabold text-emerald-400 sm:text-base">
                 {formatCurrency(totalPoolAmount)}
               </span>
             </div>
-            <div className="flex flex-col items-center justify-center p-1.5 sm:p-2 text-center">
-              <span className="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">
+            <div className="flex flex-col items-center justify-center p-1.5 text-center sm:p-2">
+              <span className="flex items-center gap-1 text-[9px] font-semibold tracking-wider text-neutral-400 uppercase sm:text-[10px]">
                 <Clock className="size-3 text-sky-400" /> Avg Time
               </span>
-              <span className="text-sm sm:text-base font-extrabold text-white mt-0.5 font-heading">
+              <span className="mt-0.5 font-heading text-sm font-extrabold text-white sm:text-base">
                 2.5 mins
               </span>
             </div>
@@ -185,7 +210,10 @@ export function TaskMarketplacePage() {
       </motion.div>
 
       {/* 2. Quick Category Filter Pills with Animated Layout Pill */}
-      <motion.div variants={itemVariants} className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
+      <motion.div
+        variants={itemVariants}
+        className="flex scrollbar-none items-center gap-2 overflow-x-auto pb-1"
+      >
         {QUICK_CATEGORY_PILLS.map((pill) => {
           const isSelected = quickPill === pill.label
           return (
@@ -193,14 +221,16 @@ export function TaskMarketplacePage() {
               key={pill.label}
               onClick={() => handleQuickPillSelect(pill)}
               className={cn(
-                "relative px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-colors duration-200 cursor-pointer border-0 overflow-hidden",
-                isSelected ? "text-primary-foreground font-extrabold" : "text-muted-foreground hover:text-foreground bg-card hover:bg-muted/60"
+                "relative cursor-pointer overflow-hidden rounded-2xl border-0 px-4 py-2 text-xs font-bold whitespace-nowrap transition-colors duration-200",
+                isSelected
+                  ? "font-extrabold text-primary-foreground"
+                  : "bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               )}
             >
               {isSelected && (
                 <motion.span
                   layoutId="activeCategoryPill"
-                  className="absolute inset-0 bg-primary shadow-md shadow-primary/20 rounded-2xl z-0"
+                  className="absolute inset-0 z-0 rounded-2xl bg-primary shadow-md shadow-primary/20"
                   transition={{ type: "spring", stiffness: 350, damping: 30 }}
                 />
               )}
@@ -211,7 +241,10 @@ export function TaskMarketplacePage() {
       </motion.div>
 
       {/* 3. Search & Responsive Toolbar Controls */}
-      <motion.div variants={itemVariants} className="flex flex-col gap-3.5 lg:flex-row lg:items-center justify-between bg-card p-4 rounded-3xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border-0">
+      <motion.div
+        variants={itemVariants}
+        className="flex flex-col justify-between gap-3.5 rounded-3xl border-0 bg-card p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] lg:flex-row lg:items-center"
+      >
         {/* Search Input */}
         <div className="relative flex-1">
           <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -219,12 +252,12 @@ export function TaskMarketplacePage() {
             placeholder="Search tasks by keyword..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 pr-8 h-10 rounded-2xl border-0 bg-muted/40 text-xs focus-visible:ring-2 focus-visible:ring-primary/20"
+            className="h-10 rounded-2xl border-0 bg-muted/40 pr-8 pl-9 text-xs focus-visible:ring-2 focus-visible:ring-primary/20"
           />
           {search && (
             <button
               onClick={() => setSearch("")}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
             >
               <X className="size-3.5" />
             </button>
@@ -232,10 +265,13 @@ export function TaskMarketplacePage() {
         </div>
 
         {/* Filter Dropdowns & View Toggle */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:flex-wrap">
-            <Select value={platform} onValueChange={(v) => setPlatform(v as string)}>
-              <SelectTrigger className="w-full sm:w-36 h-10 rounded-2xl border-0 bg-muted/40 text-xs font-semibold">
+        <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
+            <Select
+              value={platform}
+              onValueChange={(v) => setPlatform(v as string)}
+            >
+              <SelectTrigger className="h-10 w-full rounded-2xl border-0 bg-muted/40 text-xs font-semibold sm:w-36">
                 <SelectValue placeholder="Platform" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl">
@@ -247,8 +283,11 @@ export function TaskMarketplacePage() {
               </SelectContent>
             </Select>
 
-            <Select value={category} onValueChange={(v) => setCategory(v as string)}>
-              <SelectTrigger className="w-full sm:w-36 h-10 rounded-2xl border-0 bg-muted/40 text-xs font-semibold">
+            <Select
+              value={category}
+              onValueChange={(v) => setCategory(v as string)}
+            >
+              <SelectTrigger className="h-10 w-full rounded-2xl border-0 bg-muted/40 text-xs font-semibold sm:w-36">
                 <SelectValue placeholder="Category" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl">
@@ -260,8 +299,11 @@ export function TaskMarketplacePage() {
               </SelectContent>
             </Select>
 
-            <Select value={country} onValueChange={(v) => setCountry(v as string)}>
-              <SelectTrigger className="w-full sm:w-32 h-10 rounded-2xl border-0 bg-muted/40 text-xs font-semibold">
+            <Select
+              value={country}
+              onValueChange={(v) => setCountry(v as string)}
+            >
+              <SelectTrigger className="h-10 w-full rounded-2xl border-0 bg-muted/40 text-xs font-semibold sm:w-32">
                 <SelectValue placeholder="Country" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl">
@@ -274,14 +316,19 @@ export function TaskMarketplacePage() {
             </Select>
 
             <Select value={sort} onValueChange={(v) => setSort(v as string)}>
-              <SelectTrigger className="w-full sm:w-40 h-10 rounded-2xl border-0 bg-muted/40 text-xs font-semibold">
+              <SelectTrigger className="h-10 w-full rounded-2xl border-0 bg-muted/40 text-xs font-semibold sm:w-40">
                 <SelectValue placeholder="Sort by">
-                  {SORT_OPTIONS.find((o) => o.value === sort)?.label ?? "Sort by"}
+                  {SORT_OPTIONS.find((o) => o.value === sort)?.label ??
+                    "Sort by"}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent className="rounded-2xl">
                 {SORT_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value} className="text-xs font-medium">
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                    className="text-xs font-medium"
+                  >
                     {option.label}
                   </SelectItem>
                 ))}
@@ -290,13 +337,13 @@ export function TaskMarketplacePage() {
           </div>
 
           {/* Grid vs List View Toggle */}
-          <div className="flex items-center justify-end bg-muted/40 p-1 rounded-2xl border-0 shrink-0">
+          <div className="flex shrink-0 items-center justify-end rounded-2xl border-0 bg-muted/40 p-1">
             <button
               onClick={() => setViewMode("grid")}
               className={cn(
-                "p-1.5 rounded-xl transition-all cursor-pointer relative",
+                "relative cursor-pointer rounded-xl p-1.5 transition-all",
                 viewMode === "grid"
-                  ? "bg-card text-primary shadow-2xs font-bold"
+                  ? "bg-card font-bold text-primary shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
               title="Grid view"
@@ -306,9 +353,9 @@ export function TaskMarketplacePage() {
             <button
               onClick={() => setViewMode("list")}
               className={cn(
-                "p-1.5 rounded-xl transition-all cursor-pointer relative",
+                "relative cursor-pointer rounded-xl p-1.5 transition-all",
                 viewMode === "list"
-                  ? "bg-card text-primary shadow-2xs font-bold"
+                  ? "bg-card font-bold text-primary shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
               title="List view"
@@ -320,15 +367,22 @@ export function TaskMarketplacePage() {
       </motion.div>
 
       {/* 4. Active Filters Status Bar */}
-      <motion.div variants={itemVariants} className="flex items-center justify-between text-xs font-medium text-muted-foreground px-1">
+      <motion.div
+        variants={itemVariants}
+        className="flex items-center justify-between px-1 text-xs font-medium text-muted-foreground"
+      >
         <span className="flex items-center gap-1.5">
-          Showing <strong className="text-foreground font-bold">{filteredTasks.length}</strong> available task{filteredTasks.length === 1 ? "" : "s"}
+          Showing{" "}
+          <strong className="font-bold text-foreground">
+            {filteredTasks.length}
+          </strong>{" "}
+          available task{filteredTasks.length === 1 ? "" : "s"}
         </span>
 
         {hasActiveFilters && (
           <button
             onClick={resetFilters}
-            className="flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer"
+            className="flex cursor-pointer items-center gap-1 text-xs font-bold text-primary hover:underline"
           >
             <RefreshCw className="size-3" /> Reset filters
           </button>
@@ -344,20 +398,23 @@ export function TaskMarketplacePage() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.3 }}
-            className="flex flex-col items-center justify-center py-16 px-4 bg-card rounded-3xl text-center shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border-0"
+            className="flex flex-col items-center justify-center rounded-3xl border-0 bg-card px-4 py-16 text-center shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]"
           >
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground mb-4">
+            <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground">
               <Filter className="size-6" />
             </div>
-            <h3 className="font-heading text-base font-bold text-foreground">No tasks match your filters</h3>
-            <p className="text-xs text-muted-foreground mt-1 max-w-sm">
-              Try adjusting your search query or reset your platform/category filters to view available tasks.
+            <h3 className="font-heading text-base font-bold text-foreground">
+              No tasks match your filters
+            </h3>
+            <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+              Try adjusting your search query or reset your platform/category
+              filters to view available tasks.
             </p>
             <Button
               onClick={resetFilters}
               variant="outline"
               size="sm"
-              className="mt-5 rounded-xl text-xs font-bold gap-1.5"
+              className="mt-5 gap-1.5 rounded-xl text-xs font-bold"
             >
               <RefreshCw className="size-3.5" /> Reset all filters
             </Button>

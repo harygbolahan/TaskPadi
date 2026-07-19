@@ -86,8 +86,8 @@ export function TaskCategoriesSection() {
   return (
     <section id="tasks" className="relative mx-auto max-w-6xl px-6 py-20 overflow-hidden">
       {/* Subtle light blobs */}
-      <div className="absolute top-10 right-0 -z-10 h-64 w-64 rounded-full bg-emerald-500/[0.03] blur-[80px]" />
-      <div className="absolute bottom-10 left-0 -z-10 h-64 w-64 rounded-full bg-primary/[0.03] blur-[80px]" />
+      <div className="absolute top-10 right-0 -z-10 h-64 w-64 rounded-full bg-emerald-500/3 blur-[80px]" />
+      <div className="absolute bottom-10 left-0 -z-10 h-64 w-64 rounded-full bg-primary/3 blur-[80px]" />
 
       <div className="mx-auto max-w-2xl text-center">
         <span className="text-xs font-bold uppercase tracking-widest text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">

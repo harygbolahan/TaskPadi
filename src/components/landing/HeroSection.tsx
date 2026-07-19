@@ -13,7 +13,9 @@ export function HeroSection() {
 
   // Simulated phone metrics
   const [phoneBalance, setPhoneBalance] = React.useState(1420)
-  const [taskState, setTaskState] = React.useState<"idle" | "hover" | "clicking" | "loading" | "done">("idle")
+  const [taskState, setTaskState] = React.useState<
+    "idle" | "hover" | "clicking" | "loading" | "done"
+  >("idle")
 
   // Increment simulated balance and progress slightly over time (Right Card)
   React.useEffect(() => {
@@ -26,7 +28,11 @@ export function HeroSection() {
 
   // Interactive Simulated Phone Task Loop
   React.useEffect(() => {
-    let t1: any, t2: any, t3: any, t4: any, t5: any
+    let t1: ReturnType<typeof setTimeout>
+    let t2: ReturnType<typeof setTimeout>
+    let t3: ReturnType<typeof setTimeout>
+    let t4: ReturnType<typeof setTimeout>
+    let t5: ReturnType<typeof setTimeout>
 
     const runLoop = () => {
       // 1. Move simulated cursor to "Go" button
@@ -70,53 +76,57 @@ export function HeroSection() {
   }, [])
 
   return (
-    <section className="relative mx-auto max-w-6xl px-6 pt-16 pb-28 sm:pt-24 sm:pb-36 overflow-hidden text-center flex flex-col items-center">
+    <section className="relative mx-auto flex max-w-6xl flex-col items-center overflow-hidden px-6 pt-16 pb-28 text-center sm:pt-24 sm:pb-36">
       {/* Dynamic Glowing Blobs in Background */}
-      <div className="absolute top-1/3 left-1/2 -z-10 h-[450px] w-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-[120px] opacity-75 dark:opacity-40 animate-pulse" />
-      <div className="absolute top-1/2 left-1/4 -z-10 h-[350px] w-[350px] rounded-full bg-emerald-500/10 blur-[100px] opacity-50" />
-      <div className="absolute top-1/2 right-1/4 -z-10 h-[350px] w-[350px] rounded-full bg-blue-500/10 blur-[100px] opacity-50" />
+      <div className="absolute top-1/3 left-1/2 -z-10 h-[450px] w-[450px] -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-primary/15 opacity-75 blur-[120px] dark:opacity-40" />
+      <div className="absolute top-1/2 left-1/4 -z-10 h-[350px] w-[350px] rounded-full bg-emerald-500/10 opacity-50 blur-[100px]" />
+      <div className="absolute top-1/2 right-1/4 -z-10 h-[350px] w-[350px] rounded-full bg-blue-500/10 opacity-50 blur-[100px]" />
 
       {/* Grid Background */}
-      <div className="absolute inset-0 -z-20 bg-[linear-gradient(to_right,rgba(128,128,128,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(128,128,128,0.04)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_80%,transparent_100%)]" />
+      <div className="absolute inset-0 -z-20 bg-[linear-gradient(to_right,rgba(128,128,128,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(128,128,128,0.04)_1px,transparent_1px)] mask-[radial-gradient(ellipse_60%_50%_at_50%_50%,#000_80%,transparent_100%)] bg-size-[32px_32px]" />
 
       {/* Hero Typography & CTAs */}
       <motion.div
         variants={staggerContainer}
         initial="hidden"
         animate="visible"
-        className="flex flex-col items-center max-w-3xl gap-6 z-10"
+        className="z-10 flex max-w-3xl flex-col items-center gap-6"
       >
         <motion.div variants={fadeInUp}>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary border border-primary/20">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary">
             <Sparkles className="size-3.5" /> Best Financial Microtasks
           </span>
         </motion.div>
 
         <motion.h1
           variants={fadeInUp}
-          className="font-heading text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl leading-[1.1]"
+          className="font-heading text-4xl leading-[1.1] font-black tracking-tight sm:text-5xl lg:text-6xl"
         >
           Enhance your financial control <br />
           with{" "}
-          <span className="relative inline-block px-4 py-1.5 text-white bg-gradient-to-r from-primary to-emerald-600 rounded-2xl shadow-lg shadow-primary/25 overflow-hidden">
+          <span className="relative inline-block overflow-hidden rounded-2xl bg-linear-to-r from-primary to-emerald-600 px-4 py-1.5 text-white shadow-lg shadow-primary/25">
             Task Farm
           </span>
         </motion.h1>
 
         <motion.p
           variants={fadeInUp}
-          className="max-w-xl text-base sm:text-lg text-muted-foreground leading-relaxed mt-2"
+          className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
         >
-          Streamline your digital earning with our intuitive, scalable task platform.
-          Designed for instant rewards, simplifying complex microtasks into steady payouts.
+          Streamline your digital earning with our intuitive, scalable task
+          platform. Designed for instant rewards, simplifying complex microtasks
+          into steady payouts.
         </motion.p>
 
-        <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto mt-4">
+        <motion.div
+          variants={fadeInUp}
+          className="mt-4 flex w-full flex-col gap-3.5 sm:w-auto sm:flex-row"
+        >
           <Button
             size="lg"
             nativeButton={false}
             render={<Link to="/register" />}
-            className="w-full sm:w-auto gap-2 shadow-lg shadow-primary/25 hover:shadow-primary/35 transition-all duration-200 font-bold animate-pulse-slow"
+            className="animate-pulse-slow w-full gap-2 font-bold shadow-lg shadow-primary/25 transition-all duration-200 hover:shadow-primary/35 sm:w-auto"
           >
             Start free trial
             <ArrowRight className="size-4" />
@@ -126,7 +136,7 @@ export function HeroSection() {
             variant="outline"
             nativeButton={false}
             render={<a href="#how-it-works" />}
-            className="w-full sm:w-auto hover:bg-muted/50 font-bold"
+            className="w-full font-bold hover:bg-muted/50 sm:w-auto"
           >
             Learn more
           </Button>
@@ -134,17 +144,36 @@ export function HeroSection() {
       </motion.div>
 
       {/* Clamped Wrapper for device + floating glass cards */}
-      <div className="relative mt-28 w-full max-w-[620px] flex justify-center items-center">
-        
+      <div className="relative mt-28 flex w-full max-w-[620px] items-center justify-center">
         {/* Orbital Background with Rotating Platform Icons */}
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-          className="absolute inset-0 flex items-center justify-center -z-10 opacity-70 scale-95 md:scale-100"
+          className="absolute inset-0 -z-10 flex scale-95 items-center justify-center opacity-70 md:scale-100"
         >
-          <svg className="w-full max-w-[620px] aspect-square" viewBox="0 0 500 500" fill="none">
-            <circle cx="250" cy="250" r="215" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 8" className="text-primary/20 dark:text-primary/15" />
-            <circle cx="250" cy="250" r="150" stroke="currentColor" strokeWidth="1" strokeDasharray="4 6" className="text-emerald-500/10" />
+          <svg
+            className="aspect-square w-full max-w-[620px]"
+            viewBox="0 0 500 500"
+            fill="none"
+          >
+            <circle
+              cx="250"
+              cy="250"
+              r="215"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeDasharray="6 8"
+              className="text-primary/20 dark:text-primary/15"
+            />
+            <circle
+              cx="250"
+              cy="250"
+              r="150"
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeDasharray="4 6"
+              className="text-emerald-500/10"
+            />
           </svg>
 
           {/* Twitter Node */}
@@ -152,7 +181,7 @@ export function HeroSection() {
             <motion.div
               animate={{ rotate: -360 }}
               transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-              className="flex size-10 items-center justify-center rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-500 backdrop-blur-md shadow-lg"
+              className="flex size-10 items-center justify-center rounded-xl border border-blue-500/30 bg-blue-500/10 text-blue-500 shadow-lg backdrop-blur-md"
             >
               <svg className="size-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -165,10 +194,20 @@ export function HeroSection() {
             <motion.div
               animate={{ rotate: -360 }}
               transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-              className="flex size-10 items-center justify-center rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-500 backdrop-blur-md shadow-lg"
+              className="flex size-10 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-500 shadow-lg backdrop-blur-md"
             >
-              <svg className="size-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 9.743a.5.5 0 01.07-.887L20 4l-4.5 15.5-5.5-4.5-3.5 3V12z" />
+              <svg
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 12L3.269 9.743a.5.5 0 01.07-.887L20 4l-4.5 15.5-5.5-4.5-3.5 3V12z"
+                />
               </svg>
             </motion.div>
           </div>
@@ -178,7 +217,7 @@ export function HeroSection() {
             <motion.div
               animate={{ rotate: -360 }}
               transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-              className="flex size-10 items-center justify-center rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 backdrop-blur-md shadow-lg"
+              className="flex size-10 items-center justify-center rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 shadow-lg backdrop-blur-md"
             >
               <svg className="size-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.5 12 3.5 12 3.5s-7.518 0-9.388.503a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.87.503 9.388.503 9.388.503s7.518 0 9.388-.503a3.003 3.003 0 0 0 2.11-2.11c.502-1.87.502-5.837.502-5.837s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
@@ -191,7 +230,7 @@ export function HeroSection() {
             <motion.div
               animate={{ rotate: -360 }}
               transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-              className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 backdrop-blur-md shadow-lg"
+              className="flex size-10 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 shadow-lg backdrop-blur-md"
             >
               <svg className="size-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.02 1.59 4.23.95 1.2 2.27 2.05 3.73 2.45v3.83c-1.32-.08-2.61-.53-3.71-1.27-1.1-1.12-1.83-2.55-2.08-4.09H16v10.35c.12 1.34-.23 2.72-.99 3.82-.76 1.1-1.92 1.88-3.23 2.19-1.31.31-2.7.13-3.89-.5-1.19-.63-2.11-1.68-2.58-2.94-.47-1.26-.46-2.67.04-3.91.5-1.24 1.45-2.25 2.66-2.84 1.21-.59 2.6-.71 3.89-.35v3.91c-.69-.16-1.42-.09-2.06.21-.64.3-1.14.83-1.4 1.49-.26.66-.25 1.4.03 2.05.28.65.8 1.15 1.45 1.39.65.24 1.37.21 2-.09.63-.3 1.11-.84 1.33-1.5.21-.66.21-1.38.21-2.09V0z" />
@@ -211,67 +250,111 @@ export function HeroSection() {
             ease: "easeInOut",
           }}
           whileHover={{ scale: 1.04 }}
-          className="absolute left-[-45px] md:left-[-75px] bottom-[70px] sm:bottom-[100px] z-20 w-[190px] sm:w-[230px]"
+          className="absolute bottom-[70px] left-[-45px] z-20 w-[190px] sm:bottom-[100px] sm:w-[230px] md:left-[-75px]"
         >
-          <Card className="rounded-[24px] border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/35 p-4.5 shadow-2xl backdrop-blur-xl text-left transition-all duration-300 hover:border-primary/45 hover:shadow-primary/10">
-            <div className="flex items-center gap-1.5 text-muted-foreground mb-3">
-              <span className="flex size-2 rounded-full bg-emerald-500 animate-pulse" />
-              <p className="text-[10px] font-bold uppercase tracking-wider">History</p>
+          <Card className="rounded-[24px] border border-white/20 bg-white/40 p-4.5 text-left shadow-2xl backdrop-blur-xl transition-all duration-300 hover:border-primary/45 hover:shadow-primary/10 dark:border-white/10 dark:bg-black/35">
+            <div className="mb-3 flex items-center gap-1.5 text-muted-foreground">
+              <span className="flex size-2 animate-pulse rounded-full bg-emerald-500" />
+              <p className="text-[10px] font-bold tracking-wider uppercase">
+                History
+              </p>
             </div>
-            
+
             {/* Tabs */}
-            <div className="flex items-center gap-1 bg-muted/60 dark:bg-neutral-800/40 p-0.5 rounded-lg text-[9px] font-bold text-center mb-4">
-              <span className="flex-1 bg-background text-foreground py-0.5 rounded-md shadow-xs">Daily</span>
-              <span className="flex-1 text-muted-foreground py-0.5">Weekly</span>
-              <span className="flex-1 text-muted-foreground py-0.5">Yearly</span>
+            <div className="mb-4 flex items-center gap-1 rounded-lg bg-muted/60 p-0.5 text-center text-[9px] font-bold dark:bg-neutral-800/40">
+              <span className="flex-1 rounded-md bg-background py-0.5 text-foreground shadow-xs">
+                Daily
+              </span>
+              <span className="flex-1 py-0.5 text-muted-foreground">
+                Weekly
+              </span>
+              <span className="flex-1 py-0.5 text-muted-foreground">
+                Yearly
+              </span>
             </div>
 
             {/* List */}
             <div className="space-y-4">
               {/* Item 1 */}
               <div className="flex items-center gap-2.5 text-xs">
-                <div className="flex size-7.5 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-500 shrink-0">
-                  <svg className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 9.743a.5.5 0 01.07-.887L20 4l-4.5 15.5-5.5-4.5-3.5 3V12z" />
+                <div className="flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-500">
+                  <svg
+                    className="size-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M6 12L3.269 9.743a.5.5 0 01.07-.887L20 4l-4.5 15.5-5.5-4.5-3.5 3V12z"
+                    />
                   </svg>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-bold text-foreground truncate">Telegram Join</p>
-                  <p className="text-[9px] text-muted-foreground mt-0.5">August 16, 2026</p>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-bold text-foreground">
+                    Telegram Join
+                  </p>
+                  <p className="mt-0.5 text-[9px] text-muted-foreground">
+                    August 16, 2026
+                  </p>
                 </div>
-                <span className="font-extrabold text-emerald-500 font-mono text-[10px] bg-emerald-500/10 dark:bg-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
+                <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-extrabold text-emerald-500 dark:bg-emerald-500/20">
                   +₦25.0
                 </span>
               </div>
 
               {/* Item 2 */}
               <div className="flex items-center gap-2.5 text-xs">
-                <div className="flex size-7.5 items-center justify-center rounded-lg bg-red-500/10 text-red-500 shrink-0">
-                  <svg className="size-4" fill="currentColor" viewBox="0 0 24 24">
+                <div className="flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-500">
+                  <svg
+                    className="size-4"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.5 12 3.5 12 3.5s-7.518 0-9.388.503a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.87.503 9.388.503 9.388.503s7.518 0 9.388-.503a3.003 3.003 0 0 0 2.11-2.11c.502-1.87.502-5.837.502-5.837s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                   </svg>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-bold text-foreground truncate">YouTube Like</p>
-                  <p className="text-[9px] text-muted-foreground mt-0.5">August 15, 2026</p>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-bold text-foreground">
+                    YouTube Like
+                  </p>
+                  <p className="mt-0.5 text-[9px] text-muted-foreground">
+                    August 15, 2026
+                  </p>
                 </div>
-                <span className="font-extrabold text-emerald-500 font-mono text-[10px] bg-emerald-500/10 dark:bg-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
+                <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-extrabold text-emerald-500 dark:bg-emerald-500/20">
                   +₦15.0
                 </span>
               </div>
 
               {/* Item 3 */}
               <div className="flex items-center gap-2.5 text-xs">
-                <div className="flex size-7.5 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500 shrink-0">
-                  <svg className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                <div className="flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
+                  <svg
+                    className="size-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
+                    />
                   </svg>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-bold text-foreground truncate">App Download</p>
-                  <p className="text-[9px] text-muted-foreground mt-0.5">August 15, 2026</p>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-bold text-foreground">
+                    App Download
+                  </p>
+                  <p className="mt-0.5 text-[9px] text-muted-foreground">
+                    August 15, 2026
+                  </p>
                 </div>
-                <span className="font-extrabold text-emerald-500 font-mono text-[10px] bg-emerald-500/10 dark:bg-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
+                <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-extrabold text-emerald-500 dark:bg-emerald-500/20">
                   +₦150.0
                 </span>
               </div>
@@ -282,73 +365,87 @@ export function HeroSection() {
         {/* 2. Center Phone Mockup (Floating & Tilting) */}
         <motion.div
           animate={{
-            y: [0, -6, 0]
+            y: [0, -6, 0],
           }}
           transition={{
             duration: 6,
             repeat: Infinity,
             ease: "easeInOut",
-            delay: 0.3
+            delay: 0.3,
           }}
           whileHover={{ rotateY: -8, rotateX: 6, z: 12 }}
-          className="relative w-[235px] sm:w-[275px] h-[480px] sm:h-[540px] bg-neutral-950 dark:bg-neutral-900 border-[8px] border-neutral-900 rounded-[44px] shadow-[0_30px_70px_-15px_rgba(0,0,0,0.6)] overflow-hidden z-10 select-none flex flex-col justify-between"
+          className="relative z-10 flex h-[480px] w-[235px] flex-col justify-between overflow-hidden rounded-[44px] border-8 border-neutral-900 bg-neutral-950 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.6)] select-none sm:h-[540px] sm:w-[275px] dark:bg-neutral-900"
         >
           {/* Glass Glossy Screen Reflection Shine */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.03] to-white/[0.08] pointer-events-none z-25" />
+          <div className="pointer-events-none absolute inset-0 z-25 bg-linear-to-tr from-transparent via-white/3 to-white/8" />
 
           {/* Dynamic Island Notch */}
-          <div className="absolute top-3.5 left-1/2 -translate-x-1/2 w-20 h-4.5 bg-neutral-950 rounded-full z-30 flex items-center justify-end px-2.5">
-            <div className="size-1 rounded-full bg-neutral-800/80 mr-1" />
+          <div className="absolute top-3.5 left-1/2 z-30 flex h-4.5 w-20 -translate-x-1/2 items-center justify-end rounded-full bg-neutral-950 px-2.5">
+            <div className="mr-1 size-1 rounded-full bg-neutral-800/80" />
             <div className="size-2 rounded-full bg-blue-950/90" />
           </div>
 
           {/* Screen Content Area */}
-          <div className="relative flex-1 bg-background p-4 pt-11 flex flex-col justify-between overflow-hidden">
+          <div className="relative flex flex-1 flex-col justify-between overflow-hidden bg-background p-4 pt-11">
             {/* Ambient inner glow */}
             <div className="absolute top-[-50px] right-[-30px] size-28 rounded-full bg-primary/20 blur-xl" />
 
             {/* iOS Status Bar */}
-            <div className="absolute top-2.5 left-0 right-0 px-5 flex justify-between items-center text-[8.5px] font-bold text-foreground/75 z-30 select-none">
+            <div className="absolute top-2.5 right-0 left-0 z-30 flex items-center justify-between px-5 text-[8.5px] font-bold text-foreground/75 select-none">
               <span>9:41</span>
               <div className="flex items-center gap-1">
                 {/* Signal bars */}
-                <div className="flex items-end gap-[1px] h-2">
-                  <div className="w-[1.5px] h-[3px] bg-foreground/75 rounded-[0.5px]" />
-                  <div className="w-[1.5px] h-[4.5px] bg-foreground/75 rounded-[0.5px]" />
-                  <div className="w-[1.5px] h-[6px] bg-foreground/75 rounded-[0.5px]" />
-                  <div className="w-[1.5px] h-[7px] bg-foreground/30 rounded-[0.5px]" />
+                <div className="flex h-2 items-end gap-px">
+                  <div className="h-[3px] w-[1.5px] rounded-[0.5px] bg-foreground/75" />
+                  <div className="h-[4.5px] w-[1.5px] rounded-[0.5px] bg-foreground/75" />
+                  <div className="h-[6px] w-[1.5px] rounded-[0.5px] bg-foreground/75" />
+                  <div className="h-[7px] w-[1.5px] rounded-[0.5px] bg-foreground/30" />
                 </div>
                 {/* Wifi icon */}
-                <svg className="size-2.5 text-foreground/75" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 21a2 2 0 0 1-1.41-.59l-10-10a2 2 0 0 1 0-2.82 17.56 17.56 0 0 1 22.84 0 2 2 0 0 1 0 2.82l-10 10A2 2 0 0 1 12 21zm-7.17-12l7.17 7.17 7.17-7.17a12.67 12.67 0 0 0-14.34 0z"/>
+                <svg
+                  className="size-2.5 text-foreground/75"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M12 21a2 2 0 0 1-1.41-.59l-10-10a2 2 0 0 1 0-2.82 17.56 17.56 0 0 1 22.84 0 2 2 0 0 1 0 2.82l-10 10A2 2 0 0 1 12 21zm-7.17-12l7.17 7.17 7.17-7.17a12.67 12.67 0 0 0-14.34 0z" />
                 </svg>
                 {/* Battery */}
-                <div className="w-4 h-2.5 border border-foreground/60 rounded-[3px] p-[0.5px] flex items-center shrink-0">
-                  <div className="h-full w-2.5 bg-foreground/80 rounded-[1px]" />
+                <div className="flex h-2.5 w-4 shrink-0 items-center rounded-[3px] border border-foreground/60 p-[0.5px]">
+                  <div className="h-full w-2.5 rounded-[1px] bg-foreground/80" />
                 </div>
               </div>
             </div>
 
             {/* Inner Dashboard Header */}
-            <div className="flex justify-between items-center mt-2.5">
+            <div className="mt-2.5 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <Leaf className="size-4" />
                 </div>
-                <span className="text-[10px] font-extrabold tracking-tight">Task Farm</span>
+                <span className="text-[10px] font-extrabold tracking-tight">
+                  Task Farm
+                </span>
               </div>
-              <div className="size-6.5 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-[9px] font-bold text-foreground">
+              <div className="flex size-6.5 items-center justify-center rounded-full bg-neutral-200 text-[9px] font-bold text-foreground dark:bg-neutral-800">
                 T
               </div>
             </div>
 
             {/* Analytics chart */}
-            <div className="mt-3.5 bg-muted/40 dark:bg-muted/15 border border-border/40 p-3 rounded-xl text-left">
-              <span className="text-[8px] font-bold uppercase tracking-wider text-muted-foreground">My Balance</span>
-              <p className="text-xs font-black text-foreground mt-0.5">₦{phoneBalance.toLocaleString()}.00</p>
-              
-              <div className="mt-2 h-10 w-full relative">
-                <svg className="w-full h-full" viewBox="0 0 100 40" preserveAspectRatio="none">
+            <div className="mt-3.5 rounded-xl border border-border/40 bg-muted/40 p-3 text-left dark:bg-muted/15">
+              <span className="text-[8px] font-bold tracking-wider text-muted-foreground uppercase">
+                My Balance
+              </span>
+              <p className="mt-0.5 text-xs font-black text-foreground">
+                ₦{phoneBalance.toLocaleString()}.00
+              </p>
+
+              <div className="relative mt-2 h-10 w-full">
+                <svg
+                  className="h-full w-full"
+                  viewBox="0 0 100 40"
+                  preserveAspectRatio="none"
+                >
                   <motion.path
                     d="M0 35 Q 20 30, 40 25 T 80 15 T 100 8"
                     fill="none"
@@ -372,19 +469,27 @@ export function HeroSection() {
 
             {/* Dynamic Active Microtasks List */}
             <div className="mt-4 flex-1 text-left">
-              <div className="flex justify-between items-center mb-1.5">
-                <span className="text-[8px] font-bold uppercase tracking-wider text-muted-foreground">Recommended Tasks</span>
-                <span className="flex items-center gap-0.5 text-[7px] text-emerald-500 font-bold animate-pulse">● Active</span>
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="text-[8px] font-bold tracking-wider text-muted-foreground uppercase">
+                  Recommended Tasks
+                </span>
+                <span className="flex animate-pulse items-center gap-0.5 text-[7px] font-bold text-emerald-500">
+                  ● Active
+                </span>
               </div>
-              
+
               <div className="space-y-2">
                 {/* Task Item 1: Interactive Loop Target */}
-                <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between text-[10px] relative overflow-hidden transition-all duration-300">
+                <div className="relative flex items-center justify-between overflow-hidden rounded-xl border border-border/60 bg-card p-2.5 text-[10px] transition-all duration-300">
                   <div>
-                    <p className="font-bold text-foreground leading-tight">Twitter Follow</p>
-                    <p className="text-[8px] text-muted-foreground mt-0.5">Reward: ₦20.0</p>
+                    <p className="leading-tight font-bold text-foreground">
+                      Twitter Follow
+                    </p>
+                    <p className="mt-0.5 text-[8px] text-muted-foreground">
+                      Reward: ₦20.0
+                    </p>
                   </div>
-                  
+
                   {/* Floating click cursor indicator */}
                   <AnimatePresence>
                     {(taskState === "hover" || taskState === "clicking") && (
@@ -393,11 +498,16 @@ export function HeroSection() {
                         animate={
                           taskState === "clicking"
                             ? { opacity: 1, scale: 0.75, x: 10, y: 5 }
-                            : { opacity: 1, scale: 1, x: [28, 18, 10], y: [15, 8, 5] }
+                            : {
+                                opacity: 1,
+                                scale: 1,
+                                x: [28, 18, 10],
+                                y: [15, 8, 5],
+                              }
                         }
                         exit={{ opacity: 0, scale: 1.4, x: -10, y: -10 }}
                         transition={{ duration: 0.7, ease: "easeOut" }}
-                        className="absolute size-4.5 rounded-full bg-primary/40 border border-primary shadow-lg pointer-events-none z-50 flex items-center justify-center"
+                        className="pointer-events-none absolute z-50 flex size-4.5 items-center justify-center rounded-full border border-primary bg-primary/40 shadow-lg"
                       >
                         <div className="size-1.5 rounded-full bg-primary" />
                       </motion.div>
@@ -411,7 +521,7 @@ export function HeroSection() {
                         initial={{ opacity: 0, y: 0 }}
                         animate={{ opacity: [0, 1, 1, 0], y: -26 }}
                         transition={{ duration: 1.8, times: [0, 0.2, 0.8, 1] }}
-                        className="absolute top-2 right-12 font-extrabold text-emerald-500 text-[10px] font-mono pointer-events-none"
+                        className="pointer-events-none absolute top-2 right-12 font-mono text-[10px] font-extrabold text-emerald-500"
                       >
                         +₦20.0
                       </motion.span>
@@ -420,16 +530,18 @@ export function HeroSection() {
 
                   <div className="relative">
                     {taskState === "done" ? (
-                      <span className="flex items-center gap-0.5 text-emerald-500 font-extrabold text-[9px] py-1">
+                      <span className="flex items-center gap-0.5 py-1 text-[9px] font-extrabold text-emerald-500">
                         <CheckCircle2 className="size-3.5 text-emerald-500" />
                         Done
                       </span>
                     ) : (
-                      <button className={`px-2.5 py-1 rounded-md font-bold text-[8px] transition-all duration-200 ${
-                        taskState === "loading"
-                          ? "bg-muted text-muted-foreground animate-pulse"
-                          : "bg-primary text-primary-foreground hover:scale-105"
-                      }`}>
+                      <button
+                        className={`rounded-md px-2.5 py-1 text-[8px] font-bold transition-all duration-200 ${
+                          taskState === "loading"
+                            ? "animate-pulse bg-muted text-muted-foreground"
+                            : "bg-primary text-primary-foreground hover:scale-105"
+                        }`}
+                      >
                         {taskState === "loading" ? "..." : "Go"}
                       </button>
                     )}
@@ -437,12 +549,16 @@ export function HeroSection() {
                 </div>
 
                 {/* Task Item 2 */}
-                <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between text-[10px]">
+                <div className="flex items-center justify-between rounded-xl border border-border/60 bg-card p-2.5 text-[10px]">
                   <div>
-                    <p className="font-bold text-foreground leading-tight">Telegram Group</p>
-                    <p className="text-[8px] text-muted-foreground mt-0.5">Reward: ₦30.0</p>
+                    <p className="leading-tight font-bold text-foreground">
+                      Telegram Group
+                    </p>
+                    <p className="mt-0.5 text-[8px] text-muted-foreground">
+                      Reward: ₦30.0
+                    </p>
                   </div>
-                  <button className="px-2.5 py-1 rounded-md bg-primary/10 text-primary font-bold text-[8px]">
+                  <button className="rounded-md bg-primary/10 px-2.5 py-1 text-[8px] font-bold text-primary">
                     Go
                   </button>
                 </div>
@@ -450,7 +566,7 @@ export function HeroSection() {
             </div>
 
             {/* Inner bottom navbar navigation */}
-            <div className="mt-2 pt-2 border-t border-border/40 flex justify-between text-[9px] font-bold text-muted-foreground">
+            <div className="mt-2 flex justify-between border-t border-border/40 pt-2 text-[9px] font-bold text-muted-foreground">
               <span className="text-primary">Market</span>
               <span>My Tasks</span>
               <span>Wallet</span>
@@ -470,40 +586,65 @@ export function HeroSection() {
             delay: 0.8,
           }}
           whileHover={{ scale: 1.04 }}
-          className="absolute right-[-45px] md:right-[-75px] top-[70px] sm:top-[100px] z-20 w-[190px] sm:w-[230px]"
+          className="absolute top-[70px] right-[-45px] z-20 w-[190px] sm:top-[100px] sm:w-[230px] md:right-[-75px]"
         >
-          <Card className="rounded-[24px] border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/35 p-4.5 shadow-2xl backdrop-blur-xl text-left transition-all duration-300 hover:border-primary/45 hover:shadow-primary/10">
-            <div className="flex justify-between items-center mb-3">
+          <Card className="rounded-[24px] border border-white/20 bg-white/40 p-4.5 text-left shadow-2xl backdrop-blur-xl transition-all duration-300 hover:border-primary/45 hover:shadow-primary/10 dark:border-white/10 dark:bg-black/35">
+            <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-muted-foreground">
-                <div className="p-1 rounded-lg bg-primary/10 text-primary">
+                <div className="rounded-lg bg-primary/10 p-1 text-primary">
                   <Wallet className="size-3.5" />
                 </div>
-                <p className="text-[10px] font-bold uppercase tracking-wider">Income</p>
+                <p className="text-[10px] font-bold tracking-wider uppercase">
+                  Income
+                </p>
               </div>
               <span className="flex items-center gap-0.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
-                <svg className="size-2.5" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
+                <svg
+                  className="size-2.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
+                  />
                 </svg>
                 +12.4%
               </span>
             </div>
 
-            <p className="text-2xl font-black font-heading text-foreground font-mono">
-              ₦{balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            <p className="font-heading font-mono text-2xl font-black text-foreground">
+              ₦
+              {balance.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
             </p>
-            
+
             {/* Progress goal bar */}
             <div className="mt-4">
-              <div className="flex justify-between items-center text-[9px] font-bold text-muted-foreground mb-1">
+              <div className="mb-1 flex items-center justify-between text-[9px] font-bold text-muted-foreground">
                 <span>Daily Payout Goal</span>
                 <span>{Math.round(goalProgress)}%</span>
               </div>
-              <div className="h-2 w-full bg-muted/60 dark:bg-neutral-800/40 rounded-full overflow-hidden">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-muted/60 dark:bg-neutral-800/40">
                 <motion.div
-                  className="h-full bg-gradient-to-r from-primary via-emerald-400 to-primary"
-                  style={{ width: `${goalProgress}%`, backgroundSize: "200% 100%" }}
-                  animate={{ backgroundPosition: ["0% center", "-200% center"] }}
-                  transition={{ ease: "linear", duration: 2.5, repeat: Infinity }}
+                  className="h-full bg-linear-to-r from-primary via-emerald-400 to-primary"
+                  style={{
+                    width: `${goalProgress}%`,
+                    backgroundSize: "200% 100%",
+                  }}
+                  animate={{
+                    backgroundPosition: ["0% center", "-200% center"],
+                  }}
+                  transition={{
+                    ease: "linear",
+                    duration: 2.5,
+                    repeat: Infinity,
+                  }}
                 />
               </div>
             </div>

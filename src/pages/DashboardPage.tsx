@@ -51,13 +51,16 @@ export function DashboardPage() {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="flex flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto w-full"
+      className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6"
     >
       {/* Main Streamlined Bento Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 w-full">
+      <div className="grid w-full grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         {/* Row 1: Balance Card (2 cols) & Daily Challenge (2 cols) */}
         <motion.div variants={itemVariants} className="lg:col-span-2">
-          <DashboardBalanceCard balance={WALLET_BALANCE} trendPercent={rangeData.earnedTrend} />
+          <DashboardBalanceCard
+            balance={WALLET_BALANCE}
+            trendPercent={rangeData.earnedTrend}
+          />
         </motion.div>
 
         <motion.div variants={itemVariants} className="lg:col-span-2">
@@ -74,21 +77,38 @@ export function DashboardPage() {
         </motion.div>
 
         {/* Row 3: Leaderboard (2 cols) & Earnings Chart (2 cols) */}
-        <motion.div variants={itemVariants} className="lg:col-span-2 flex flex-col">
+        <motion.div
+          variants={itemVariants}
+          className="flex flex-col lg:col-span-2"
+        >
           <LeaderboardCard />
         </motion.div>
 
-        <motion.div variants={itemVariants} className="lg:col-span-2 flex flex-col">
-          <Card className="relative overflow-hidden rounded-3xl border-0 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.08)] transition-all duration-300 flex flex-col justify-between h-full before:absolute before:top-0 before:left-0 before:right-0 before:h-[2.5px] before:bg-gradient-to-r before:from-primary/50 before:via-emerald-400/30 before:to-transparent before:rounded-t-3xl">
+        <motion.div
+          variants={itemVariants}
+          className="flex flex-col lg:col-span-2"
+        >
+          <Card className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border-0 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all duration-300 before:absolute before:top-0 before:right-0 before:left-0 before:h-[2.5px] before:rounded-t-3xl before:bg-linear-to-r before:from-primary/50 before:via-emerald-400/30 before:to-transparent hover:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.08)]">
             <div className="flex items-center justify-between border-b border-border/40 pb-3">
               <div>
-                <h2 className="font-heading text-base font-extrabold text-foreground">Earnings Performance</h2>
-                <p className="text-[9px] text-muted-foreground uppercase font-semibold">Analytics overview</p>
+                <h2 className="font-heading text-base font-extrabold text-foreground">
+                  Earnings Performance
+                </h2>
+                <p className="text-[9px] font-semibold text-muted-foreground uppercase">
+                  Analytics overview
+                </p>
               </div>
-              <Tabs value={range} onValueChange={(v) => setRange(v as RangeKey)}>
-                <TabsList className="bg-muted/50 p-0.5 border border-border/40 rounded-lg">
+              <Tabs
+                value={range}
+                onValueChange={(v) => setRange(v as RangeKey)}
+              >
+                <TabsList className="rounded-lg border border-border/40 bg-muted/50 p-0.5">
                   {RANGE_OPTIONS.map((option) => (
-                    <TabsTrigger key={option.key} value={option.key} className="text-xs font-semibold px-3 py-1">
+                    <TabsTrigger
+                      key={option.key}
+                      value={option.key}
+                      className="px-3 py-1 text-xs font-semibold"
+                    >
                       {option.label}
                     </TabsTrigger>
                   ))}

@@ -24,7 +24,7 @@ import {
   Laptop,
   Trash2,
   Award,
-  X
+  X,
 } from "lucide-react"
 import { motion, AnimatePresence, type Variants } from "framer-motion"
 
@@ -89,7 +89,10 @@ const YoutubeIcon = (props: React.SVGProps<SVGSVGElement>) => (
     {...props}
   >
     <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17z" />
-    <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="currentColor" />
+    <polygon
+      points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"
+      fill="currentColor"
+    />
   </svg>
 )
 
@@ -108,7 +111,6 @@ const TelegramIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <path d="M22 2 11 13" />
   </svg>
 )
-
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -142,26 +144,31 @@ export function ProfilePage() {
   const [email, setEmail] = React.useState(PROFILE_INFO.email)
   const [phone, setPhone] = React.useState(PROFILE_INFO.phone)
   const [country, setCountry] = React.useState(PROFILE_INFO.country)
-  
+
   // States for interactive panels
   const [socialAccounts, setSocialAccounts] = React.useState(SOCIAL_ACCOUNTS)
-  const [verificationStatus, setVerificationStatus] = React.useState(VERIFICATION_STATUS)
-  const [notificationPreferences, setNotificationPreferences] = React.useState(NOTIFICATION_PREFERENCES)
-  
+  const [verificationStatus, setVerificationStatus] =
+    React.useState(VERIFICATION_STATUS)
+  const [notificationPreferences, setNotificationPreferences] = React.useState(
+    NOTIFICATION_PREFERENCES
+  )
+
   // Security States
   const [twoFactorEnabled, setTwoFactorEnabled] = React.useState(false)
   const [copiedBankId, setCopiedBankId] = React.useState<string | null>(null)
   const [sessionsRevoked, setSessionsRevoked] = React.useState(false)
-  
+
   // KYC Modal States
   const [isKYCModalOpen, setIsKYCModalOpen] = React.useState(false)
   const [kycIdType, setKycIdType] = React.useState("National Identity Card")
   const [kycIdNumber, setKycIdNumber] = React.useState("")
   const [kycSubmitting, setKycSubmitting] = React.useState(false)
-  
+
   // Success Alert Toast State
   const [isSuccessAlertOpen, setIsSuccessAlertOpen] = React.useState(false)
-  const [alertMessage, setAlertMessage] = React.useState("Profile settings updated successfully!")
+  const [alertMessage, setAlertMessage] = React.useState(
+    "Profile settings updated successfully!"
+  )
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault()
@@ -176,9 +183,15 @@ export function ProfilePage() {
       prev.map((acc) => {
         if (acc.id === id) {
           const nowConnected = !acc.connected
-          const handleText = nowConnected ? `@${fullName.toLowerCase().replace(/\s+/g, "")}` : ""
-          
-          setAlertMessage(nowConnected ? `Connected to ${acc.platform}!` : `Disconnected from ${acc.platform}.`)
+          const handleText = nowConnected
+            ? `@${fullName.toLowerCase().replace(/\s+/g, "")}`
+            : ""
+
+          setAlertMessage(
+            nowConnected
+              ? `Connected to ${acc.platform}!`
+              : `Disconnected from ${acc.platform}.`
+          )
           setIsSuccessAlertOpen(true)
           setTimeout(() => setIsSuccessAlertOpen(false), 2000)
 
@@ -254,7 +267,7 @@ export function ProfilePage() {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="flex flex-col gap-6 p-4 sm:p-6 max-w-4xl mx-auto w-full"
+      className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 sm:p-6"
     >
       {/* Floating Success Alert Toast */}
       <AnimatePresence>
@@ -263,7 +276,7 @@ export function ProfilePage() {
             initial={{ opacity: 0, y: -20, x: "-50%" }}
             animate={{ opacity: 1, y: 10, x: "-50%" }}
             exit={{ opacity: 0, y: -20, x: "-50%" }}
-            className="fixed top-4 left-1/2 z-50 flex items-center gap-2 bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-2xl shadow-lg border border-emerald-400/20 text-xs sm:text-sm"
+            className="fixed top-4 left-1/2 z-50 flex items-center gap-2 rounded-2xl border border-emerald-400/20 bg-emerald-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg sm:text-sm"
           >
             <Check className="size-4 stroke-[3]" />
             <span>{alertMessage}</span>
@@ -273,34 +286,49 @@ export function ProfilePage() {
 
       {/* Profile Header Banner */}
       <motion.div variants={itemVariants}>
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-neutral-950 via-neutral-900 to-emerald-950/40 border border-primary/20 p-6 sm:p-8 text-white shadow-xl">
+        <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-linear-to-br from-neutral-950 via-neutral-900 to-emerald-950/40 p-6 text-white shadow-xl sm:p-8">
           {/* Background Ambient Glows */}
-          <div className="absolute -right-10 -top-10 size-40 bg-primary/10 blur-3xl pointer-events-none" />
-          <div className="absolute -left-10 -bottom-10 size-32 bg-emerald-500/10 blur-2xl pointer-events-none" />
+          <div className="pointer-events-none absolute -top-10 -right-10 size-40 bg-primary/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-10 -left-10 size-32 bg-emerald-500/10 blur-2xl" />
 
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="flex flex-col sm:flex-row items-center gap-4.5 text-center sm:text-left">
-              <div className="relative group">
-                <Avatar size="lg" className="size-20 border-2 border-primary/30 group-hover:border-primary transition-all duration-300 shadow-md">
-                  <AvatarFallback className="bg-primary/20 text-emerald-400 font-extrabold text-xl">JD</AvatarFallback>
+          <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div className="flex flex-col items-center gap-4.5 text-center sm:flex-row sm:text-left">
+              <div className="group relative">
+                <Avatar
+                  size="lg"
+                  className="size-20 border-2 border-primary/30 shadow-md transition-all duration-300 group-hover:border-primary"
+                >
+                  <AvatarFallback className="bg-primary/20 text-xl font-extrabold text-emerald-400">
+                    JD
+                  </AvatarFallback>
                 </Avatar>
-                <div className="absolute bottom-0 right-0 size-5.5 rounded-full bg-emerald-500 border border-neutral-950 flex items-center justify-center text-white" title="Verified Member">
+                <div
+                  className="absolute right-0 bottom-0 flex size-5.5 items-center justify-center rounded-full border border-neutral-950 bg-emerald-500 text-white"
+                  title="Verified Member"
+                >
                   <CheckCircle2 className="size-3.5 fill-emerald-500" />
                 </div>
               </div>
-              
+
               <div className="space-y-1">
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                  <h1 className="text-xl sm:text-2xl font-extrabold font-heading text-white tracking-tight">
+                <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                  <h1 className="font-heading text-xl font-extrabold tracking-tight text-white sm:text-2xl">
                     {profileData.fullName}
                   </h1>
-                  <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 bg-emerald-500/10 rounded-full px-2.5 font-bold text-[9px] uppercase tracking-wider">
+                  <Badge
+                    variant="outline"
+                    className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-2.5 text-[9px] font-bold tracking-wider text-emerald-400 uppercase"
+                  >
                     Pro Worker
                   </Badge>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-300 font-medium">{profileData.email}</p>
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-[10px] text-slate-400 font-semibold uppercase tracking-wider pt-0.5">
-                  <span className="flex items-center gap-1"><Globe className="size-3" /> {profileData.country}</span>
+                <p className="text-xs font-medium text-slate-300 sm:text-sm">
+                  {profileData.email}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-0.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase sm:justify-start">
+                  <span className="flex items-center gap-1">
+                    <Globe className="size-3" /> {profileData.country}
+                  </span>
                   <span>•</span>
                   <span>Joined Jan 2026</span>
                 </div>
@@ -308,14 +336,22 @@ export function ProfilePage() {
             </div>
 
             {/* Guild Metrics Summary inside Header */}
-            <div className="grid grid-cols-2 gap-2 bg-white/5 backdrop-blur-md p-3 rounded-2xl border border-white/10 shrink-0 sm:min-w-[220px]">
-              <div className="text-center p-1.5 border-r border-white/10">
-                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">Guild Level</span>
-                <span className="text-sm font-extrabold text-white mt-0.5 font-heading">Level 12</span>
+            <div className="grid shrink-0 grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur-md sm:min-w-[220px]">
+              <div className="border-r border-white/10 p-1.5 text-center">
+                <span className="block text-[9px] font-bold tracking-widest text-slate-400 uppercase">
+                  Guild Level
+                </span>
+                <span className="mt-0.5 font-heading text-sm font-extrabold text-white">
+                  Level 12
+                </span>
               </div>
-              <div className="text-center p-1.5">
-                <span className="text-[9px] font-bold text-emerald-400 uppercase tracking-widest block">Tier Status</span>
-                <span className="text-sm font-extrabold text-emerald-400 mt-0.5 font-heading">Elite</span>
+              <div className="p-1.5 text-center">
+                <span className="block text-[9px] font-bold tracking-widest text-emerald-400 uppercase">
+                  Tier Status
+                </span>
+                <span className="mt-0.5 font-heading text-sm font-extrabold text-emerald-400">
+                  Elite
+                </span>
               </div>
             </div>
           </div>
@@ -324,80 +360,128 @@ export function ProfilePage() {
 
       {/* Profile Sections tabs */}
       <motion.div variants={itemVariants}>
-        <Tabs defaultValue="personal" className="w-full flex flex-col gap-5">
-          <TabsList className="bg-muted p-1 border border-border/40 rounded-2xl flex-wrap h-auto gap-1">
-            <TabsTrigger value="personal" className="rounded-xl px-4 py-2 text-xs font-bold gap-1.5 cursor-pointer">
+        <Tabs defaultValue="personal" className="flex w-full flex-col gap-5">
+          <TabsList className="h-auto flex-wrap gap-1 rounded-2xl border border-border/40 bg-muted p-1">
+            <TabsTrigger
+              value="personal"
+              className="cursor-pointer gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
+            >
               <User className="size-3.5" /> Personal info
             </TabsTrigger>
-            <TabsTrigger value="security" className="rounded-xl px-4 py-2 text-xs font-bold gap-1.5 cursor-pointer">
+            <TabsTrigger
+              value="security"
+              className="cursor-pointer gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
+            >
               <Lock className="size-3.5" /> Security
             </TabsTrigger>
-            <TabsTrigger value="bank" className="rounded-xl px-4 py-2 text-xs font-bold gap-1.5 cursor-pointer">
+            <TabsTrigger
+              value="bank"
+              className="cursor-pointer gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
+            >
               <Landmark className="size-3.5" /> Bank accounts
             </TabsTrigger>
-            <TabsTrigger value="social" className="rounded-xl px-4 py-2 text-xs font-bold gap-1.5 cursor-pointer">
+            <TabsTrigger
+              value="social"
+              className="cursor-pointer gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
+            >
               <Share2 className="size-3.5" /> Social accounts
             </TabsTrigger>
-            <TabsTrigger value="verification" className="rounded-xl px-4 py-2 text-xs font-bold gap-1.5 cursor-pointer">
+            <TabsTrigger
+              value="verification"
+              className="cursor-pointer gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
+            >
               <ShieldCheck className="size-3.5" /> Verification
             </TabsTrigger>
-            <TabsTrigger value="preferences" className="rounded-xl px-4 py-2 text-xs font-bold gap-1.5 cursor-pointer">
+            <TabsTrigger
+              value="preferences"
+              className="cursor-pointer gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
+            >
               <Bell className="size-3.5" /> Preferences
             </TabsTrigger>
           </TabsList>
 
           {/* TAB 1: Personal Info */}
           <TabsContent value="personal" className="mt-0 outline-hidden">
-            <Card className="rounded-3xl border border-border/40 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] bg-card">
-              <div className="border-b border-border/40 pb-3 mb-5">
-                <h2 className="font-heading text-base font-extrabold text-foreground">Personal Information</h2>
-                <p className="text-[10px] text-muted-foreground uppercase font-semibold">User identity profile</p>
+            <Card className="rounded-3xl border border-border/40 bg-card p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
+              <div className="mb-5 border-b border-border/40 pb-3">
+                <h2 className="font-heading text-base font-extrabold text-foreground">
+                  Personal Information
+                </h2>
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase">
+                  User identity profile
+                </p>
               </div>
 
-              <form className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={handleSaveProfile}>
+              <form
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                onSubmit={handleSaveProfile}
+              >
                 <div className="flex flex-col gap-1.5 text-xs">
-                  <Label htmlFor="full-name" className="font-bold text-foreground flex items-center gap-1"><User className="size-3 text-primary" /> Full Name</Label>
+                  <Label
+                    htmlFor="full-name"
+                    className="flex items-center gap-1 font-bold text-foreground"
+                  >
+                    <User className="size-3 text-primary" /> Full Name
+                  </Label>
                   <Input
                     id="full-name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="h-11 rounded-2xl bg-muted/40 border-0 focus-visible:ring-2 focus-visible:ring-primary/20 text-xs sm:text-sm font-semibold"
+                    className="h-11 rounded-2xl border-0 bg-muted/40 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-primary/20 sm:text-sm"
                   />
                 </div>
-                
+
                 <div className="flex flex-col gap-1.5 text-xs">
-                  <Label htmlFor="email" className="font-bold text-foreground flex items-center gap-1"><Mail className="size-3 text-primary" /> Email Address</Label>
+                  <Label
+                    htmlFor="email"
+                    className="flex items-center gap-1 font-bold text-foreground"
+                  >
+                    <Mail className="size-3 text-primary" /> Email Address
+                  </Label>
                   <Input
                     id="email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-11 rounded-2xl bg-muted/40 border-0 focus-visible:ring-2 focus-visible:ring-primary/20 text-xs sm:text-sm font-semibold"
+                    className="h-11 rounded-2xl border-0 bg-muted/40 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-primary/20 sm:text-sm"
                   />
                 </div>
-                
+
                 <div className="flex flex-col gap-1.5 text-xs">
-                  <Label htmlFor="phone" className="font-bold text-foreground flex items-center gap-1"><Phone className="size-3 text-primary" /> Phone Number</Label>
+                  <Label
+                    htmlFor="phone"
+                    className="flex items-center gap-1 font-bold text-foreground"
+                  >
+                    <Phone className="size-3 text-primary" /> Phone Number
+                  </Label>
                   <Input
                     id="phone"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="h-11 rounded-2xl bg-muted/40 border-0 focus-visible:ring-2 focus-visible:ring-primary/20 text-xs sm:text-sm font-semibold"
+                    className="h-11 rounded-2xl border-0 bg-muted/40 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-primary/20 sm:text-sm"
                   />
                 </div>
-                
+
                 <div className="flex flex-col gap-1.5 text-xs">
-                  <Label htmlFor="country" className="font-bold text-foreground flex items-center gap-1"><Globe className="size-3 text-primary" /> Country</Label>
+                  <Label
+                    htmlFor="country"
+                    className="flex items-center gap-1 font-bold text-foreground"
+                  >
+                    <Globe className="size-3 text-primary" /> Country
+                  </Label>
                   <Input
                     id="country"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    className="h-11 rounded-2xl bg-muted/40 border-0 focus-visible:ring-2 focus-visible:ring-primary/20 text-xs sm:text-sm font-semibold"
+                    className="h-11 rounded-2xl border-0 bg-muted/40 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-primary/20 sm:text-sm"
                   />
                 </div>
 
                 <div className="pt-2 sm:col-span-2">
-                  <Button type="submit" className="font-bold rounded-2xl px-5 h-11 shadow-md shadow-primary/10 gap-2 cursor-pointer">
+                  <Button
+                    type="submit"
+                    className="h-11 cursor-pointer gap-2 rounded-2xl px-5 font-bold shadow-md shadow-primary/10"
+                  >
                     <CheckCircle2 className="size-4" /> Save Changes
                   </Button>
                 </div>
@@ -407,48 +491,68 @@ export function ProfilePage() {
 
           {/* TAB 2: Security */}
           <TabsContent value="security" className="mt-0 outline-hidden">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
+            <div className="grid w-full grid-cols-1 gap-5 md:grid-cols-2">
               {/* Credentials Card */}
-              <Card className="rounded-3xl border border-border/40 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] bg-card flex flex-col justify-between">
+              <Card className="flex flex-col justify-between rounded-3xl border border-border/40 bg-card p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
                 <div>
-                  <div className="border-b border-border/40 pb-3 mb-4">
-                    <h2 className="font-heading text-base font-extrabold text-foreground flex items-center gap-1.5">
+                  <div className="mb-4 border-b border-border/40 pb-3">
+                    <h2 className="flex items-center gap-1.5 font-heading text-base font-extrabold text-foreground">
                       <Key className="size-4.5 text-primary" /> Credentials
                     </h2>
-                    <p className="text-[10px] text-muted-foreground uppercase font-semibold">Password Management</p>
+                    <p className="text-[10px] font-semibold text-muted-foreground uppercase">
+                      Password Management
+                    </p>
                   </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Change your password frequently to protect your earnings. We suggest setting up a strong unique password.
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Change your password frequently to protect your earnings. We
+                    suggest setting up a strong unique password.
                   </p>
-                  <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground font-medium bg-muted/30 p-2.5 rounded-xl border border-border/40">
+                  <div className="mt-4 flex items-center gap-2 rounded-xl border border-border/40 bg-muted/30 p-2.5 text-xs font-medium text-muted-foreground">
                     <Clock className="size-3.5 text-primary" />
                     <span>Password updated 21 days ago</span>
                   </div>
                 </div>
 
                 <div className="mt-6">
-                  <Button variant="outline" className="rounded-2xl text-xs font-bold border-border cursor-pointer h-10 w-full" render={<Link to="/change-password" />}>
+                  <Button
+                    variant="outline"
+                    className="h-10 w-full cursor-pointer rounded-2xl border-border text-xs font-bold"
+                    render={<Link to="/change-password" />}
+                  >
                     Change Password
                   </Button>
                 </div>
               </Card>
 
               {/* MFA Card */}
-              <Card className="rounded-3xl border border-border/40 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] bg-card flex flex-col justify-between">
+              <Card className="flex flex-col justify-between rounded-3xl border border-border/40 bg-card p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
                 <div>
-                  <div className="border-b border-border/40 pb-3 mb-4 flex items-center justify-between">
+                  <div className="mb-4 flex items-center justify-between border-b border-border/40 pb-3">
                     <div>
-                      <h2 className="font-heading text-base font-extrabold text-foreground flex items-center gap-1.5">
-                        <Shield className="size-4.5 text-primary" /> 2FA Protection
+                      <h2 className="flex items-center gap-1.5 font-heading text-base font-extrabold text-foreground">
+                        <Shield className="size-4.5 text-primary" /> 2FA
+                        Protection
                       </h2>
-                      <p className="text-[10px] text-muted-foreground uppercase font-semibold">Multi-factor accounts</p>
+                      <p className="text-[10px] font-semibold text-muted-foreground uppercase">
+                        Multi-factor accounts
+                      </p>
                     </div>
-                    <Badge variant={twoFactorEnabled ? "default" : "outline"} className={cn("rounded-full font-bold text-[9px] uppercase px-2 h-5.5", twoFactorEnabled ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20" : "border-amber-500/20 text-amber-500 bg-amber-500/5")}>
+                    <Badge
+                      variant={twoFactorEnabled ? "default" : "outline"}
+                      className={cn(
+                        "h-5.5 rounded-full px-2 text-[9px] font-bold uppercase",
+                        twoFactorEnabled
+                          ? "border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                          : "border-amber-500/20 bg-amber-500/5 text-amber-500"
+                      )}
+                    >
                       {twoFactorEnabled ? "Active" : "Inactive"}
                     </Badge>
                   </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Add an extra verification step. When completing high-tier payouts or logins, you will verify your account with a secondary code.
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Add an extra verification step. When completing high-tier
+                    payouts or logins, you will verify your account with a
+                    secondary code.
                   </p>
                 </div>
 
@@ -456,31 +560,45 @@ export function ProfilePage() {
                   <Button
                     onClick={() => {
                       setTwoFactorEnabled(!twoFactorEnabled)
-                      setAlertMessage(twoFactorEnabled ? "Two-Factor authentication disabled." : "Two-Factor authentication activated!")
+                      setAlertMessage(
+                        twoFactorEnabled
+                          ? "Two-Factor authentication disabled."
+                          : "Two-Factor authentication activated!"
+                      )
                       setIsSuccessAlertOpen(true)
                       setTimeout(() => setIsSuccessAlertOpen(false), 3000)
                     }}
                     variant={twoFactorEnabled ? "destructive" : "default"}
-                    className={cn("rounded-2xl text-xs font-bold border-0 cursor-pointer h-10 w-full", twoFactorEnabled ? "bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400" : "")}
+                    className={cn(
+                      "h-10 w-full cursor-pointer rounded-2xl border-0 text-xs font-bold",
+                      twoFactorEnabled
+                        ? "bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 dark:text-rose-400"
+                        : ""
+                    )}
                   >
-                    {twoFactorEnabled ? "Disable 2-Factor Auth" : "Enable 2-Factor Auth"}
+                    {twoFactorEnabled
+                      ? "Disable 2-Factor Auth"
+                      : "Enable 2-Factor Auth"}
                   </Button>
                 </div>
               </Card>
 
               {/* Active Sessions Card (Full Width) */}
-              <Card className="rounded-3xl border border-border/40 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] bg-card col-span-1 md:col-span-2">
-                <div className="border-b border-border/40 pb-3 mb-4 flex items-center justify-between">
+              <Card className="col-span-1 rounded-3xl border border-border/40 bg-card p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] md:col-span-2">
+                <div className="mb-4 flex items-center justify-between border-b border-border/40 pb-3">
                   <div>
-                    <h2 className="font-heading text-base font-extrabold text-foreground flex items-center gap-1.5">
-                      <Laptop className="size-4.5 text-primary" /> Active Sessions
+                    <h2 className="flex items-center gap-1.5 font-heading text-base font-extrabold text-foreground">
+                      <Laptop className="size-4.5 text-primary" /> Active
+                      Sessions
                     </h2>
-                    <p className="text-[10px] text-muted-foreground uppercase font-semibold">Logged-in Devices</p>
+                    <p className="text-[10px] font-semibold text-muted-foreground uppercase">
+                      Logged-in Devices
+                    </p>
                   </div>
                   {!sessionsRevoked && (
                     <button
                       onClick={handleRevokeSessions}
-                      className="text-xs font-bold text-rose-500 hover:text-rose-600 cursor-pointer flex items-center gap-1"
+                      className="flex cursor-pointer items-center gap-1 text-xs font-bold text-rose-500 hover:text-rose-600"
                     >
                       <Trash2 className="size-3.5" /> Revoke other sessions
                     </button>
@@ -489,34 +607,44 @@ export function ProfilePage() {
 
                 <div className="flex flex-col gap-3">
                   {/* Session 1 */}
-                  <div className="flex items-center justify-between p-3 rounded-2xl bg-muted/40 border border-border/40">
+                  <div className="flex items-center justify-between rounded-2xl border border-border/40 bg-muted/40 p-3">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-xl bg-primary/10 text-primary border border-primary/20">
+                      <div className="rounded-xl border border-primary/20 bg-primary/10 p-2 text-primary">
                         <Laptop className="size-4" />
                       </div>
                       <div>
-                        <span className="text-xs font-bold text-foreground block">Windows OS • Chrome Browser</span>
-                        <span className="text-[10px] text-muted-foreground block">Location: Nigeria • IP: 197.210.8.223</span>
+                        <span className="block text-xs font-bold text-foreground">
+                          Windows OS • Chrome Browser
+                        </span>
+                        <span className="block text-[10px] text-muted-foreground">
+                          Location: Nigeria • IP: 197.210.8.223
+                        </span>
                       </div>
                     </div>
-                    <Badge className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-full font-bold text-[9px] px-2 h-5.5">
+                    <Badge className="h-5.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
                       Current Session
                     </Badge>
                   </div>
 
                   {/* Session 2 */}
                   {!sessionsRevoked && (
-                    <div className="flex items-center justify-between p-3 rounded-2xl bg-muted/20 border border-border/30 opacity-75">
+                    <div className="flex items-center justify-between rounded-2xl border border-border/30 bg-muted/20 p-3 opacity-75">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-xl bg-muted text-muted-foreground border border-border">
+                        <div className="rounded-xl border border-border bg-muted p-2 text-muted-foreground">
                           <Smartphone className="size-4" />
                         </div>
                         <div>
-                          <span className="text-xs font-bold text-foreground block">iPhone 15 Pro • Safari Browser</span>
-                          <span className="text-[10px] text-muted-foreground block">Location: Lagos, Nigeria • IP: 102.89.2.105</span>
+                          <span className="block text-xs font-bold text-foreground">
+                            iPhone 15 Pro • Safari Browser
+                          </span>
+                          <span className="block text-[10px] text-muted-foreground">
+                            Location: Lagos, Nigeria • IP: 102.89.2.105
+                          </span>
                         </div>
                       </div>
-                      <span className="text-[10px] text-muted-foreground font-semibold">2 hours ago</span>
+                      <span className="text-[10px] font-semibold text-muted-foreground">
+                        2 hours ago
+                      </span>
                     </div>
                   )}
                 </div>
@@ -526,50 +654,72 @@ export function ProfilePage() {
 
           {/* TAB 3: Bank Accounts */}
           <TabsContent value="bank" className="mt-0 outline-hidden">
-            <Card className="rounded-3xl border border-border/40 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] bg-card">
-              <div className="border-b border-border/40 pb-3 mb-4 flex items-center justify-between">
+            <Card className="rounded-3xl border border-border/40 bg-card p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
+              <div className="mb-4 flex items-center justify-between border-b border-border/40 pb-3">
                 <div>
-                  <h2 className="font-heading text-base font-extrabold text-foreground">Linked Accounts</h2>
-                  <p className="text-[10px] text-muted-foreground uppercase font-semibold">Primary payout banks</p>
+                  <h2 className="font-heading text-base font-extrabold text-foreground">
+                    Linked Accounts
+                  </h2>
+                  <p className="text-[10px] font-semibold text-muted-foreground uppercase">
+                    Primary payout banks
+                  </p>
                 </div>
-                <Button size="sm" variant="outline" className="rounded-2xl text-xs font-bold gap-1 border-border cursor-pointer h-9 px-4" render={<Link to="/withdrawals" />}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-9 cursor-pointer gap-1 rounded-2xl border-border px-4 text-xs font-bold"
+                  render={<Link to="/withdrawals" />}
+                >
                   <Plus className="size-3.5" /> Link New Bank
                 </Button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {BANK_ACCOUNTS.map((account) => (
                   <div
                     key={account.id}
-                    className="flex flex-col justify-between p-4 rounded-2xl border border-border/60 bg-muted/20 hover:border-primary/40 hover:shadow-xs transition-all duration-300 relative group"
+                    className="group relative flex flex-col justify-between rounded-2xl border border-border/60 bg-muted/20 p-4 transition-all duration-300 hover:border-primary/40 hover:shadow-xs"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="p-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20">
+                        <div className="rounded-xl border border-primary/20 bg-primary/10 p-2.5 text-primary">
                           <Landmark className="size-4" />
                         </div>
                         <div>
-                          <span className="font-heading font-extrabold text-sm text-foreground block">{account.bankName}</span>
-                          <span className="text-[10px] text-muted-foreground block">{account.accountName}</span>
+                          <span className="block font-heading text-sm font-extrabold text-foreground">
+                            {account.bankName}
+                          </span>
+                          <span className="block text-[10px] text-muted-foreground">
+                            {account.accountName}
+                          </span>
                         </div>
                       </div>
-                      
+
                       {account.isDefault && (
-                        <Badge className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-full font-bold text-[9px] px-2 h-5.5">
+                        <Badge className="h-5.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
                           Primary
                         </Badge>
                       )}
                     </div>
 
-                    <div className="mt-5 pt-3 border-t border-border/40 flex items-center justify-between">
+                    <div className="mt-5 flex items-center justify-between border-t border-border/40 pt-3">
                       <div>
-                        <span className="text-[9px] text-muted-foreground font-bold uppercase block">Account Number</span>
-                        <span className="text-xs font-mono font-bold text-foreground">{account.accountNumber}</span>
+                        <span className="block text-[9px] font-bold text-muted-foreground uppercase">
+                          Account Number
+                        </span>
+                        <span className="font-mono text-xs font-bold text-foreground">
+                          {account.accountNumber}
+                        </span>
                       </div>
 
                       <button
-                        onClick={() => handleCopyBankAccount(account.id, account.accountNumber)}
-                        className="p-1.5 rounded-xl bg-muted/80 hover:bg-primary hover:text-primary-foreground border border-border text-muted-foreground transition-all cursor-pointer"
+                        onClick={() =>
+                          handleCopyBankAccount(
+                            account.id,
+                            account.accountNumber
+                          )
+                        }
+                        className="cursor-pointer rounded-xl border border-border bg-muted/80 p-1.5 text-muted-foreground transition-all hover:bg-primary hover:text-primary-foreground"
                         title="Copy account number"
                       >
                         {copiedBankId === account.id ? (
@@ -587,41 +737,55 @@ export function ProfilePage() {
 
           {/* TAB 4: Social Accounts */}
           <TabsContent value="social" className="mt-0 outline-hidden">
-            <Card className="rounded-3xl border border-border/40 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] bg-card">
-              <div className="border-b border-border/40 pb-3 mb-4">
-                <h2 className="font-heading text-base font-extrabold text-foreground">Linked Social Media</h2>
-                <p className="text-[10px] text-muted-foreground uppercase font-semibold">Task Verification Sources</p>
+            <Card className="rounded-3xl border border-border/40 bg-card p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
+              <div className="mb-4 border-b border-border/40 pb-3">
+                <h2 className="font-heading text-base font-extrabold text-foreground">
+                  Linked Social Media
+                </h2>
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase">
+                  Task Verification Sources
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {socialAccounts.map((account) => {
                   const PlatformIcon = getSocialIcon(account.id)
                   return (
                     <div
                       key={account.id}
                       className={cn(
-                        "flex items-center justify-between p-4 rounded-2xl border transition-all duration-300",
+                        "flex items-center justify-between rounded-2xl border p-4 transition-all duration-300",
                         account.connected
-                          ? "bg-primary/5 border-primary/20 hover:border-primary/30"
-                          : "bg-muted/30 border-border/50 hover:border-border"
+                          ? "border-primary/20 bg-primary/5 hover:border-primary/30"
+                          : "border-border/50 bg-muted/30 hover:border-border"
                       )}
                     >
                       <div className="flex items-center gap-3">
-                        <div className={cn(
-                          "p-2.5 rounded-xl border flex items-center justify-center shadow-2xs",
-                          account.connected
-                            ? "bg-primary/10 text-primary border-primary/20"
-                            : "bg-muted text-muted-foreground/60 border-border"
-                        )}>
+                        <div
+                          className={cn(
+                            "flex items-center justify-center rounded-xl border p-2.5 shadow-2xs",
+                            account.connected
+                              ? "border-primary/20 bg-primary/10 text-primary"
+                              : "border-border bg-muted text-muted-foreground/60"
+                          )}
+                        >
                           <PlatformIcon className="size-4.5" />
                         </div>
                         <div>
-                          <span className="text-xs font-bold text-foreground block">{account.platform}</span>
-                          <span className={cn(
-                            "text-[10px] block font-semibold",
-                            account.connected ? "text-primary" : "text-muted-foreground/60"
-                          )}>
-                            {account.connected ? account.handle : "Not connected"}
+                          <span className="block text-xs font-bold text-foreground">
+                            {account.platform}
+                          </span>
+                          <span
+                            className={cn(
+                              "block text-[10px] font-semibold",
+                              account.connected
+                                ? "text-primary"
+                                : "text-muted-foreground/60"
+                            )}
+                          >
+                            {account.connected
+                              ? account.handle
+                              : "Not connected"}
                           </span>
                         </div>
                       </div>
@@ -631,8 +795,10 @@ export function ProfilePage() {
                         variant={account.connected ? "outline" : "default"}
                         onClick={() => handleToggleSocial(account.id)}
                         className={cn(
-                          "rounded-xl font-bold text-xs h-8 px-3.5 border-border cursor-pointer transition-all duration-200",
-                          account.connected ? "hover:bg-rose-500 hover:text-white hover:border-rose-500" : ""
+                          "h-8 cursor-pointer rounded-xl border-border px-3.5 text-xs font-bold transition-all duration-200",
+                          account.connected
+                            ? "hover:border-rose-500 hover:bg-rose-500 hover:text-white"
+                            : ""
                         )}
                       >
                         {account.connected ? "Disconnect" : "Connect"}
@@ -646,76 +812,96 @@ export function ProfilePage() {
 
           {/* TAB 5: Verification Status */}
           <TabsContent value="verification" className="mt-0 outline-hidden">
-            <Card className="rounded-3xl border border-border/40 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] bg-card">
-              <div className="border-b border-border/40 pb-3 mb-4">
-                <h2 className="font-heading text-base font-extrabold text-foreground">Verification Guild Checklist</h2>
-                <p className="text-[10px] text-muted-foreground uppercase font-semibold">Account trust tiers</p>
+            <Card className="rounded-3xl border border-border/40 bg-card p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
+              <div className="mb-4 border-b border-border/40 pb-3">
+                <h2 className="font-heading text-base font-extrabold text-foreground">
+                  Verification Guild Checklist
+                </h2>
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase">
+                  Account trust tiers
+                </p>
               </div>
 
               <div className="flex flex-col gap-3">
                 {/* Email Verification Card */}
-                <div className="flex items-center justify-between p-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 transition-all duration-300">
+                <div className="flex items-center justify-between rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 transition-all duration-300">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                    <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-2 text-emerald-500">
                       <Mail className="size-4.5" />
                     </div>
                     <div>
-                      <span className="text-xs font-bold text-foreground block">Email Verification</span>
-                      <span className="text-[10px] text-muted-foreground font-medium">Verify account signup address</span>
+                      <span className="block text-xs font-bold text-foreground">
+                        Email Verification
+                      </span>
+                      <span className="text-[10px] font-medium text-muted-foreground">
+                        Verify account signup address
+                      </span>
                     </div>
                   </div>
-                  <Badge className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-full font-bold text-[10px] gap-1.5 h-6 px-2.5">
+                  <Badge className="h-6 gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                     <CheckCircle2 className="size-3.5" /> Verified
                   </Badge>
                 </div>
 
                 {/* Phone Verification Card */}
-                <div className="flex items-center justify-between p-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 transition-all duration-300">
+                <div className="flex items-center justify-between rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 transition-all duration-300">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                    <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-2 text-emerald-500">
                       <Phone className="size-4.5" />
                     </div>
                     <div>
-                      <span className="text-xs font-bold text-foreground block">Phone SMS Verification</span>
-                      <span className="text-[10px] text-muted-foreground font-medium">Verify worker contact line</span>
+                      <span className="block text-xs font-bold text-foreground">
+                        Phone SMS Verification
+                      </span>
+                      <span className="text-[10px] font-medium text-muted-foreground">
+                        Verify worker contact line
+                      </span>
                     </div>
                   </div>
-                  <Badge className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-full font-bold text-[10px] gap-1.5 h-6 px-2.5">
+                  <Badge className="h-6 gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                     <CheckCircle2 className="size-3.5" /> Verified
                   </Badge>
                 </div>
 
                 {/* Identity verification KYC Card */}
-                <div className={cn(
-                  "flex items-center justify-between p-4 rounded-2xl border transition-all duration-300",
-                  verificationStatus.identity
-                    ? "border-emerald-500/20 bg-emerald-500/5"
-                    : "border-amber-500/20 bg-amber-500/5"
-                )}>
+                <div
+                  className={cn(
+                    "flex items-center justify-between rounded-2xl border p-4 transition-all duration-300",
+                    verificationStatus.identity
+                      ? "border-emerald-500/20 bg-emerald-500/5"
+                      : "border-amber-500/20 bg-amber-500/5"
+                  )}
+                >
                   <div className="flex items-center gap-3">
-                    <div className={cn(
-                      "p-2 rounded-xl border",
-                      verificationStatus.identity
-                        ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
-                        : "bg-amber-500/10 text-amber-500 border-amber-500/20"
-                    )}>
+                    <div
+                      className={cn(
+                        "rounded-xl border p-2",
+                        verificationStatus.identity
+                          ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500"
+                          : "border-amber-500/20 bg-amber-500/10 text-amber-500"
+                      )}
+                    >
                       <Shield className="size-4.5" />
                     </div>
                     <div>
-                      <span className="text-xs font-bold text-foreground block">Identity Verification (KYC)</span>
-                      <span className="text-[10px] text-muted-foreground font-medium">Verify ID to unlock unlimited tasks & payouts</span>
+                      <span className="block text-xs font-bold text-foreground">
+                        Identity Verification (KYC)
+                      </span>
+                      <span className="text-[10px] font-medium text-muted-foreground">
+                        Verify ID to unlock unlimited tasks & payouts
+                      </span>
                     </div>
                   </div>
 
                   {verificationStatus.identity ? (
-                    <Badge className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-full font-bold text-[10px] gap-1.5 h-6 px-2.5">
+                    <Badge className="h-6 gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                       <CheckCircle2 className="size-3.5" /> Verified
                     </Badge>
                   ) : (
                     <Button
                       onClick={() => setIsKYCModalOpen(true)}
                       size="sm"
-                      className="rounded-xl font-bold text-xs h-8 px-4 border-0 cursor-pointer shadow-xs bg-amber-500 hover:bg-amber-600 text-white"
+                      className="h-8 cursor-pointer rounded-xl border-0 bg-amber-500 px-4 text-xs font-bold text-white shadow-xs hover:bg-amber-600"
                     >
                       Start verification
                     </Button>
@@ -727,24 +913,38 @@ export function ProfilePage() {
 
           {/* TAB 6: Notification Preferences */}
           <TabsContent value="preferences" className="mt-0 outline-hidden">
-            <Card className="rounded-3xl border border-border/40 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] bg-card">
-              <div className="border-b border-border/40 pb-3 mb-4">
-                <h2 className="font-heading text-base font-extrabold text-foreground">Notification Settings</h2>
-                <p className="text-[10px] text-muted-foreground uppercase font-semibold">Email & system channels</p>
+            <Card className="rounded-3xl border border-border/40 bg-card p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
+              <div className="mb-4 border-b border-border/40 pb-3">
+                <h2 className="font-heading text-base font-extrabold text-foreground">
+                  Notification Settings
+                </h2>
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase">
+                  Email & system channels
+                </p>
               </div>
 
               <div className="flex flex-col gap-4.5">
                 {notificationPreferences.map((pref) => {
                   const Icon = getPreferenceIcon(pref.id)
                   return (
-                    <div key={pref.id} className="flex items-start justify-between gap-4 text-xs font-semibold text-foreground/90">
+                    <div
+                      key={pref.id}
+                      className="flex items-start justify-between gap-4 text-xs font-semibold text-foreground/90"
+                    >
                       <div className="flex gap-3">
-                        <div className="p-2.5 rounded-xl bg-muted/60 border border-border/50 text-muted-foreground self-start">
+                        <div className="self-start rounded-xl border border-border/50 bg-muted/60 p-2.5 text-muted-foreground">
                           <Icon className="size-4 text-primary" />
                         </div>
                         <div className="space-y-0.5">
-                          <Label htmlFor={pref.id} className="font-bold text-foreground cursor-pointer block">{pref.label}</Label>
-                          <span className="text-[10px] text-muted-foreground block font-medium leading-relaxed max-w-lg">{pref.description}</span>
+                          <Label
+                            htmlFor={pref.id}
+                            className="block cursor-pointer font-bold text-foreground"
+                          >
+                            {pref.label}
+                          </Label>
+                          <span className="block max-w-lg text-[10px] leading-relaxed font-medium text-muted-foreground">
+                            {pref.description}
+                          </span>
                         </div>
                       </div>
                       <Switch
@@ -752,9 +952,13 @@ export function ProfilePage() {
                         defaultChecked={pref.enabled}
                         onCheckedChange={(checked) => {
                           setNotificationPreferences((prev) =>
-                            prev.map((p) => (p.id === pref.id ? { ...p, enabled: checked } : p))
+                            prev.map((p) =>
+                              p.id === pref.id ? { ...p, enabled: checked } : p
+                            )
                           )
-                          setAlertMessage(`Preferences for "${pref.label}" updated.`)
+                          setAlertMessage(
+                            `Preferences for "${pref.label}" updated.`
+                          )
                           setIsSuccessAlertOpen(true)
                           setTimeout(() => setIsSuccessAlertOpen(false), 2000)
                         }}
@@ -771,44 +975,55 @@ export function ProfilePage() {
       {/* Identity Verification KYC Modal */}
       <AnimatePresence>
         {isKYCModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-card border border-border/60 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5 relative"
+              className="relative w-full max-w-md space-y-5 rounded-3xl border border-border/60 bg-card p-6 shadow-2xl"
             >
               {/* Close Modal */}
               <button
                 onClick={() => setIsKYCModalOpen(false)}
-                className="absolute right-4 top-4 p-2 rounded-full hover:bg-muted text-muted-foreground transition-colors cursor-pointer border-0"
+                className="absolute top-4 right-4 cursor-pointer rounded-full border-0 p-2 text-muted-foreground transition-colors hover:bg-muted"
               >
                 <X className="size-4" />
               </button>
 
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-500 text-xs font-bold border border-amber-500/20">
-                  <ShieldAlert className="size-3.5 animate-pulse-subtle" /> KYC Verification Tiers
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-0.5 text-xs font-bold text-amber-500">
+                  <ShieldAlert className="animate-pulse-subtle size-3.5" /> KYC
+                  Verification Tiers
                 </div>
                 <h3 className="font-heading text-lg font-extrabold text-foreground">
                   Verify Identity
                 </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Submit government identification to fully audit your workspace account and unlock large cash payouts.
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Submit government identification to fully audit your workspace
+                  account and unlock large cash payouts.
                 </p>
               </div>
 
-              <form onSubmit={handleKYCSubmit} className="space-y-4 text-xs font-semibold">
+              <form
+                onSubmit={handleKYCSubmit}
+                className="space-y-4 text-xs font-semibold"
+              >
                 {/* ID Type Select */}
                 <div className="flex flex-col gap-1.5">
-                  <Label className="font-bold text-foreground">Select Government ID Type</Label>
+                  <Label className="font-bold text-foreground">
+                    Select Government ID Type
+                  </Label>
                   <select
                     value={kycIdType}
                     onChange={(e) => setKycIdType(e.target.value)}
-                    className="w-full h-11 px-3 bg-muted/40 hover:bg-muted/60 dark:hover:bg-muted/30 focus:bg-background border border-border/40 focus:border-primary/50 rounded-2xl text-xs sm:text-sm font-semibold outline-hidden cursor-pointer"
+                    className="h-11 w-full cursor-pointer rounded-2xl border border-border/40 bg-muted/40 px-3 text-xs font-semibold outline-hidden hover:bg-muted/60 focus:border-primary/50 focus:bg-background sm:text-sm dark:hover:bg-muted/30"
                   >
-                    <option value="National Identity Card">National Identity Card (NIN)</option>
-                    <option value="International Passport">International Passport</option>
+                    <option value="National Identity Card">
+                      National Identity Card (NIN)
+                    </option>
+                    <option value="International Passport">
+                      International Passport
+                    </option>
                     <option value="Drivers License">Driver's License</option>
                     <option value="Voters Card">Voter's Card</option>
                   </select>
@@ -816,40 +1031,47 @@ export function ProfilePage() {
 
                 {/* ID Number input */}
                 <div className="flex flex-col gap-1.5">
-                  <Label className="font-bold text-foreground">Identification Reference Number</Label>
+                  <Label className="font-bold text-foreground">
+                    Identification Reference Number
+                  </Label>
                   <Input
                     type="text"
                     value={kycIdNumber}
                     onChange={(e) => setKycIdNumber(e.target.value)}
                     placeholder="Enter document number (e.g. 12345678901)"
                     required
-                    className="h-11 rounded-2xl bg-muted/30 border-border/60 text-xs sm:text-sm font-semibold font-mono"
+                    className="h-11 rounded-2xl border-border/60 bg-muted/30 font-mono text-xs font-semibold sm:text-sm"
                   />
-                  <span className="text-[10px] text-muted-foreground block font-medium">Your credentials will only be processed for security verification audits.</span>
+                  <span className="block text-[10px] font-medium text-muted-foreground">
+                    Your credentials will only be processed for security
+                    verification audits.
+                  </span>
                 </div>
 
                 {/* Actions */}
-                <div className="pt-3.5 border-t border-border/40 flex items-center justify-end gap-3">
+                <div className="flex items-center justify-end gap-3 border-t border-border/40 pt-3.5">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => setIsKYCModalOpen(false)}
-                    className="rounded-2xl text-xs font-bold h-10 cursor-pointer border-border"
+                    className="h-10 cursor-pointer rounded-2xl border-border text-xs font-bold"
                   >
                     Cancel
                   </Button>
                   <Button
                     type="submit"
                     disabled={kycSubmitting}
-                    className="rounded-2xl text-xs font-bold gap-1.5 shadow-md shadow-emerald-500/10 bg-emerald-500 hover:bg-emerald-600 text-white border-0 h-10 px-5 cursor-pointer"
+                    className="h-10 cursor-pointer gap-1.5 rounded-2xl border-0 bg-emerald-500 px-5 text-xs font-bold text-white shadow-md shadow-emerald-500/10 hover:bg-emerald-600"
                   >
                     {kycSubmitting ? (
                       <>
-                        <CircleDashed className="size-4 animate-spin" /> Verifying...
+                        <CircleDashed className="size-4 animate-spin" />{" "}
+                        Verifying...
                       </>
                     ) : (
                       <>
-                        <Check className="size-4 stroke-[3]" /> Submit Verification
+                        <Check className="size-4 stroke-[3]" /> Submit
+                        Verification
                       </>
                     )}
                   </Button>
@@ -862,4 +1084,3 @@ export function ProfilePage() {
     </motion.div>
   )
 }
-

@@ -6,32 +6,34 @@ import { Card } from "@/components/ui/Card"
 
 export function PromoBanner() {
   return (
-    <Card className="relative overflow-hidden flex flex-col items-start gap-4 rounded-2xl bg-gradient-to-r from-neutral-900 via-neutral-950 to-neutral-900 border border-white/5 p-6 text-white sm:flex-row sm:items-center sm:justify-between shadow-xl shadow-black/20">
+    <Card className="relative flex flex-col items-start gap-4 overflow-hidden rounded-2xl border border-white/5 bg-linear-to-r from-neutral-900 via-neutral-950 to-neutral-900 p-6 text-white shadow-xl shadow-black/20 sm:flex-row sm:items-center sm:justify-between">
       {/* Decorative glass glow overlay */}
-      <div className="absolute right-0 top-0 -translate-y-1/2 translate-x-1/4 size-72 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-      <div className="absolute left-1/3 bottom-0 translate-y-1/2 size-40 rounded-full bg-emerald-500/5 blur-2xl pointer-events-none" />
+      <div className="pointer-events-none absolute top-0 right-0 size-72 translate-x-1/4 -translate-y-1/2 rounded-full bg-primary/10 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 left-1/3 size-40 translate-y-1/2 rounded-full bg-emerald-500/5 blur-2xl" />
 
-      <div className="relative flex items-start gap-4 z-10">
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-primary/30 to-primary/10 border border-primary/20 text-primary shadow-lg shadow-primary/10">
+      <div className="relative z-10 flex items-start gap-4">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-linear-to-tr from-primary/30 to-primary/10 text-primary shadow-lg shadow-primary/10">
           <Gift className="size-5.5 animate-pulse" />
         </div>
         <div>
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-heading text-base font-bold tracking-tight text-white sm:text-lg">
               Invite friends &amp; earn commissions!
             </h2>
-            <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center gap-0.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
               <Sparkles className="size-2.5" /> Hot
             </span>
           </div>
-          <p className="mt-1.5 max-w-xl text-xs sm:text-sm text-neutral-400 leading-relaxed">
-            Get a share of the earnings of every worker you refer to Task Farm. Share your link and start tracking your referral commissions in real time.
+          <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-neutral-400 sm:text-sm">
+            Get a share of the earnings of every worker you refer to Task Farm.
+            Share your link and start tracking your referral commissions in real
+            time.
           </p>
         </div>
       </div>
-      
+
       <Button
-        className="relative shrink-0 w-full sm:w-auto z-10 font-bold bg-primary text-white border border-primary/30 shadow-lg shadow-primary/20 hover:bg-primary/95 transition-all duration-300 hover:shadow-primary/30 group/btn"
+        className="group/btn relative z-10 w-full shrink-0 border border-primary/30 bg-primary font-bold text-white shadow-lg shadow-primary/20 transition-all duration-300 hover:bg-primary/95 hover:shadow-primary/30 sm:w-auto"
         nativeButton={false}
         render={<Link to="/referrals" />}
       >

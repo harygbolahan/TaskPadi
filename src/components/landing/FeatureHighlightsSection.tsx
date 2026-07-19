@@ -9,8 +9,8 @@ export function FeatureHighlightsSection() {
   return (
     <section id="features" className="relative mx-auto max-w-6xl px-6 py-20 overflow-hidden">
       {/* Background decorations */}
-      <div className="absolute top-1/4 left-1/4 -z-10 h-72 w-72 rounded-full bg-emerald-500/[0.02] blur-[80px]" />
-      <div className="absolute bottom-1/4 right-1/4 -z-10 h-80 w-80 rounded-full bg-primary/[0.02] blur-[100px]" />
+      <div className="absolute top-1/4 left-1/4 -z-10 h-72 w-72 rounded-full bg-emerald-500/2 blur-[80px]" />
+      <div className="absolute bottom-1/4 right-1/4 -z-10 h-80 w-80 rounded-full bg-primary/2 blur-[100px]" />
 
       <div className="mx-auto max-w-2xl text-center">
         <span className="text-xs font-bold uppercase tracking-widest text-primary bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
@@ -41,7 +41,7 @@ export function FeatureHighlightsSection() {
             <Card
               className={cn(
                 "relative h-full overflow-hidden rounded-3xl p-6 transition-all duration-300 border border-border/60 bg-card/40 shadow-xs backdrop-blur-xs hover:shadow-xl hover:border-primary/45",
-                feature.highlighted && "bg-gradient-to-b from-card/70 to-primary/5 dark:to-primary/[0.04] border-primary/30 shadow-sm"
+                feature.highlighted && "bg-linear-to-b from-card/70 to-primary/5 dark:to-primary/4 border-primary/30 shadow-sm"
               )}
             >
               {/* Highlight badge/indicator */}
@@ -57,7 +57,7 @@ export function FeatureHighlightsSection() {
                 className={cn(
                   "flex size-11 items-center justify-center rounded-xl transition-all duration-300 shadow-xs group-hover:scale-110",
                   feature.highlighted
-                    ? "bg-gradient-to-tr from-primary to-emerald-400 text-primary-foreground shadow-md shadow-primary/15"
+                    ? "bg-linear-to-tr from-primary to-emerald-400 text-primary-foreground shadow-md shadow-primary/15"
                     : "bg-muted text-foreground group-hover:bg-primary/10 group-hover:text-primary"
                 )}
               >
@@ -75,7 +75,7 @@ export function FeatureHighlightsSection() {
               </p>
 
               {/* Bottom decorative highlight line */}
-              <div className="absolute bottom-0 left-0 h-[3px] w-0 bg-gradient-to-r from-primary to-emerald-400 transition-all duration-350 group-hover:w-full" />
+              <div className="absolute bottom-0 left-0 h-[3px] w-0 bg-linear-to-r from-primary to-emerald-400 transition-all duration-350 group-hover:w-full" />
             </Card>
           </motion.div>
         ))}

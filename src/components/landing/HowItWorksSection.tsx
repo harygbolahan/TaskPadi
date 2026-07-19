@@ -28,7 +28,7 @@ export function HowItWorksSection() {
         
         {/* Animated Curved Connecting Wave Line (Desktop only) */}
         <div className="absolute inset-x-0 top-12 bottom-12 hidden lg:block -z-10">
-          <svg className="w-full h-full text-primary/30 dark:text-primary/20" viewBox="0 0 800 100" fill="none" preserveAspectRatio="none">
+          <svg className="w-full h-full text-primary/30" viewBox="0 0 800 100" fill="none" preserveAspectRatio="none">
             <motion.path
               d="M 100 25 C 200 25, 200 75, 300 75 C 400 75, 400 25, 500 25 C 600 25, 600 75, 700 75"
               stroke="currentColor"
@@ -91,8 +91,8 @@ export function HowItWorksSection() {
                       className={cn(
                         "absolute right-[-24px] hidden text-primary/45 lg:block transition-all duration-300 group-hover:translate-x-1",
                         isEven
-                          ? "top-[35%] -rotate-[22deg] group-hover:-translate-y-0.5"
-                          : "top-[65%] rotate-[22deg] group-hover:translate-y-0.5"
+                          ? "top-[35%] rotate-[-22deg] group-hover:-translate-y-0.5"
+                          : "top-[65%] rotate-22 group-hover:translate-y-0.5"
                       )}
                     >
                       <ArrowRight className="size-5" />
