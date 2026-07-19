@@ -172,58 +172,58 @@ export function NotificationsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto w-full">
+    <div className="flex flex-col gap-4 p-4 sm:p-6 max-w-7xl mx-auto w-full sm:gap-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold text-primary mb-2">
-            <Bell className="size-3.5" /> Notifications Center
+          <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-bold text-primary mb-2 sm:px-3 sm:py-1 sm:text-xs">
+            <Bell className="size-3 sm:size-3.5" /> Notifications Center
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-foreground tracking-tight">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold font-heading text-foreground tracking-tight">
             Notifications Hub
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1 sm:text-sm">
             New tasks, withdrawal updates, streaks, and platform announcements.
           </p>
         </div>
 
         {notifications.length > 0 && (
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {unreadCount > 0 && (
               <Button
                 variant="outline"
                 onClick={markAllAsRead}
-                className="w-full sm:w-auto font-bold rounded-2xl gap-2 cursor-pointer text-xs h-10 border-border"
+                className="w-full sm:w-auto font-bold rounded-xl gap-1.5 cursor-pointer text-[10px] h-9 border-border sm:rounded-2xl sm:gap-2 sm:text-xs sm:h-10"
               >
-                <CheckCircle2 className="size-4" /> Mark all read
+                <CheckCircle2 className="size-3 sm:size-4" /> Mark all read
               </Button>
             )}
             <Button
               variant="destructive"
               onClick={clearAllNotifications}
-              className="w-full sm:w-auto font-bold rounded-2xl gap-2 cursor-pointer text-xs h-10 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border-0"
+              className="w-full sm:w-auto font-bold rounded-xl gap-1.5 cursor-pointer text-[10px] h-9 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border-0 sm:rounded-2xl sm:gap-2 sm:text-xs sm:h-10"
             >
-              <Trash2 className="size-4" /> Clear all
+              <Trash2 className="size-3 sm:size-4" /> Clear all
             </Button>
           </div>
         )}
       </div>
 
       {/* Main Layout Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 w-full lg:gap-6">
         {/* Left Column: Notifications Listing (3/4 width on desktop) */}
         <div className="lg:col-span-3 space-y-4 flex flex-col">
           {/* Filters Toolbar */}
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-card p-4 rounded-3xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-border/40">
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 bg-card p-3 rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-border/40 sm:rounded-3xl sm:p-4 sm:gap-3">
             {/* Search Input */}
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none sm:left-3.5 sm:size-4" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search alerts..."
-                className="w-full pl-10 pr-9 py-2 bg-muted/40 hover:bg-muted/60 dark:hover:bg-muted/30 focus:bg-background border border-border/40 focus:border-primary/50 rounded-2xl text-xs sm:text-sm font-semibold transition-colors duration-200 outline-hidden"
+                className="w-full pl-9 pr-8 py-2 bg-muted/40 hover:bg-muted/60 dark:hover:bg-muted/30 focus:bg-background border border-border/40 focus:border-primary/50 rounded-xl text-[11px] sm:text-sm font-semibold transition-colors duration-200 outline-hidden sm:pl-10 sm:pr-9 sm:rounded-2xl"
               />
               {searchQuery && (
                 <button
@@ -236,7 +236,7 @@ export function NotificationsPage() {
             </div>
 
             {/* Filter Tabs */}
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
+            <div className="flex flex-wrap items-center gap-1 shrink-0 sm:gap-1.5">
               {FILTER_TABS.map((tab) => {
                 const isActive = activeFilter === tab.value
                 const count =
@@ -251,7 +251,7 @@ export function NotificationsPage() {
                     key={tab.value}
                     onClick={() => setActiveFilter(tab.value)}
                     className={cn(
-                      "relative px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 border-0 overflow-hidden",
+                      "relative px-2 py-1 rounded-xl text-[10px] font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 border-0 overflow-hidden sm:px-3.5 sm:py-2 sm:text-xs sm:rounded-2xl sm:gap-2",
                       isActive
                         ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 font-extrabold"
                         : "bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/75"
@@ -260,7 +260,7 @@ export function NotificationsPage() {
                     <span>{tab.label}</span>
                     <span
                       className={cn(
-                        "px-1.5 py-0.5 rounded-full text-[10px] font-extrabold transition-colors",
+                        "px-1 py-0.5 rounded-full text-[9px] font-extrabold transition-colors sm:px-1.5 sm:py-0.5 sm:text-[10px]",
                         isActive
                           ? "bg-primary-foreground/20 text-primary-foreground"
                           : "bg-background text-muted-foreground border border-border/50"

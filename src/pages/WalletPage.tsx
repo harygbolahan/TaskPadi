@@ -356,7 +356,7 @@ export function WalletPage() {
         </div>
 
         {/* Type Filter Tabs */}
-        <div className="flex scrollbar-none items-center gap-1.5 overflow-x-auto border-t border-border/40 pt-2 pb-1 sm:gap-2">
+        <div className="flex flex-wrap items-center gap-2 border-t border-border/40 pt-3 pb-1 sm:gap-3">
           {TYPE_TABS.map((tab) => {
             const count = getTabCount(tab)
             const isActive = activeTab === tab
@@ -553,7 +553,7 @@ export function WalletPage() {
                               )}
                             </button>
                           </TableCell>
-                          <TableCell className="max-w-[280px] font-bold text-foreground">
+                          <TableCell className="max-w-70 font-bold text-foreground">
                             {txn.description}
                           </TableCell>
                           <TableCell>

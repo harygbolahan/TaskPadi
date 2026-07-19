@@ -612,7 +612,7 @@ export function TaskDetailPage() {
                   <Button
                     type="submit"
                     disabled={isSubmitting || !proofFile}
-                    className="h-11 flex-1 rounded-2xl bg-primary font-bold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:opacity-50"
+                    className="h-11 min-w-[160px] rounded-2xl bg-primary font-bold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:opacity-50 sm:min-w-[180px]"
                   >
                     {isSubmitting ? (
                       <span className="flex items-center gap-2">
@@ -627,7 +627,7 @@ export function TaskDetailPage() {
                     type="button"
                     variant="outline"
                     onClick={() => navigate("/tasks")}
-                    className="h-11 rounded-2xl border-border/60 font-bold text-muted-foreground hover:text-foreground"
+                    className="h-11 min-w-[160px] rounded-2xl border-border/60 font-bold text-muted-foreground hover:text-foreground sm:min-w-[180px]"
                   >
                     Skip Task
                   </Button>

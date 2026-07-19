@@ -125,7 +125,7 @@ export function TaskCategoriesSection() {
               whileHover={{ y: -6 }}
               className={cn(
                 "group relative flex flex-col items-center gap-4 rounded-[24px] border border-border/80 bg-card/45 p-6 text-center shadow-xs transition-all duration-300 backdrop-blur-xs select-none",
-                "w-[calc(50%-8px)] sm:w-[calc(33.33%-16px)] lg:w-[208px] shrink-0",
+                "w-[calc(50%-8px)] sm:w-[calc(33.33%-16px)] lg:w-52 shrink-0",
                 style.glow
               )}
             >

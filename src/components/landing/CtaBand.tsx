@@ -1,6 +1,6 @@
 import { motion } from "framer-motion"
 import { Link } from "react-router-dom"
-import { ArrowRight, Sparkles, DollarSign, Wallet, Users } from "lucide-react"
+import { ArrowRight, Sparkles, Banknote, Wallet, Users } from "lucide-react"
 
 import { Button } from "@/components/ui/Button"
 import { fadeInUp } from "@/lib/motion"
@@ -28,7 +28,7 @@ export function CtaBand() {
           transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
           className="absolute top-10 left-8 hidden size-12 items-center justify-center rounded-xl border border-white/10 bg-white/6 text-white shadow-[0_8px_32px_0_rgba(0,0,0,0.2)] backdrop-blur-md md:flex"
         >
-          <DollarSign className="size-5.5 text-emerald-400" />
+          <Banknote className="size-5.5 text-emerald-400" />
         </motion.div>
 
         <motion.div

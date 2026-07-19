@@ -1,8 +1,8 @@
 export const PROFILE_INFO = {
   fullName: "Jamie Doe",
   email: "jamie.doe@example.com",
-  phone: "+1 555 123 4567",
-  country: "United States",
+  phone: "+234 8030 4512 54",
+  country: "Nigeria",
 }
 
 export type SocialAccount = {

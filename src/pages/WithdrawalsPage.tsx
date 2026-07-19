@@ -116,6 +116,7 @@ export function WithdrawalsPage() {
   const [newAccountNumber, setNewAccountNumber] = React.useState("")
   const [newAccountName, setNewAccountName] = React.useState("")
   const [isAddBankOpen, setIsAddBankOpen] = React.useState(false)
+  const [isConfirmWithdrawOpen, setIsConfirmWithdrawOpen] = React.useState(false)
 
   const numAmount = parseFloat(amountInput) || 0
   const isAmountValid =
@@ -171,7 +172,11 @@ export function WithdrawalsPage() {
       }
       return
     }
+    setIsConfirmWithdrawOpen(true)
+  }
 
+  const handleConfirmWithdraw = () => {
+    setIsConfirmWithdrawOpen(false)
     setIsSubmitting(true)
     setTimeout(() => {
       setIsSubmitting(false)
@@ -233,14 +238,14 @@ export function WithdrawalsPage() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-7xl space-y-6 px-4 pt-2 pb-16 sm:space-y-8 sm:px-6">
+    <div className="mx-auto min-h-screen max-w-7xl space-y-4 px-4 pt-2 pb-16 sm:space-y-6 sm:px-6">
       {/* Header Banner */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-            <ShieldCheck className="size-3.5" /> 256-bit Bank Encrypted Payouts
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 sm:px-3 sm:py-1 sm:text-xs">
+            <ShieldCheck className="size-3 sm:size-3.5" /> 256-bit Bank Encrypted Payouts
           </div>
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-heading text-xl font-extrabold tracking-tight text-foreground sm:text-2xl lg:text-3xl">
             Cash Out & Withdrawals
           </h1>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
@@ -249,31 +254,31 @@ export function WithdrawalsPage() {
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 rounded-2xl border border-border/50 bg-muted/40 px-3.5 py-2">
-          <Zap className="size-4 fill-emerald-500 text-emerald-500" />
+        <div className="flex shrink-0 items-center gap-2 rounded-xl border border-border/50 bg-muted/40 px-3 py-1.5 sm:rounded-2xl sm:px-3.5 sm:py-2">
+          <Zap className="size-3 fill-emerald-500 text-emerald-500 sm:size-4" />
           <div className="flex flex-col">
-            <span className="text-[10px] font-bold text-muted-foreground uppercase">
+            <span className="text-[9px] font-bold text-muted-foreground uppercase sm:text-[10px]">
               Payout Speed
             </span>
-            <span className="text-xs font-extrabold text-foreground">
-              Instant (Under 5 Mins)
+            <span className="text-xs font-extrabold text-foreground sm:text-xs">
+              Instant (&lt;5 Mins)
             </span>
           </div>
         </div>
       </div>
 
       {/* Main Grid: Form (Left) & Balance / Bank Manager (Right) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Left Column: Cash-Out Request Form */}
-        <Card className="flex flex-col justify-between space-y-6 rounded-3xl border-border/50 p-5 shadow-sm sm:p-7 lg:col-span-2">
-          <div className="space-y-5">
-            <div className="flex items-center justify-between border-b border-border/40 pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="rounded-2xl bg-primary/10 p-2.5 text-primary">
-                  <CreditCard className="size-5" />
+        <Card className="flex flex-col justify-between space-y-4 rounded-2xl border-border/50 p-4 shadow-sm sm:rounded-3xl sm:p-5 sm:space-y-5 lg:col-span-2 lg:p-7 lg:space-y-6">
+          <div className="space-y-4 sm:space-y-5">
+            <div className="flex items-center justify-between border-b border-border/40 pb-3 sm:pb-4">
+              <div className="flex items-center gap-2">
+                <div className="rounded-xl bg-primary/10 p-2 text-primary sm:rounded-2xl sm:p-2.5">
+                  <CreditCard className="size-4 sm:size-5" />
                 </div>
                 <div>
-                  <h2 className="font-heading text-lg font-extrabold text-foreground">
+                  <h2 className="font-heading text-base font-extrabold text-foreground sm:text-lg">
                     Request Payout Withdrawal
                   </h2>
                   <p className="text-xs text-muted-foreground">
@@ -286,7 +291,7 @@ export function WithdrawalsPage() {
               </span>
             </div>
 
-            <form onSubmit={handleWithdrawSubmit} className="space-y-5">
+            <form onSubmit={handleWithdrawSubmit} className="space-y-4 sm:space-y-5">
               {/* Amount Input */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -317,7 +322,7 @@ export function WithdrawalsPage() {
                     value={amountInput}
                     onChange={(e) => setAmountInput(e.target.value)}
                     placeholder={`Enter amount (e.g. 50000)`}
-                    className="h-13 rounded-2xl border-border/60 bg-muted/30 pr-4 pl-9 font-heading text-base font-extrabold focus:border-primary"
+                    className="h-11 rounded-xl border-border/60 bg-muted/30 pr-4 pl-9 font-heading text-sm font-extrabold focus:border-primary sm:h-13 sm:rounded-2xl sm:text-base"
                   />
                 </div>
 
@@ -363,19 +368,24 @@ export function WithdrawalsPage() {
                   value={selectedBankId}
                   onValueChange={(val) => setSelectedBankId(val || "")}
                 >
-                  <SelectTrigger className="h-13 rounded-2xl border-border/60 bg-muted/30 text-xs font-semibold sm:text-sm">
-                    <SelectValue placeholder="Choose bank account" />
+                  <SelectTrigger className="h-11 w-full rounded-xl border-border/60 bg-muted/30 text-xs font-semibold sm:h-13 sm:rounded-2xl sm:text-sm">
+                    <SelectValue placeholder="Choose bank account">
+                      {selectedBankId
+                        ? `${bankAccounts.find((b) => b.id === selectedBankId)?.bankName} ${bankAccounts.find((b) => b.id === selectedBankId)?.accountNumber}`
+                        : "Choose bank account"}
+                    </SelectValue>
                   </SelectTrigger>
-                  <SelectContent className="rounded-2xl">
+                  <SelectContent className="rounded-2xl max-w-75">
                     {bankAccounts.map((account) => (
                       <SelectItem
                         key={account.id}
                         value={account.id}
                         className="text-xs font-medium"
                       >
-                        {account.bankName} {account.accountNumber} —{" "}
-                        {account.accountName}{" "}
-                        {account.isDefault ? "(Default)" : ""}
+                        <div className="flex flex-col gap-0.5">
+                          <span className="font-semibold">{account.bankName} {account.accountNumber}</span>
+                          <span className="text-[10px] text-muted-foreground">{account.accountName}</span>
+                        </div>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -383,7 +393,7 @@ export function WithdrawalsPage() {
               </div>
 
               {/* Live Payout Breakdown Box */}
-              <div className="space-y-2 rounded-2xl border border-border/40 bg-muted/30 p-4 text-xs">
+              <div className="space-y-2 rounded-xl border border-border/40 bg-muted/30 p-3 text-xs sm:rounded-2xl sm:p-4">
                 <div className="flex items-center justify-between text-muted-foreground">
                   <span>Withdrawal Amount</span>
                   <span className="font-bold text-foreground">
@@ -412,9 +422,10 @@ export function WithdrawalsPage() {
 
               {/* Submit Button */}
               <Button
-                type="submit"
+                type="button"
+                onClick={handleWithdrawSubmit}
                 disabled={isSubmitting || !isAmountValid}
-                className="h-12 w-full cursor-pointer gap-2 rounded-2xl text-sm font-extrabold shadow-lg shadow-primary/20 disabled:opacity-50"
+                className="h-11 w-full cursor-pointer gap-2 rounded-xl text-xs font-extrabold shadow-lg shadow-primary/20 disabled:opacity-50 sm:h-12 sm:rounded-2xl sm:text-sm"
               >
                 {isSubmitting ? (
                   <>
@@ -429,25 +440,87 @@ export function WithdrawalsPage() {
                 )}
               </Button>
             </form>
+
+            {/* Withdrawal Confirmation Dialog */}
+            <Dialog open={isConfirmWithdrawOpen} onOpenChange={setIsConfirmWithdrawOpen}>
+              <DialogContent className="max-w-md rounded-3xl p-6">
+                <DialogHeader>
+                  <DialogTitle className="font-heading text-lg font-extrabold">
+                    Confirm Withdrawal
+                  </DialogTitle>
+                  <DialogDescription className="text-xs">
+                    Please review your withdrawal details before confirming.
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="space-y-4 py-4">
+                  <div className="rounded-xl bg-muted/30 p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">Amount</span>
+                      <span className="font-heading text-lg font-extrabold text-foreground">
+                        {formatCurrency(numAmount)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">Bank Account</span>
+                      <span className="text-xs font-semibold text-foreground">
+                        {bankAccounts.find((b) => b.id === selectedBankId)?.bankName}{" "}
+                        {bankAccounts.find((b) => b.id === selectedBankId)?.accountNumber}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">Fee</span>
+                      <span className="text-xs font-bold text-emerald-500">
+                        FREE (₦0.00)
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between border-t border-border/40 pt-3">
+                      <span className="text-xs font-bold text-foreground">Net Payout</span>
+                      <span className="font-heading text-base font-extrabold text-emerald-500">
+                        {formatCurrency(numAmount)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <DialogFooter className="gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsConfirmWithdrawOpen(false)}
+                    className="rounded-2xl text-xs font-bold"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleConfirmWithdraw}
+                    className="rounded-2xl text-xs font-bold shadow-md shadow-primary/20"
+                  >
+                    Confirm Withdrawal
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         </Card>
 
         {/* Right Column: Available Balance & Bank Manager */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Available Balance Hero Card */}
-          <Card className="relative space-y-4 overflow-hidden rounded-3xl bg-linear-to-br from-primary via-primary/95 to-emerald-700 p-6 text-primary-foreground shadow-xl">
+          <Card className="relative space-y-3 overflow-hidden rounded-2xl bg-linear-to-br from-primary via-primary/95 to-emerald-700 p-4 text-primary-foreground shadow-xl sm:rounded-3xl sm:space-y-4 sm:p-6">
             <div className="pointer-events-none absolute -top-8 -right-8 size-36 rounded-full bg-white/10 blur-2xl" />
 
             <div className="space-y-1">
               <span className="text-xs font-bold tracking-wider uppercase opacity-80">
                 Available to Cash Out
               </span>
-              <div className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              <div className="font-heading text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
                 {formatCurrency(WALLET_SUMMARY.balance)}
               </div>
             </div>
 
-            <div className="space-y-1 rounded-2xl border border-white/15 bg-white/10 p-3 text-xs">
+            <div className="space-y-1 rounded-xl border border-white/15 bg-white/10 p-2.5 text-xs sm:rounded-2xl sm:p-3">
               <div className="flex items-center justify-between font-semibold">
                 <span>Minimum Threshold</span>
                 <span className="font-bold text-white">
@@ -462,7 +535,7 @@ export function WithdrawalsPage() {
           </Card>
 
           {/* Linked Bank Accounts Manager */}
-          <Card className="space-y-4 rounded-3xl border-border/50 p-5 shadow-sm sm:p-6">
+          <Card className="space-y-3 rounded-2xl border-border/50 p-4 shadow-sm sm:rounded-3xl sm:space-y-4 sm:p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Landmark className="size-4 text-primary" />
@@ -473,17 +546,15 @@ export function WithdrawalsPage() {
 
               {/* Add Bank Account Dialog */}
               <Dialog open={isAddBankOpen} onOpenChange={setIsAddBankOpen}>
-                <DialogTrigger
-                  render={
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="cursor-pointer gap-1 rounded-xl text-xs font-bold"
-                    >
-                      <Plus className="size-3.5" /> Add Bank
-                    </Button>
-                  }
-                />
+                <DialogTrigger>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="cursor-pointer gap-1 rounded-xl text-xs font-bold"
+                  >
+                    <Plus className="size-3.5" /> Add Bank
+                  </Button>
+                </DialogTrigger>
                 <DialogContent className="max-w-md rounded-3xl">
                   <DialogHeader>
                     <DialogTitle className="font-heading text-lg font-extrabold">
@@ -707,7 +778,7 @@ export function WithdrawalsPage() {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex scrollbar-none items-center gap-1.5 overflow-x-auto border-t border-border/40 pt-2 pb-1">
+        <div className="flex flex-wrap items-center gap-2 border-t border-border/40 pt-3 sm:gap-3">
           {STATUS_TABS.map((tab) => {
             const count = getTabCount(tab)
             const isActive = activeTab === tab

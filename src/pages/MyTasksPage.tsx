@@ -9,7 +9,6 @@ import {
   LayoutGrid,
   List,
   ArrowUpRight,
-  ShieldCheck,
   AlertCircle,
   Hourglass,
   ExternalLink,
@@ -154,15 +153,15 @@ export function MyTasksPage() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-7xl space-y-6 px-4 pt-2 pb-16 sm:space-y-8 sm:px-6">
+    <div className="mx-auto min-h-screen max-w-7xl space-y-4 px-4 pt-2 pb-16 sm:space-y-6 sm:px-6">
       {/* 1. Header Banner & Metrics Summary */}
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-              <Sparkles className="animate-spin-slow size-3.5" /> Task Dashboard
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary sm:px-3 sm:py-1 sm:text-xs">
+              <Sparkles className="animate-spin-slow size-3 sm:size-3.5" /> Task Dashboard
             </div>
-            <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="font-heading text-xl font-extrabold tracking-tight text-foreground sm:text-2xl lg:text-3xl">
               My Tasks
             </h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
@@ -172,89 +171,89 @@ export function MyTasksPage() {
           </div>
 
           <Link to="/marketplace">
-            <Button className="w-full cursor-pointer gap-2 rounded-2xl font-bold shadow-lg shadow-primary/20 sm:w-auto">
-              <Zap className="size-4 fill-primary-foreground" /> Explore Tasks
+            <Button className="w-full cursor-pointer gap-1.5 rounded-xl px-3 py-2 text-xs font-bold shadow-lg shadow-primary/20 sm:w-auto sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-sm">
+              <Zap className="size-3 fill-primary-foreground sm:size-4" /> Explore Tasks
             </Button>
           </Link>
         </div>
 
         {/* Metric Cards Grid */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
           {/* Total Earned */}
-          <Card className="flex flex-col justify-between rounded-3xl border-emerald-500/20 bg-linear-to-br from-card to-emerald-500/5 p-4 shadow-sm">
+          <Card className="flex flex-col justify-between rounded-2xl border-emerald-500/20 bg-linear-to-br from-card to-emerald-500/5 p-3 shadow-sm sm:rounded-3xl sm:p-4">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+              <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase sm:text-[11px]">
                 Total Earned
               </span>
-              <div className="rounded-xl bg-emerald-500/10 p-2 text-emerald-500">
-                <TrendingUp className="size-4" />
+              <div className="rounded-lg bg-emerald-500/10 p-1.5 text-emerald-500 sm:rounded-xl sm:p-2">
+                <TrendingUp className="size-3 sm:size-4" />
               </div>
             </div>
-            <div className="mt-3">
-              <span className="font-heading text-xl font-extrabold text-emerald-500 sm:text-2xl">
+            <div className="mt-2">
+              <span className="font-heading text-lg font-extrabold text-emerald-500 sm:text-xl lg:text-2xl">
                 {formatCurrency(totalEarned)}
               </span>
-              <span className="mt-0.5 block text-[10px] text-muted-foreground">
+              <span className="mt-0.5 block text-[9px] text-muted-foreground sm:text-[10px]">
                 From {approvedCount} completed tasks
               </span>
             </div>
           </Card>
 
           {/* In Progress */}
-          <Card className="flex flex-col justify-between rounded-3xl border-amber-500/20 bg-linear-to-br from-card to-amber-500/5 p-4 shadow-sm">
+          <Card className="flex flex-col justify-between rounded-2xl border-amber-500/20 bg-linear-to-br from-card to-amber-500/5 p-3 shadow-sm sm:rounded-3xl sm:p-4">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+              <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase sm:text-[11px]">
                 In Progress
               </span>
-              <div className="rounded-xl bg-amber-500/10 p-2 text-amber-500">
-                <Clock className="size-4" />
+              <div className="rounded-lg bg-amber-500/10 p-1.5 text-amber-500 sm:rounded-xl sm:p-2">
+                <Clock className="size-3 sm:size-4" />
               </div>
             </div>
-            <div className="mt-3">
-              <span className="font-heading text-xl font-extrabold text-amber-500 sm:text-2xl">
+            <div className="mt-2">
+              <span className="font-heading text-lg font-extrabold text-amber-500 sm:text-xl lg:text-2xl">
                 {inProgressCount}
               </span>
-              <span className="mt-0.5 block text-[10px] text-muted-foreground">
+              <span className="mt-0.5 block text-[9px] text-muted-foreground sm:text-[10px]">
                 Active tasks to complete
               </span>
             </div>
           </Card>
 
           {/* Pending Review */}
-          <Card className="flex flex-col justify-between rounded-3xl border-sky-500/20 bg-linear-to-br from-card to-sky-500/5 p-4 shadow-sm">
+          <Card className="flex flex-col justify-between rounded-2xl border-sky-500/20 bg-linear-to-br from-card to-sky-500/5 p-3 shadow-sm sm:rounded-3xl sm:p-4">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+              <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase sm:text-[11px]">
                 Pending Review
               </span>
-              <div className="rounded-xl bg-sky-500/10 p-2 text-sky-500">
-                <Hourglass className="size-4" />
+              <div className="rounded-lg bg-sky-500/10 p-1.5 text-sky-500 sm:rounded-xl sm:p-2">
+                <Hourglass className="size-3 sm:size-4" />
               </div>
             </div>
-            <div className="mt-3">
-              <span className="font-heading text-xl font-extrabold text-sky-500 sm:text-2xl">
+            <div className="mt-2">
+              <span className="font-heading text-lg font-extrabold text-sky-500 sm:text-xl lg:text-2xl">
                 {pendingReviewCount}
               </span>
-              <span className="mt-0.5 block text-[10px] text-muted-foreground">
+              <span className="mt-0.5 block text-[9px] text-muted-foreground sm:text-[10px]">
                 Awaiting advertiser approval
               </span>
             </div>
           </Card>
 
           {/* Approval Rate */}
-          <Card className="flex flex-col justify-between rounded-3xl border-purple-500/20 bg-linear-to-br from-card to-purple-500/5 p-4 shadow-sm">
+          <Card className="flex flex-col justify-between rounded-2xl border-purple-500/20 bg-linear-to-br from-card to-purple-500/5 p-3 shadow-sm sm:rounded-3xl sm:p-4">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+              <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase sm:text-[11px]">
                 Approval Rate
               </span>
-              <div className="rounded-xl bg-purple-500/10 p-2 text-purple-500">
-                <ShieldCheck className="size-4" />
+              <div className="rounded-lg bg-purple-500/10 p-1.5 text-purple-500 sm:rounded-xl sm:p-2">
+                <FileCheck2 className="size-3 sm:size-4" />
               </div>
             </div>
-            <div className="mt-3">
-              <span className="font-heading text-xl font-extrabold text-purple-500 sm:text-2xl">
+            <div className="mt-2">
+              <span className="font-heading text-lg font-extrabold text-purple-500 sm:text-xl lg:text-2xl">
                 {approvalRate}%
               </span>
-              <span className="mt-0.5 block text-[10px] text-muted-foreground">
+              <span className="mt-0.5 block text-[9px] text-muted-foreground sm:text-[10px]">
                 Quality score based on submissions
               </span>
             </div>
@@ -263,28 +262,28 @@ export function MyTasksPage() {
       </div>
 
       {/* 2. Filter & Controls Toolbar */}
-      <Card className="space-y-4 rounded-3xl border-border/50 p-4 shadow-sm sm:p-5">
-        <div className="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
+      <Card className="space-y-3 rounded-2xl border-border/50 p-3 shadow-sm sm:rounded-3xl sm:p-5">
+        <div className="flex flex-col items-stretch justify-between gap-2 md:flex-row md:items-center">
           {/* Search Bar */}
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground sm:left-3.5 sm:size-4" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search my tasks by title, platform, or category..."
-              className="h-11 rounded-2xl border-border/60 bg-muted/40 pr-9 pl-10 text-xs focus:border-primary sm:text-sm"
+              placeholder="Search tasks..."
+              className="h-9 rounded-xl border-border/60 bg-muted/40 pr-8 pl-9 text-[11px] focus:border-primary sm:h-11 sm:rounded-2xl sm:pr-10 sm:pl-10 sm:text-xs"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full p-1 text-muted-foreground hover:bg-muted"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-full p-1 text-muted-foreground hover:bg-muted sm:right-3"
               >
-                <X className="size-3.5" />
+                <X className="size-3 sm:size-3.5" />
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2">
             {/* Platform Dropdown */}
             <Select
               value={selectedPlatform}
@@ -292,15 +291,15 @@ export function MyTasksPage() {
                 setSelectedPlatform(val || "All Platforms")
               }
             >
-              <SelectTrigger className="h-11 w-[150px] rounded-2xl border-border/60 bg-muted/40 text-xs font-semibold sm:w-[170px] sm:text-sm">
+              <SelectTrigger className="h-9 w-27.5 rounded-xl border-border/60 bg-muted/40 text-[10px] font-semibold sm:h-11 sm:w-37.5 sm:rounded-2xl sm:text-xs sm:font-semibold">
                 <SelectValue placeholder="Platform" />
               </SelectTrigger>
-              <SelectContent className="rounded-2xl">
+              <SelectContent className="rounded-xl sm:rounded-2xl">
                 {PLATFORM_OPTIONS.map((plat) => (
                   <SelectItem
                     key={plat}
                     value={plat}
-                    className="text-xs font-medium"
+                    className="text-[10px] font-medium sm:text-xs"
                   >
                     {plat}
                   </SelectItem>
@@ -308,69 +307,65 @@ export function MyTasksPage() {
               </SelectContent>
             </Select>
 
+            {/* Status Filter Dropdown */}
+            <Select
+              value={activeTab}
+              onValueChange={(val) => setActiveTab(val as "All" | MyTaskStatus)}
+            >
+              <SelectTrigger className="h-9 w-27.5 rounded-xl border-border/60 bg-muted/40 text-[10px] font-semibold sm:h-11 sm:w-37.5 sm:rounded-2xl sm:text-xs sm:font-semibold">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl sm:rounded-2xl">
+                {STATUS_TABS.map((tab) => {
+                  const count = getTabCount(tab)
+                  return (
+                    <SelectItem
+                      key={tab}
+                      value={tab}
+                      className="text-[10px] font-medium sm:text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-4">
+                        <span>{tab}</span>
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+                          {count}
+                        </span>
+                      </div>
+                    </SelectItem>
+                  )
+                })}
+              </SelectContent>
+            </Select>
+
             {/* View Mode Toggle */}
-            <div className="hidden shrink-0 items-center rounded-2xl border border-border/50 bg-muted/50 p-1 sm:flex">
+            <div className="hidden shrink-0 items-center rounded-xl border border-border/50 bg-muted/50 p-1 sm:rounded-2xl sm:flex">
               <button
                 onClick={() => setViewMode("grid")}
                 className={cn(
-                  "flex cursor-pointer items-center gap-1.5 rounded-xl p-2 text-xs font-bold transition-all",
+                  "flex cursor-pointer items-center gap-1.5 rounded-lg p-1.5 text-[10px] font-bold transition-all sm:rounded-xl sm:p-2 sm:text-xs",
                   viewMode === "grid"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 )}
                 title="Grid Cards View"
               >
-                <LayoutGrid className="size-4" />
+                <LayoutGrid className="size-3.5 sm:size-4" />
                 <span className="hidden text-xs md:inline">Grid</span>
               </button>
               <button
                 onClick={() => setViewMode("table")}
                 className={cn(
-                  "flex cursor-pointer items-center gap-1.5 rounded-xl p-2 text-xs font-bold transition-all",
+                  "flex cursor-pointer items-center gap-1.5 rounded-lg p-1.5 text-[10px] font-bold transition-all sm:rounded-xl sm:p-2 sm:text-xs",
                   viewMode === "table"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 )}
                 title="Table View"
               >
-                <List className="size-4" />
+                <List className="size-3.5 sm:size-4" />
                 <span className="hidden text-xs md:inline">Table</span>
               </button>
             </div>
           </div>
-        </div>
-
-        {/* 3. Status Filter Tabs */}
-        <div className="flex scrollbar-none items-center gap-1.5 overflow-x-auto border-t border-border/40 pt-2 pb-1 sm:gap-2">
-          {STATUS_TABS.map((tab) => {
-            const count = getTabCount(tab)
-            const isActive = activeTab === tab
-
-            return (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={cn(
-                  "relative flex cursor-pointer items-center gap-2 overflow-hidden rounded-2xl border-0 px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-all",
-                  isActive
-                    ? "bg-primary font-extrabold text-primary-foreground shadow-md shadow-primary/20"
-                    : "bg-muted/40 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-                )}
-              >
-                <span>{tab}</span>
-                <span
-                  className={cn(
-                    "rounded-full px-1.5 py-0.5 text-[10px] font-extrabold transition-colors",
-                    isActive
-                      ? "bg-primary-foreground/20 text-primary-foreground"
-                      : "border border-border/50 bg-background text-muted-foreground"
-                  )}
-                >
-                  {count}
-                </span>
-              </button>
-            )
-          })}
         </div>
       </Card>
 
@@ -532,7 +527,7 @@ export function MyTasksPage() {
                         key={task.id}
                         className="border-border/40 transition-colors hover:bg-muted/30"
                       >
-                        <TableCell className="max-w-[240px] truncate font-bold text-foreground">
+                        <TableCell className="max-w-60 truncate font-bold text-foreground">
                           {task.title}
                         </TableCell>
                         <TableCell>

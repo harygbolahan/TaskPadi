@@ -32,7 +32,7 @@ export function AuthLayout({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="z-10 w-full max-w-[390px]"
+        className="z-10 w-full max-w-97.5"
       >
         {/* Brand Logo Header */}
         <Link

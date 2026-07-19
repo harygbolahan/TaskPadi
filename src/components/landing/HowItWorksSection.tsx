@@ -89,7 +89,7 @@ export function HowItWorksSection() {
                   {index < 3 && (
                     <div
                       className={cn(
-                        "absolute right-[-24px] hidden text-primary/45 lg:block transition-all duration-300 group-hover:translate-x-1",
+                        "absolute -right-6 hidden text-primary/45 lg:block transition-all duration-300 group-hover:translate-x-1",
                         isEven
                           ? "top-[35%] rotate-[-22deg] group-hover:-translate-y-0.5"
                           : "top-[65%] rotate-22 group-hover:translate-y-0.5"

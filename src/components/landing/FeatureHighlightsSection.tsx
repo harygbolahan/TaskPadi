@@ -75,7 +75,7 @@ export function FeatureHighlightsSection() {
               </p>
 
               {/* Bottom decorative highlight line */}
-              <div className="absolute bottom-0 left-0 h-[3px] w-0 bg-linear-to-r from-primary to-emerald-400 transition-all duration-350 group-hover:w-full" />
+              <div className="absolute bottom-0 left-0 h-0.75 w-0 bg-linear-to-r from-primary to-emerald-400 transition-all duration-350 group-hover:w-full" />
             </Card>
           </motion.div>
         ))}

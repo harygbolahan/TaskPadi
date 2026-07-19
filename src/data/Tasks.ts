@@ -13,7 +13,7 @@ export type TaskListing = {
 
 export const PLATFORMS = ["All platforms", "Instagram", "Twitter", "Facebook", "YouTube", "Telegram", "Website"]
 export const CATEGORIES = ["All categories", "Follow", "Like", "Comment", "Share", "Subscribe", "Download", "Visit", "Vote"]
-export const COUNTRIES = ["All countries", "Global", "Nigeria", "India", "Philippines", "United States"]
+export const COUNTRIES = ["All countries", "Global", "Nigeria", "India", "Philippines"]
 
 export const TASKS: TaskListing[] = [
   {
@@ -125,7 +125,7 @@ export const TASKS: TaskListing[] = [
     ],
     platform: "Website",
     category: "Download",
-    country: "United States",
+    country: "Nigeria",
     reward: 1200,
     estimatedMinutes: 4,
     link: "https://taskfarm.example/app",
