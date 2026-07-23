@@ -1,20 +1,40 @@
 import * as React from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { User, Mail, Lock, Eye, EyeOff, Loader2, Phone, Gift, AtSign } from "lucide-react"
+import { User, Mail, Lock, Eye, EyeOff, Loader2, Phone, Gift } from "lucide-react"
 
 import { AuthLayout } from "@/components/layout/AuthLayout"
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
 import { Label } from "@/components/ui/Label"
 import { toast } from "@/lib/ToastManager"
+import { useAuth } from "@/context/AuthContext"
+import { ApiError } from "@/lib/apiClient"
+
+function registerErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    switch (error.code) {
+      case "EMAIL_TAKEN":
+        return "An account with that email already exists"
+      case "VALIDATION_FAILED": {
+        const firstField = error.errors ? Object.values(error.errors)[0]?.[0] : undefined
+        return firstField ?? error.message
+      }
+      default:
+        return error.message
+    }
+  }
+  return "Something went wrong. Please try again."
+}
 
 export function RegisterPage() {
   const navigate = useNavigate()
-  const [name, setName] = React.useState("")
-  const [username, setUsername] = React.useState("")
+  const { register } = useAuth()
+  const [firstName, setFirstName] = React.useState("")
+  const [lastName, setLastName] = React.useState("")
   const [email, setEmail] = React.useState("")
   const [phone, setPhone] = React.useState("")
   const [password, setPassword] = React.useState("")
+  const [confirmPassword, setConfirmPassword] = React.useState("")
   const [referralCode, setReferralCode] = React.useState("")
   const [showPassword, setShowPassword] = React.useState(false)
   const [isLoading, setIsLoading] = React.useState(false)
@@ -25,20 +45,16 @@ export function RegisterPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!name.trim()) {
-      toast.error("Please enter your full name")
+    if (!firstName.trim()) {
+      toast.error("Please enter your first name")
       return
     }
-    if (!username.trim()) {
-      toast.error("Please enter a username")
+    if (!lastName.trim()) {
+      toast.error("Please enter your last name")
       return
     }
     if (!email) {
       toast.error("Please enter your email address")
-      return
-    }
-    if (!phone.trim()) {
-      toast.error("Please enter your phone number")
       return
     }
     if (!password) {
@@ -51,14 +67,32 @@ export function RegisterPage() {
       return
     }
 
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match")
+      return
+    }
+
     setIsLoading(true)
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false)
-      toast.success("Account created successfully! Let's verify your email.")
-      navigate("/verify-email")
-    }, 1500)
+    register({
+      first_name: firstName.trim(),
+      last_name: lastName.trim(),
+      email,
+      password,
+      password_confirmation: confirmPassword,
+      phone: phone.trim() || undefined,
+      referral_code: referralCode.trim() || undefined,
+    })
+      .then(() => {
+        toast.success("Account created successfully! Let's verify your email.")
+        navigate("/verify-email")
+      })
+      .catch((error: unknown) => {
+        toast.error(registerErrorMessage(error))
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
   }
 
   return (
@@ -80,44 +114,40 @@ export function RegisterPage() {
       }
     >
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-        {/* Full Name */}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="name" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Full name
-          </Label>
-          <div className="relative">
-            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/80 pointer-events-none">
-              <User className="size-4" />
+        {/* Name */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="firstName" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              First name
+            </Label>
+            <div className="relative">
+              <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/80 pointer-events-none">
+                <User className="size-4" />
+              </div>
+              <Input
+                id="firstName"
+                placeholder="Jamie"
+                required
+                disabled={isLoading}
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                className="pl-10 pr-4 h-10 rounded-xl bg-background/40 dark:bg-black/20 border-border/80 focus-visible:border-primary focus-visible:ring-primary/10 transition-all placeholder:text-muted-foreground/60 text-sm"
+              />
             </div>
-            <Input
-              id="name"
-              placeholder="Jamie Doe"
-              required
-              disabled={isLoading}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="pl-10 pr-4 h-10 rounded-xl bg-background/40 dark:bg-black/20 border-border/80 focus-visible:border-primary focus-visible:ring-primary/10 transition-all placeholder:text-muted-foreground/60 text-sm"
-            />
           </div>
-        </div>
 
-        {/* Username */}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="username" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Username
-          </Label>
-          <div className="relative">
-            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/80 pointer-events-none">
-              <AtSign className="size-4" />
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="lastName" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Last name
+            </Label>
             <Input
-              id="username"
-              placeholder="jamie"
+              id="lastName"
+              placeholder="Doe"
               required
               disabled={isLoading}
-              value={username}
-              onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
-              className="pl-10 pr-4 h-10 rounded-xl bg-background/40 dark:bg-black/20 border-border/80 focus-visible:border-primary focus-visible:ring-primary/10 transition-all placeholder:text-muted-foreground/60 text-sm"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              className="px-4 h-10 rounded-xl bg-background/40 dark:bg-black/20 border-border/80 focus-visible:border-primary focus-visible:ring-primary/10 transition-all placeholder:text-muted-foreground/60 text-sm"
             />
           </div>
         </div>
@@ -147,7 +177,7 @@ export function RegisterPage() {
         {/* Phone Number */}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="phone" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Phone number
+            Phone number <span className="text-[9px] font-medium text-muted-foreground/60">(Optional)</span>
           </Label>
           <div className="relative">
             <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/80 pointer-events-none">
@@ -157,7 +187,6 @@ export function RegisterPage() {
               id="phone"
               type="tel"
               placeholder="+234..."
-              required
               disabled={isLoading}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -193,6 +222,28 @@ export function RegisterPage() {
             >
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
+          </div>
+        </div>
+
+        {/* Confirm Password */}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="confirmPassword" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            Confirm password
+          </Label>
+          <div className="relative">
+            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/80 pointer-events-none">
+              <Lock className="size-4" />
+            </div>
+            <Input
+              id="confirmPassword"
+              type={showPassword ? "text" : "password"}
+              placeholder="••••••••"
+              required
+              disabled={isLoading}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="pl-10 pr-4 h-10 rounded-xl bg-background/40 dark:bg-black/20 border-border/80 focus-visible:border-primary focus-visible:ring-primary/10 transition-all placeholder:text-muted-foreground/60 text-sm"
+            />
           </div>
         </div>
 

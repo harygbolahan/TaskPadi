@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
 import { Label } from "@/components/ui/Label"
 import { toast } from "@/lib/ToastManager"
+import { authApi } from "@/lib/api/auth"
 
 export function ForgotPasswordPage() {
   const navigate = useNavigate()
@@ -22,12 +23,18 @@ export function ForgotPasswordPage() {
 
     setIsLoading(true)
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false)
-      toast.success("Reset link sent! Redirecting to password reset page.")
-      navigate("/reset-password")
-    }, 1500)
+    authApi
+      .forgotPassword(email)
+      .then(() => {
+        toast.success("If the account exists, a reset code has been sent to your inbox.")
+        navigate(`/reset-password?email=${encodeURIComponent(email)}`)
+      })
+      .catch(() => {
+        toast.error("Something went wrong. Please try again.")
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
   }
 
   return (

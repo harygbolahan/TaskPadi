@@ -10,21 +10,25 @@ import {
   Calendar,
   Award,
   Zap,
+  Rocket,
+  ShieldCheck,
+  Target,
+  Star,
   ArrowRight,
   RefreshCw,
+  Loader2,
 } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import { motion, AnimatePresence, type Variants } from "framer-motion"
 
 import { Button } from "@/components/ui/Button"
 import { Badge } from "@/components/ui/Badge"
 import { Card } from "@/components/ui/Card"
-import {
-  BADGES,
-  MONTHLY_MILESTONES,
-  PROFILE_PROGRESS,
-} from "@/data/Achievements"
+import { rewardsApi, type RewardsSummary, type Milestone, type UnlockedAchievement, type LockedAchievement } from "@/lib/api/rewards"
 import { formatCurrency } from "@/lib/currency"
 import { cn } from "@/lib/utils"
+import { toast } from "@/lib/ToastManager"
+import { ApiError } from "@/lib/apiClient"
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -51,7 +55,97 @@ const itemVariants: Variants = {
   },
 }
 
-const getBadgeStyles = (id: string, earned: boolean) => {
+const ICON_MAP: Record<string, LucideIcon> = {
+  rocket: Rocket,
+  flame: Flame,
+  "shield-check": ShieldCheck,
+  trophy: Trophy,
+  target: Target,
+  zap: Zap,
+  star: Star,
+  award: Award,
+}
+
+function getIcon(icon: string | null): LucideIcon {
+  return (icon && ICON_MAP[icon]) || Award
+}
+
+type BadgeStyle = {
+  bg: string
+  border: string
+  iconColor: string
+  accent: string
+  glow: string
+}
+
+const STYLE_BY_ICON: Record<string, BadgeStyle> = {
+  rocket: {
+    bg: "bg-indigo-500/10 dark:bg-indigo-500/15",
+    border: "border-indigo-500/20 dark:border-indigo-500/30",
+    iconColor: "text-indigo-600 dark:text-indigo-400",
+    accent: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
+    glow: "hover:border-indigo-500/40 hover:shadow-lg hover:shadow-indigo-500/5",
+  },
+  flame: {
+    bg: "bg-orange-500/10 dark:bg-orange-500/15",
+    border: "border-orange-500/20 dark:border-orange-500/30",
+    iconColor: "text-orange-600 dark:text-orange-400",
+    accent: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
+    glow: "hover:border-orange-500/40 hover:shadow-lg hover:shadow-orange-500/5",
+  },
+  "shield-check": {
+    bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
+    border: "border-emerald-500/20 dark:border-emerald-500/30",
+    iconColor: "text-emerald-600 dark:text-emerald-400",
+    accent: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    glow: "hover:border-emerald-500/40 hover:shadow-lg hover:shadow-emerald-500/5",
+  },
+  trophy: {
+    bg: "bg-amber-500/10 dark:bg-amber-500/15",
+    border: "border-amber-500/20 dark:border-amber-500/30",
+    iconColor: "text-amber-600 dark:text-amber-400",
+    accent: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    glow: "hover:border-amber-500/40 hover:shadow-lg hover:shadow-amber-500/5",
+  },
+  target: {
+    bg: "bg-rose-500/10 dark:bg-rose-500/15",
+    border: "border-rose-500/20 dark:border-rose-500/30",
+    iconColor: "text-rose-600 dark:text-rose-400",
+    accent: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
+    glow: "hover:border-rose-500/40 hover:shadow-lg hover:shadow-rose-500/5",
+  },
+  zap: {
+    bg: "bg-yellow-500/10 dark:bg-yellow-500/15",
+    border: "border-yellow-500/20 dark:border-yellow-500/30",
+    iconColor: "text-yellow-600 dark:text-yellow-400",
+    accent: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400",
+    glow: "hover:border-yellow-500/40 hover:shadow-lg hover:shadow-yellow-500/5",
+  },
+  star: {
+    bg: "bg-purple-500/10 dark:bg-purple-500/15",
+    border: "border-purple-500/20 dark:border-purple-500/30",
+    iconColor: "text-purple-600 dark:text-purple-400",
+    accent: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
+    glow: "hover:border-purple-500/40 hover:shadow-lg hover:shadow-purple-500/5",
+  },
+  award: {
+    bg: "bg-sky-500/10 dark:bg-sky-500/15",
+    border: "border-sky-500/20 dark:border-sky-500/30",
+    iconColor: "text-sky-600 dark:text-sky-400",
+    accent: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
+    glow: "hover:border-sky-500/40 hover:shadow-lg hover:shadow-sky-500/5",
+  },
+}
+
+const DEFAULT_STYLE: BadgeStyle = {
+  bg: "bg-primary/10",
+  border: "border-primary/20",
+  iconColor: "text-primary",
+  accent: "bg-primary/10 text-primary",
+  glow: "hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5",
+}
+
+function getBadgeStyles(icon: string | null, earned: boolean): BadgeStyle {
   if (!earned) {
     return {
       bg: "bg-muted/30 dark:bg-muted/20",
@@ -62,155 +156,113 @@ const getBadgeStyles = (id: string, earned: boolean) => {
     }
   }
 
-  switch (id) {
-    case "first-task":
-      return {
-        bg: "bg-indigo-500/10 dark:bg-indigo-500/15",
-        border: "border-indigo-500/20 dark:border-indigo-500/30",
-        iconColor: "text-indigo-600 dark:text-indigo-400",
-        accent: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
-        glow: "hover:border-indigo-500/40 hover:shadow-lg hover:shadow-indigo-500/5",
-      }
-    case "streak-7":
-      return {
-        bg: "bg-orange-500/10 dark:bg-orange-500/15",
-        border: "border-orange-500/20 dark:border-orange-500/30",
-        iconColor: "text-orange-600 dark:text-orange-400",
-        accent: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
-        glow: "hover:border-orange-500/40 hover:shadow-lg hover:shadow-orange-500/5",
-      }
-    case "verified":
-      return {
-        bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
-        border: "border-emerald-500/20 dark:border-emerald-500/30",
-        iconColor: "text-emerald-600 dark:text-emerald-400",
-        accent: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-        glow: "hover:border-emerald-500/40 hover:shadow-lg hover:shadow-emerald-500/5",
-      }
-    case "top-100":
-      return {
-        bg: "bg-amber-500/10 dark:bg-amber-500/15",
-        border: "border-amber-500/20 dark:border-amber-500/30",
-        iconColor: "text-amber-600 dark:text-amber-400",
-        accent: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-        glow: "hover:border-amber-500/40 hover:shadow-lg hover:shadow-amber-500/5",
-      }
-    case "hundred-tasks":
-      return {
-        bg: "bg-rose-500/10 dark:bg-rose-500/15",
-        border: "border-rose-500/20 dark:border-rose-500/30",
-        iconColor: "text-rose-600 dark:text-rose-400",
-        accent: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
-        glow: "hover:border-rose-500/40 hover:shadow-lg hover:shadow-rose-500/5",
-      }
-    case "fast-worker":
-      return {
-        bg: "bg-yellow-500/10 dark:bg-yellow-500/15",
-        border: "border-yellow-500/20 dark:border-yellow-500/30",
-        iconColor: "text-yellow-600 dark:text-yellow-400",
-        accent: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400",
-        glow: "hover:border-yellow-500/40 hover:shadow-lg hover:shadow-yellow-500/5",
-      }
-    case "five-star":
-      return {
-        bg: "bg-purple-500/10 dark:bg-purple-500/15",
-        border: "border-purple-500/20 dark:border-purple-500/30",
-        iconColor: "text-purple-600 dark:text-purple-400",
-        accent: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
-        glow: "hover:border-purple-500/40 hover:shadow-lg hover:shadow-purple-500/5",
-      }
-    case "referrer":
-      return {
-        bg: "bg-sky-500/10 dark:bg-sky-500/15",
-        border: "border-sky-500/20 dark:border-sky-500/30",
-        iconColor: "text-sky-600 dark:text-sky-400",
-        accent: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
-        glow: "hover:border-sky-500/40 hover:shadow-lg hover:shadow-sky-500/5",
-      }
-    default:
-      return {
-        bg: "bg-primary/10",
-        border: "border-primary/20",
-        iconColor: "text-primary",
-        accent: "bg-primary/10 text-primary",
-        glow: "hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5",
-      }
-  }
+  return (icon && STYLE_BY_ICON[icon]) || DEFAULT_STYLE
 }
 
-const getBadgeProgressText = (id: string, earned: boolean) => {
-  if (earned) return "Completed"
-  switch (id) {
-    case "top-100":
-      return "Rank: #142 (Goal: Top 100)"
-    case "fast-worker":
-      return "Progress: 6 / 10 in a day"
-    case "five-star":
-      return "Approval: 96% (Goal: 100%)"
-    default:
-      return "Locked"
-  }
+type CombinedBadge = {
+  uuid: string
+  code: string
+  name: string
+  description: string
+  icon: string | null
+  earned: boolean
+  progressText: string
 }
 
-const getMilestoneProgress = (id: string) => {
-  switch (id) {
-    case "1":
-      return {
-        current: 50,
-        target: 50,
-        percent: 100,
-        text: "50 / 50 tasks completed",
-      }
-    case "2":
-      return {
-        current: 150000,
-        target: 150000,
-        percent: 100,
-        text: "₦150,000 / ₦150,000 earned",
-      }
-    case "3":
-      return {
-        current: 2,
-        target: 3,
-        percent: 66,
-        text: "2 / 3 referrals completed",
-      }
-    default:
-      return { current: 0, target: 100, percent: 0, text: "" }
-  }
+function errorMessage(err: unknown): string {
+  if (err instanceof ApiError) return err.message
+  return "Something went wrong. Please try again."
 }
-
-const WEEK_DAYS = [
-  { day: "Mon", active: true, label: "July 12" },
-  { day: "Tue", active: true, label: "July 13" },
-  { day: "Wed", active: true, label: "July 14" },
-  { day: "Thu", active: true, label: "July 15" },
-  { day: "Fri", active: true, label: "July 16" },
-  { day: "Sat", active: true, label: "July 17" },
-  { day: "Sun", active: false, label: "July 18" },
-]
 
 export function AchievementsPage() {
   const [searchQuery, setSearchQuery] = React.useState("")
-  const [filterTab, setFilterTab] = React.useState<
-    "All" | "Unlocked" | "Locked"
-  >("All")
+  const [filterTab, setFilterTab] = React.useState<"All" | "Unlocked" | "Locked">("All")
 
-  const xpPercent = Math.round(
-    (PROFILE_PROGRESS.xp / PROFILE_PROGRESS.xpForNextLevel) * 100
-  )
+  const [loading, setLoading] = React.useState(true)
+  const [summary, setSummary] = React.useState<RewardsSummary | null>(null)
+  const [unlocked, setUnlocked] = React.useState<UnlockedAchievement[]>([])
+  const [locked, setLocked] = React.useState<LockedAchievement[]>([])
+  const [milestones, setMilestones] = React.useState<Milestone[]>([])
+
+  React.useEffect(() => {
+    let cancelled = false
+
+    async function load() {
+      try {
+        const [summaryRes, achievementsRes, milestonesRes] = await Promise.all([
+          rewardsApi.getRewardsSummary(),
+          rewardsApi.getAchievements(),
+          rewardsApi.getMilestones(),
+        ])
+        if (cancelled) return
+        setSummary(summaryRes)
+        setUnlocked(achievementsRes.unlocked)
+        setLocked(achievementsRes.locked)
+        setMilestones(milestonesRes)
+      } catch (err) {
+        if (!cancelled) toast.error(errorMessage(err))
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    void load()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const badges: CombinedBadge[] = React.useMemo(() => {
+    const unlockedBadges: CombinedBadge[] = unlocked.map((a) => ({
+      uuid: a.uuid,
+      code: a.code,
+      name: a.name,
+      description: a.description,
+      icon: a.icon,
+      earned: true,
+      progressText: "Completed",
+    }))
+
+    const lockedBadges: CombinedBadge[] = locked.map((a) => ({
+      uuid: a.uuid,
+      code: a.code,
+      name: a.name,
+      description: a.description,
+      icon: a.icon,
+      earned: false,
+      progressText: `Progress: ${a.progress.current} / ${a.progress.threshold}`,
+    }))
+
+    return [...unlockedBadges, ...lockedBadges]
+  }, [unlocked, locked])
+
+  const xpPercent = summary && summary.next_level_at_xp
+    ? Math.round((summary.xp_total / summary.next_level_at_xp) * 100)
+    : 100
 
   const filteredBadges = React.useMemo(() => {
-    return BADGES.filter((badge) => {
+    return badges.filter((badge) => {
       const matchesSearch =
-        badge.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        badge.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         badge.description.toLowerCase().includes(searchQuery.toLowerCase())
 
       if (filterTab === "Unlocked") return matchesSearch && badge.earned
       if (filterTab === "Locked") return matchesSearch && !badge.earned
       return matchesSearch
     })
-  }, [searchQuery, filterTab])
+  }, [badges, searchQuery, filterTab])
+
+  const nextClosest = React.useMemo(() => {
+    return [...locked].sort((a, b) => b.progress.current / b.progress.threshold - a.progress.current / a.progress.threshold)[0]
+  }, [locked])
+
+  if (loading) {
+    return (
+      <div className="flex w-full items-center justify-center p-16">
+        <Loader2 className="size-8 animate-spin text-primary" />
+      </div>
+    )
+  }
 
   return (
     <motion.div
@@ -237,10 +289,9 @@ export function AchievementsPage() {
 
       {/* Bento Grid Header Cards */}
       <div className="grid w-full grid-cols-1 gap-5 md:grid-cols-3">
-        {/* Card 1: Level Progress (Vibrant centerpiece) */}
+        {/* Card 1: Level Progress */}
         <motion.div variants={itemVariants}>
           <Card className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-primary/20 bg-linear-to-br from-neutral-950 via-neutral-900 to-emerald-950/40 p-5.5 text-white shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
-            {/* Background Accent Glows */}
             <div className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full bg-primary/15 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-10 -left-10 size-32 rounded-full bg-emerald-500/10 blur-2xl" />
 
@@ -255,7 +306,7 @@ export function AchievementsPage() {
                       Guild Rank
                     </h2>
                     <p className="text-sm font-extrabold text-white">
-                      Elite Contributor
+                      Level {summary?.level ?? 1} Contributor
                     </p>
                   </div>
                 </div>
@@ -263,7 +314,7 @@ export function AchievementsPage() {
                   variant="outline"
                   className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-2.5 text-[10px] font-bold text-emerald-400"
                 >
-                  Level {PROFILE_PROGRESS.level}
+                  Level {summary?.level ?? 1}
                 </Badge>
               </div>
 
@@ -273,15 +324,14 @@ export function AchievementsPage() {
                 </span>
                 <div className="flex items-baseline gap-1.5">
                   <span className="font-heading text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                    {PROFILE_PROGRESS.xp.toLocaleString()}
+                    {(summary?.xp_total ?? 0).toLocaleString()}
                   </span>
                   <span className="text-xs font-semibold text-slate-400">
-                    / {PROFILE_PROGRESS.xpForNextLevel.toLocaleString()} XP
+                    {summary?.next_level_at_xp ? `/ ${summary.next_level_at_xp.toLocaleString()} XP` : "XP (max level)"}
                   </span>
                 </div>
               </div>
 
-              {/* Custom Shiny Progress Bar */}
               <div className="space-y-1.5">
                 <div className="p-0.2 relative h-2.5 w-full overflow-hidden rounded-full border border-white/5 bg-white/10">
                   <div
@@ -290,18 +340,24 @@ export function AchievementsPage() {
                   />
                 </div>
                 <p className="text-[10px] font-medium text-slate-300/80">
-                  Earn{" "}
-                  <strong className="text-white">
-                    {PROFILE_PROGRESS.xpForNextLevel - PROFILE_PROGRESS.xp} XP
-                  </strong>{" "}
-                  more to unlock Level {PROFILE_PROGRESS.level + 1}.
+                  {summary?.next_level_at_xp ? (
+                    <>
+                      Earn{" "}
+                      <strong className="text-white">
+                        {summary.next_level_at_xp - summary.xp_total} XP
+                      </strong>{" "}
+                      more to unlock Level {summary.level + 1}.
+                    </>
+                  ) : (
+                    "You've reached the highest configured level."
+                  )}
                 </p>
               </div>
             </div>
           </Card>
         </motion.div>
 
-        {/* Card 2: Streak info (Checks & Flame) */}
+        {/* Card 2: Streak info */}
         <motion.div variants={itemVariants}>
           <Card className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-border/40 bg-card p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all duration-300 before:absolute before:top-0 before:right-0 before:left-0 before:h-[2.5px] before:rounded-t-3xl before:bg-linear-to-r before:from-orange-500/50 before:via-amber-400/30 before:to-transparent hover:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.08)]">
             <div className="pointer-events-none absolute -top-10 -right-10 size-36 rounded-full bg-orange-500/5 blur-2xl transition-all duration-300 group-hover:bg-orange-500/10" />
@@ -323,54 +379,32 @@ export function AchievementsPage() {
                 </div>
                 <Badge
                   variant="outline"
-                  className="rounded-full border-orange-500/20 bg-orange-500/5 px-2.5 font-extrabold text-orange-500"
+                  className={cn(
+                    "rounded-full px-2.5 font-extrabold",
+                    (summary?.streak_days ?? 0) > 0
+                      ? "border-orange-500/20 bg-orange-500/5 text-orange-500"
+                      : "border-border bg-muted/40 text-muted-foreground"
+                  )}
                 >
-                  Streak Active
+                  {(summary?.streak_days ?? 0) > 0 ? "Streak Active" : "No Streak Yet"}
                 </Badge>
               </div>
 
               <div className="mt-4 flex items-baseline gap-1.5">
                 <span className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                  {PROFILE_PROGRESS.currentStreak} days
+                  {summary?.streak_days ?? 0} days
                 </span>
                 <span className="text-xs font-semibold text-muted-foreground">
-                  (Best: {PROFILE_PROGRESS.longestStreak} days)
+                  (Best: {summary?.longest_streak_days ?? 0} days)
                 </span>
               </div>
             </div>
 
-            {/* Week Days Tracker */}
             <div className="mt-4 border-t border-border/40 pt-3.5">
-              <p className="mb-2 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                Weekly Check-in
+              <p className="text-[10px] leading-relaxed text-muted-foreground">
+                Complete at least one task every day to keep your streak alive.
+                Missing a day resets your current streak back to zero.
               </p>
-              <div className="flex items-center justify-between gap-1">
-                {WEEK_DAYS.map((day) => (
-                  <div
-                    key={day.day}
-                    className="flex flex-1 flex-col items-center gap-1.5"
-                  >
-                    <div
-                      className={cn(
-                        "flex size-7.5 items-center justify-center rounded-xl text-[10px] font-bold transition-all duration-300",
-                        day.active
-                          ? "border border-orange-500/20 bg-orange-500/10 text-orange-500 shadow-xs"
-                          : "border border-border/50 bg-muted text-muted-foreground/60"
-                      )}
-                      title={day.label}
-                    >
-                      {day.active ? (
-                        <Flame className="size-3.5 fill-orange-500/10" />
-                      ) : (
-                        <span>{day.day[0]}</span>
-                      )}
-                    </div>
-                    <span className="text-[9px] font-bold text-muted-foreground/80">
-                      {day.day}
-                    </span>
-                  </div>
-                ))}
-              </div>
             </div>
           </Card>
         </motion.div>
@@ -399,45 +433,45 @@ export function AchievementsPage() {
                   variant="outline"
                   className="rounded-full border-sky-500/20 bg-sky-500/5 px-2.5 font-extrabold text-sky-500"
                 >
-                  {Math.round(
-                    (BADGES.filter((b) => b.earned).length / BADGES.length) *
-                      100
-                  )}
-                  % Done
+                  {badges.length > 0 ? Math.round((unlocked.length / badges.length) * 100) : 0}% Done
                 </Badge>
               </div>
 
               <div className="mt-4">
                 <span className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                  {BADGES.filter((b) => b.earned).length}
+                  {unlocked.length}
                 </span>
                 <span className="text-xs font-semibold text-muted-foreground">
-                  / {BADGES.length} Badges
+                  / {badges.length} Badges
                 </span>
               </div>
             </div>
 
-            <div className="mt-4 space-y-1 border-t border-border/40 pt-3.5">
-              <span className="block text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                Next closest Badge
-              </span>
-              <div className="flex items-center gap-2 rounded-xl border border-border/40 bg-muted/40 p-2">
-                <div className="rounded border border-yellow-500/20 bg-yellow-500/10 p-1 text-yellow-600 dark:text-yellow-400">
-                  <Zap className="size-3.5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="block truncate text-[11px] font-bold text-foreground">
-                    Speed runner
-                  </span>
-                  <div className="mt-0.5 flex items-center justify-between text-[9px] font-medium text-muted-foreground">
-                    <span>6 / 10 tasks in a day</span>
-                    <span className="font-bold text-yellow-600 dark:text-yellow-400">
-                      60%
+            {nextClosest && (
+              <div className="mt-4 space-y-1 border-t border-border/40 pt-3.5">
+                <span className="block text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
+                  Next closest Badge
+                </span>
+                <div className="flex items-center gap-2 rounded-xl border border-border/40 bg-muted/40 p-2">
+                  <div className="rounded border border-yellow-500/20 bg-yellow-500/10 p-1 text-yellow-600 dark:text-yellow-400">
+                    <Zap className="size-3.5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate text-[11px] font-bold text-foreground">
+                      {nextClosest.name}
                     </span>
+                    <div className="mt-0.5 flex items-center justify-between text-[9px] font-medium text-muted-foreground">
+                      <span>
+                        {nextClosest.progress.current} / {nextClosest.progress.threshold}
+                      </span>
+                      <span className="font-bold text-yellow-600 dark:text-yellow-400">
+                        {Math.min(100, Math.round((nextClosest.progress.current / nextClosest.progress.threshold) * 100))}%
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
           </Card>
         </motion.div>
       </div>
@@ -445,7 +479,6 @@ export function AchievementsPage() {
       {/* Badges Toolbar Filter and Search */}
       <motion.div variants={itemVariants}>
         <div className="flex flex-col items-stretch justify-between gap-3 rounded-3xl border border-border/40 bg-card p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] md:flex-row md:items-center">
-          {/* Search Input */}
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -465,16 +498,15 @@ export function AchievementsPage() {
             )}
           </div>
 
-          {/* Filter Tabs */}
           <div className="flex shrink-0 scrollbar-none items-center gap-1.5 overflow-x-auto">
             {(["All", "Unlocked", "Locked"] as const).map((tab) => {
               const isActive = filterTab === tab
               const count =
                 tab === "All"
-                  ? BADGES.length
+                  ? badges.length
                   : tab === "Unlocked"
-                    ? BADGES.filter((b) => b.earned).length
-                    : BADGES.filter((b) => !b.earned).length
+                    ? unlocked.length
+                    : locked.length
 
               return (
                 <button
@@ -547,12 +579,12 @@ export function AchievementsPage() {
             className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
           >
             {filteredBadges.map((badge) => {
-              const styles = getBadgeStyles(badge.id, badge.earned)
-              const badgeProgress = getBadgeProgressText(badge.id, badge.earned)
+              const styles = getBadgeStyles(badge.icon, badge.earned)
+              const Icon = getIcon(badge.icon)
 
               return (
                 <motion.div
-                  key={badge.id}
+                  key={badge.uuid}
                   variants={itemVariants}
                   layout
                   className="h-full"
@@ -565,7 +597,6 @@ export function AchievementsPage() {
                     )}
                   >
                     <div className="space-y-4">
-                      {/* Badge Icon & Earned Status */}
                       <div className="flex items-center justify-between">
                         <div
                           className={cn(
@@ -575,7 +606,7 @@ export function AchievementsPage() {
                             styles.iconColor
                           )}
                         >
-                          <badge.icon className="size-6 stroke-[2]" />
+                          <Icon className="size-6 stroke-[2]" />
                         </div>
 
                         {badge.earned ? (
@@ -595,10 +626,9 @@ export function AchievementsPage() {
                         )}
                       </div>
 
-                      {/* Title & Description */}
                       <div className="space-y-1">
                         <h3 className="font-heading text-sm font-extrabold text-foreground transition-colors group-hover:text-primary">
-                          {badge.title}
+                          {badge.name}
                         </h3>
                         <p className="text-xs leading-relaxed text-muted-foreground">
                           {badge.description}
@@ -606,7 +636,6 @@ export function AchievementsPage() {
                       </div>
                     </div>
 
-                    {/* Progress / Status Footer */}
                     <div className="mt-4 flex items-center justify-between border-t border-border/40 pt-3.5 text-[11.5px] font-bold">
                       <span className="text-muted-foreground/80">
                         Requirement
@@ -619,7 +648,7 @@ export function AchievementsPage() {
                             : "border-border/50 bg-muted text-muted-foreground/80"
                         )}
                       >
-                        {badgeProgress}
+                        {badge.progressText}
                       </span>
                     </div>
                   </Card>
@@ -649,18 +678,23 @@ export function AchievementsPage() {
               variant="outline"
               className="rounded-full border-primary/20 bg-primary/5 px-2.5 py-0.5 font-extrabold text-primary"
             >
-              July Quest Pool
+              This Month
             </Badge>
           </div>
 
           <div className="mt-5 flex flex-col gap-4">
-            {MONTHLY_MILESTONES.map((milestone) => {
-              const progress = getMilestoneProgress(milestone.id)
-              const isCompleted = !!milestone.achievedDate
+            {milestones.length === 0 && (
+              <p className="py-4 text-center text-xs text-muted-foreground">
+                No milestones configured yet. Check back soon.
+              </p>
+            )}
+            {milestones.map((milestone, index) => {
+              const isCompleted = !!milestone.achieved_at
+              const percent = Math.min(100, Math.round((milestone.progress.current / milestone.progress.target) * 100))
 
               return (
                 <div
-                  key={milestone.id}
+                  key={milestone.uuid}
                   className={cn(
                     "group/milestone relative flex flex-col justify-between gap-4 rounded-2xl border p-4 transition-all duration-300 sm:flex-row sm:items-center",
                     isCompleted
@@ -681,26 +715,25 @@ export function AchievementsPage() {
                         {isCompleted ? (
                           <CheckCircle2 className="size-3.5" />
                         ) : (
-                          <span>{milestone.id}</span>
+                          <span>{index + 1}</span>
                         )}
                       </span>
                       <div>
                         <p className="text-sm font-extrabold text-foreground transition-colors group-hover/milestone:text-primary">
                           {milestone.title}
                         </p>
-                        {milestone.achievedDate ? (
+                        {milestone.achieved_at ? (
                           <p className="mt-0.5 text-[10px] font-semibold text-emerald-600/80 dark:text-emerald-400/80">
-                            Achieved on {milestone.achievedDate}
+                            Achieved on {new Date(milestone.achieved_at).toLocaleDateString()}
                           </p>
                         ) : (
                           <p className="mt-0.5 text-[10px] text-muted-foreground">
-                            In progress • {progress.text}
+                            In progress • {milestone.progress.current} / {milestone.progress.target}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    {/* Milestone Progress Bar */}
                     <div className="max-w-md pl-8">
                       <div className="p-0.2 relative h-2 w-full overflow-hidden rounded-full border border-border/40 bg-muted/80">
                         <div
@@ -710,7 +743,7 @@ export function AchievementsPage() {
                               ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]"
                               : "bg-primary shadow-[0_0_8px_rgba(var(--primary),0.3)]"
                           )}
-                          style={{ width: `${progress.percent}%` }}
+                          style={{ width: `${percent}%` }}
                         />
                       </div>
                     </div>
@@ -729,7 +762,7 @@ export function AchievementsPage() {
                             : "text-primary"
                         )}
                       >
-                        +{formatCurrency(milestone.reward)}
+                        +{formatCurrency(milestone.reward_kobo / 100)}
                       </span>
                     </div>
                     <div

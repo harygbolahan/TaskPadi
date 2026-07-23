@@ -12,18 +12,19 @@ import {
 
 import { Avatar, AvatarFallback } from "@/components/ui/Avatar"
 import { Button } from "@/components/ui/Button"
-import { formatCurrency } from "@/lib/currency"
 
 interface DashboardBalanceCardProps {
-  balance: number
+  balanceFormatted: string
   trendPercent?: number
   username?: string
+  initials?: string
 }
 
 export function DashboardBalanceCard({
-  balance,
-  trendPercent = 12.5,
-  username = "jamie_doe",
+  balanceFormatted,
+  trendPercent = 0,
+  username = "you",
+  initials = "?",
 }: DashboardBalanceCardProps) {
   const [isBalanceVisible, setIsBalanceVisible] = React.useState(true)
 
@@ -40,7 +41,7 @@ export function DashboardBalanceCard({
             <div className="flex items-center gap-2.5">
               <Avatar className="size-7 border-0 bg-white/20 text-white shadow-xs">
                 <AvatarFallback className="text-[10px] font-bold">
-                  JD
+                  {initials}
                 </AvatarFallback>
               </Avatar>
               <span className="text-xs font-bold tracking-wide text-white">
@@ -66,11 +67,13 @@ export function DashboardBalanceCard({
                 Total Balance
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border-0 bg-white/20 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-2xs backdrop-blur-md">
-                <TrendingUp className="size-3" />+{trendPercent}%
+                <TrendingUp className="size-3" />
+                {trendPercent >= 0 ? "+" : ""}
+                {trendPercent}%
               </span>
             </div>
             <p className="mt-2.5 font-heading text-2xl font-extrabold tracking-tight text-white drop-shadow-xs sm:text-3xl">
-              {isBalanceVisible ? formatCurrency(balance) : "₦ ••••••"}
+              {isBalanceVisible ? balanceFormatted : "₦ ••••••"}
             </p>
           </div>
         </div>

@@ -1,12 +1,13 @@
 import * as React from "react"
-import { Link, NavLink, Outlet } from "react-router-dom"
-import { Bell, ChevronDown, Menu, X, LogOut } from "lucide-react"
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom"
+import { Bell, ChevronDown, Menu, X, LogOut, ShieldAlert } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 
 import { Avatar, AvatarFallback } from "@/components/ui/Avatar"
 import { ThemeToggle } from "@/components/ThemeToggle"
 import { SIDEBAR_NAV_GROUPS } from "@/data/SidebarNavItems"
-import { cn } from "@/lib/utils"
+import { useAuth } from "@/context/AuthContext"
+import { cn, getInitials } from "@/lib/utils"
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -61,8 +62,59 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
+const ONBOARDING_BANNER_DISMISS_KEY = "tf_onboarding_banner_dismissed"
+
+function OnboardingBanner() {
+  const { profile } = useAuth()
+  const [dismissed, setDismissed] = React.useState(
+    () => sessionStorage.getItem(ONBOARDING_BANNER_DISMISS_KEY) === "1"
+  )
+
+  if (!profile || !profile.onboarding_required || profile.onboarded || dismissed) {
+    return null
+  }
+
+  return (
+    <div className="flex items-center gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-700 sm:px-6 dark:text-amber-400">
+      <ShieldAlert className="size-4 shrink-0" />
+      <span className="flex-1">
+        Complete onboarding to start accepting tasks.{" "}
+        <Link
+          to="/onboarding"
+          className="underline underline-offset-2 hover:text-amber-600 dark:hover:text-amber-300"
+        >
+          Verify a social account
+        </Link>
+      </span>
+      <button
+        type="button"
+        onClick={() => {
+          sessionStorage.setItem(ONBOARDING_BANNER_DISMISS_KEY, "1")
+          setDismissed(true)
+        }}
+        aria-label="Dismiss"
+        className="shrink-0 rounded-md p-1 text-amber-700/70 transition-colors hover:bg-amber-500/15 hover:text-amber-700 dark:text-amber-400/70 dark:hover:text-amber-300"
+      >
+        <X className="size-3.5" />
+      </button>
+    </div>
+  )
+}
+
 export function AppShellLayout() {
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false)
+  const { user, profile, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const displayName = user ? `${user.first_name} ${user.last_name}`.trim() : ""
+  const initials = getInitials(user?.first_name, user?.last_name)
+  const levelBadge = profile ? `Level ${profile.level}` : ""
+
+  function handleLogout(e: React.MouseEvent) {
+    e.preventDefault()
+    setMobileNavOpen(false)
+    void logout().then(() => navigate("/login"))
+  }
 
   return (
     <div className="flex min-h-svh bg-background text-foreground">
@@ -94,16 +146,18 @@ export function AppShellLayout() {
           <div className="mx-1 mt-2 flex items-center gap-3 rounded-2xl border border-border/40 bg-muted/40 p-3">
             <Avatar size="default" className="size-10">
               <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary">
-                JD
+                {initials}
               </AvatarFallback>
             </Avatar>
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-xs font-bold text-foreground">
-                Jamie Doe
+                {displayName}
               </span>
-              <span className="mt-0.5 w-fit rounded-md bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary">
-                Pro Worker
-              </span>
+              {levelBadge && (
+                <span className="mt-0.5 w-fit rounded-md bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary">
+                  {levelBadge}
+                </span>
+              )}
             </div>
           </div>
 
@@ -112,13 +166,14 @@ export function AppShellLayout() {
 
         {/* Sidebar Footer Logout */}
         <div className="pt-4">
-          <Link
-            to="/login"
-            className="flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs font-bold text-rose-500 transition-all duration-200 hover:bg-rose-500/10 hover:text-rose-600"
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full cursor-pointer items-center gap-3 rounded-2xl px-4 py-2.5 text-xs font-bold text-rose-500 transition-all duration-200 hover:bg-rose-500/10 hover:text-rose-600"
           >
             <LogOut className="size-4" />
             <span>Logout</span>
-          </Link>
+          </button>
         </div>
       </motion.aside>
 
@@ -166,11 +221,11 @@ export function AppShellLayout() {
             >
               <Avatar size="sm">
                 <AvatarFallback className="bg-primary/10 font-bold text-primary">
-                  JD
+                  {initials}
                 </AvatarFallback>
               </Avatar>
               <span className="hidden text-xs font-semibold text-foreground/80 sm:inline">
-                Jamie Doe
+                {displayName}
               </span>
               <ChevronDown className="hidden size-3 text-muted-foreground sm:inline" />
             </NavLink>
@@ -223,16 +278,18 @@ export function AppShellLayout() {
                   <div className="mx-1 flex items-center gap-3 rounded-2xl border border-border/40 bg-muted/40 p-3">
                     <Avatar size="default" className="size-10">
                       <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary">
-                        JD
+                        {initials}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex min-w-0 flex-col">
                       <span className="truncate text-xs font-bold text-foreground">
-                        Jamie Doe
+                        {displayName}
                       </span>
-                      <span className="mt-0.5 w-fit rounded-md bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary">
-                        Pro Worker
-                      </span>
+                      {levelBadge && (
+                        <span className="mt-0.5 w-fit rounded-md bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary">
+                          {levelBadge}
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -240,19 +297,21 @@ export function AppShellLayout() {
                 </div>
 
                 <div className="border-t border-sidebar-border pt-4">
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileNavOpen(false)}
-                    className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold text-rose-500 transition-all hover:bg-rose-500/5"
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold text-rose-500 transition-all hover:bg-rose-500/5"
                   >
                     <LogOut className="size-4" />
                     <span>Logout</span>
-                  </Link>
+                  </button>
                 </div>
               </motion.aside>
             </>
           )}
         </AnimatePresence>
+
+        <OnboardingBanner />
 
         {/* Page Content Viewport */}
         <main className="flex-1">

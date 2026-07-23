@@ -1,7 +1,11 @@
+import * as React from "react"
 import { Link } from "react-router-dom"
-import { AtSign, Send, Leaf } from "lucide-react"
+import { AtSign, Send, Leaf, Loader2, Check } from "lucide-react"
 
 import { Separator } from "@/components/ui/Separator"
+import { newsletterApi } from "@/lib/api/newsletter"
+import { ApiError } from "@/lib/apiClient"
+import { toast } from "@/lib/ToastManager"
 
 const FOOTER_COLUMNS = [
   {
@@ -31,9 +35,27 @@ const FOOTER_COLUMNS = [
 ]
 
 export function LandingFooter() {
+  const [email, setEmail] = React.useState("")
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
+  const [isSubscribed, setIsSubscribed] = React.useState(false)
+
   const handleSubmitNewsletter = (e: React.FormEvent) => {
     e.preventDefault()
-    // Simulated newsletter signup
+    if (isSubmitting) return
+
+    setIsSubmitting(true)
+    newsletterApi
+      .subscribe(email)
+      .then(() => {
+        setIsSubscribed(true)
+        setEmail("")
+        toast.success("You're subscribed! Watch your inbox for new tasks.")
+      })
+      .catch((err) => {
+        const message = err instanceof ApiError ? err.fieldError("email") ?? err.message : "Something went wrong. Please try again."
+        toast.error(message)
+      })
+      .finally(() => setIsSubmitting(false))
   }
 
   return (
@@ -117,14 +139,24 @@ export function LandingFooter() {
               <input
                 type="email"
                 required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isSubmitting}
                 placeholder="Your email"
-                className="h-10 w-full rounded-xl border border-border/70 bg-background/50 px-3 text-xs focus:ring-1 focus:ring-primary focus:outline-none"
+                className="h-10 w-full rounded-xl border border-border/70 bg-background/50 px-3 text-xs focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-60"
               />
               <button
                 type="submit"
-                className="h-10 shrink-0 cursor-pointer rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/95"
+                disabled={isSubmitting}
+                className="flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/95 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                Join
+                {isSubmitting ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : isSubscribed ? (
+                  <Check className="size-3.5" />
+                ) : (
+                  "Join"
+                )}
               </button>
             </form>
           </div>

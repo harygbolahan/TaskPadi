@@ -4,13 +4,13 @@ import {
   X,
   Zap,
   Trophy,
-  Clock,
   LayoutGrid,
   List,
   Filter,
   Sparkles,
   RefreshCw,
   SlidersHorizontal,
+  Tag,
 } from "lucide-react"
 import { motion, AnimatePresence, type Variants } from "framer-motion"
 
@@ -31,23 +31,20 @@ import {
   DialogTrigger,
 } from "@/components/ui/Dialog"
 import { TaskCard } from "@/components/TaskCard"
-import { CATEGORIES, COUNTRIES, PLATFORMS, TASKS } from "@/data/Tasks"
-import { formatCurrency } from "@/lib/currency"
+import { tasksApi, type TaskListing, type TaskFeedStats } from "@/lib/api/tasks"
+import { taskCategoriesApi, type TaskCategory } from "@/lib/api/taskCategories"
+import { PLATFORM_LABELS, getTaskTypeMeta } from "@/lib/taskTypeMeta"
 import { cn } from "@/lib/utils"
+import { toast } from "@/lib/ToastManager"
+
+const ALL_CATEGORIES = "All categories"
+const ALL_PLATFORMS = "All Platforms"
+const HIGH_REWARD_THRESHOLD_KOBO = 100_000 // ₦1,000
 
 const SORT_OPTIONS = [
-  { value: "reward-desc", label: "Highest reward" },
-  { value: "reward-asc", label: "Lowest reward" },
-  { value: "time-asc", label: "Quickest first" },
-]
-
-const QUICK_CATEGORY_PILLS = [
-  { label: "All Tasks", category: "All categories" },
-  { label: "High Reward", isHighReward: true },
-  { label: "Social", category: "Follow" },
-  { label: "Surveys", category: "Vote" },
-  { label: "Subscribe", category: "Subscribe" },
-  { label: "App Testing", category: "Download" },
+  { value: "", label: "Newest" },
+  { value: "reward_desc", label: "Highest reward" },
+  { value: "reward_asc", label: "Lowest reward" },
 ]
 
 const containerVariants: Variants = {
@@ -76,82 +73,133 @@ const itemVariants: Variants = {
 }
 
 export function TaskMarketplacePage() {
+  const [categories, setCategories] = React.useState<TaskCategory[]>([])
+  const [stats, setStats] = React.useState<TaskFeedStats | null>(null)
+
+  const [searchInput, setSearchInput] = React.useState("")
   const [search, setSearch] = React.useState("")
-  const [platform, setPlatform] = React.useState(PLATFORMS[0])
-  const [category, setCategory] = React.useState(CATEGORIES[0])
-  const [country, setCountry] = React.useState(COUNTRIES[0])
+  const [category, setCategory] = React.useState(ALL_CATEGORIES)
+  const [platform, setPlatform] = React.useState(ALL_PLATFORMS)
+  const [highRewardOnly, setHighRewardOnly] = React.useState(false)
   const [sort, setSort] = React.useState(SORT_OPTIONS[0].value)
-  const [quickPill, setQuickPill] = React.useState("All Tasks")
   const [viewMode, setViewMode] = React.useState<"grid" | "list">("grid")
   const [filterDialogOpen, setFilterDialogOpen] = React.useState(false)
 
-  // Handle Quick Category Pill Selection
-  const handleQuickPillSelect = (
-    pill: (typeof QUICK_CATEGORY_PILLS)[number]
-  ) => {
-    setQuickPill(pill.label)
-    if (pill.category) {
-      setCategory(pill.category)
-    } else {
-      setCategory(CATEGORIES[0])
+  const [tasks, setTasks] = React.useState<TaskListing[]>([])
+  const [nextCursor, setNextCursor] = React.useState<string | null>(null)
+  const [isLoading, setIsLoading] = React.useState(true)
+  const [isLoadingMore, setIsLoadingMore] = React.useState(false)
+
+  // Debounce the search input before it drives a server request.
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchInput !== search) setIsLoading(true)
+      setSearch(searchInput)
+    }, 400)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the debounce timer should restart on searchInput changes
+  }, [searchInput])
+
+  React.useEffect(() => {
+    taskCategoriesApi.listTaskCategories().then(setCategories).catch(() => {})
+    tasksApi.getTaskStats().then(setStats).catch(() => {})
+  }, [])
+
+  // Refetch from scratch whenever a server-side filter changes. `isLoading` is
+  // set to true by whichever handler changed category/search/sort, not here —
+  // see setCategory/setSort/setSearch call sites.
+  React.useEffect(() => {
+    let cancelled = false
+
+    const categorySlug = category === ALL_CATEGORIES ? undefined : category
+    const sortParam = sort === "" ? undefined : (sort as "reward_desc" | "reward_asc")
+
+    tasksApi
+      .listTasks({ category: categorySlug, search: search || undefined, sort: sortParam, limit: 20 })
+      .then((page) => {
+        if (cancelled) return
+        setTasks(page.data)
+        setNextCursor(page.nextCursor)
+      })
+      .catch(() => {
+        if (!cancelled) toast.error("Couldn't load tasks. Please refresh.")
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+
+    return () => {
+      cancelled = true
     }
+  }, [category, search, sort])
+
+  const loadMore = () => {
+    if (!nextCursor || isLoadingMore) return
+    setIsLoadingMore(true)
+
+    const categorySlug = category === ALL_CATEGORIES ? undefined : category
+    const sortParam = sort === "" ? undefined : (sort as "reward_desc" | "reward_asc")
+
+    tasksApi
+      .listTasks({ category: categorySlug, search: search || undefined, sort: sortParam, cursor: nextCursor, limit: 20 })
+      .then((page) => {
+        setTasks((prev) => [...prev, ...page.data])
+        setNextCursor(page.nextCursor)
+      })
+      .catch(() => toast.error("Couldn't load more tasks."))
+      .finally(() => setIsLoadingMore(false))
   }
 
-  // Clear all active filters
   const resetFilters = () => {
+    if (category !== ALL_CATEGORIES || search !== "" || sort !== SORT_OPTIONS[0].value) {
+      setIsLoading(true)
+    }
+    setSearchInput("")
     setSearch("")
-    setPlatform(PLATFORMS[0])
-    setCategory(CATEGORIES[0])
-    setCountry(COUNTRIES[0])
+    setCategory(ALL_CATEGORIES)
+    setPlatform(ALL_PLATFORMS)
+    setHighRewardOnly(false)
     setSort(SORT_OPTIONS[0].value)
-    setQuickPill("All Tasks")
   }
 
   const hasActiveFilters =
-    search !== "" ||
-    platform !== PLATFORMS[0] ||
-    category !== CATEGORIES[0] ||
-    country !== COUNTRIES[0] ||
-    quickPill !== "All Tasks"
+    search !== "" || category !== ALL_CATEGORIES || platform !== ALL_PLATFORMS || highRewardOnly
 
-  const filteredTasks = React.useMemo(() => {
-    let result = TASKS.filter((task) => {
-      const matchesSearch =
-        task.title.toLowerCase().includes(search.toLowerCase()) ||
-        task.description.toLowerCase().includes(search.toLowerCase())
-      const matchesPlatform =
-        platform === PLATFORMS[0] || task.platform === platform
-      const matchesCategory =
-        category === CATEGORIES[0] || task.category === category
-      const matchesCountry =
-        country === COUNTRIES[0] || task.country === country
-
-      let matchesHighReward = true
-      if (quickPill === "High Reward") {
-        matchesHighReward = task.reward >= 1000
-      }
-
-      return (
-        matchesSearch &&
-        matchesPlatform &&
-        matchesCategory &&
-        matchesCountry &&
-        matchesHighReward
-      )
+  // Platform and "High Reward" have no backend field/param — applied client-side
+  // over whatever page(s) are currently loaded.
+  const visibleTasks = React.useMemo(() => {
+    return tasks.filter((task) => {
+      const matchesPlatform = platform === ALL_PLATFORMS || getTaskTypeMeta(task.type).label === platform
+      const matchesHighReward = !highRewardOnly || task.reward.kobo >= HIGH_REWARD_THRESHOLD_KOBO
+      return matchesPlatform && matchesHighReward
     })
+  }, [tasks, platform, highRewardOnly])
 
-    result = [...result].sort((a, b) => {
-      if (sort === "reward-desc") return b.reward - a.reward
-      if (sort === "reward-asc") return a.reward - b.reward
-      return a.estimatedMinutes - b.estimatedMinutes
-    })
+  const quickPills = [
+    { id: ALL_CATEGORIES, label: "All Tasks" },
+    { id: "high-reward", label: "High Reward" },
+    ...categories.map((c) => ({ id: c.slug, label: c.name })),
+  ]
 
-    return result
-  }, [search, platform, category, country, sort, quickPill])
+  const activePillId = highRewardOnly ? "high-reward" : category
 
-  const totalPoolAmount = React.useMemo(() => {
-    return TASKS.reduce((sum, task) => sum + task.reward, 0)
-  }, [])
+  const handleQuickPillSelect = (pillId: string) => {
+    const nextCategory = pillId === "high-reward" ? ALL_CATEGORIES : pillId
+    if (nextCategory !== category) setIsLoading(true)
+
+    setHighRewardOnly(pillId === "high-reward")
+    setCategory(nextCategory)
+  }
+
+  const handleCategorySelectChange = (value: string) => {
+    if (value !== category) setIsLoading(true)
+    setCategory(value)
+  }
+
+  const handleSortSelectChange = (value: string) => {
+    if (value !== sort) setIsLoading(true)
+    setSort(value)
+  }
 
   return (
     <motion.div
@@ -165,7 +213,6 @@ export function TaskMarketplacePage() {
         variants={itemVariants}
         className="relative overflow-hidden rounded-2xl border-0 bg-linear-to-br from-neutral-900 via-neutral-950 to-neutral-900 p-4 text-white shadow-xl shadow-black/10 before:absolute before:top-0 before:right-0 before:left-0 before:h-[3px] before:bg-linear-to-r before:from-primary before:via-emerald-400 before:to-teal-400 sm:p-6 lg:p-8"
       >
-        {/* Subtle decorative glow */}
         <div className="pointer-events-none absolute -top-10 -right-10 size-64 rounded-full bg-primary/15 blur-3xl" />
         <div className="pointer-events-none absolute bottom-0 left-1/3 size-40 rounded-full bg-emerald-500/10 blur-2xl" />
 
@@ -174,9 +221,6 @@ export function TaskMarketplacePage() {
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/20 px-2 py-0.5 text-[9px] font-bold tracking-wider text-emerald-400 uppercase sm:px-2.5 sm:text-[10px]">
                 <Sparkles className="size-2.5 sm:size-3" /> Live Marketplace
-              </span>
-              <span className="text-[10px] font-medium text-neutral-400 sm:text-[11px]">
-                Updated 2 mins ago
               </span>
             </div>
             <h1 className="font-heading text-lg font-extrabold tracking-tight text-white sm:text-2xl lg:text-3xl">
@@ -195,7 +239,7 @@ export function TaskMarketplacePage() {
                 <Zap className="size-2 text-emerald-400 sm:size-2.5 lg:size-3" /> Tasks
               </span>
               <span className="mt-0.5 font-heading text-xs font-extrabold text-white sm:text-sm lg:text-base">
-                {TASKS.length}
+                {stats?.available_tasks ?? "—"}
               </span>
             </div>
             <div className="flex flex-col items-center justify-center border-x border-white/10 p-1 text-center sm:p-1.5 lg:p-2">
@@ -203,32 +247,32 @@ export function TaskMarketplacePage() {
                 <Trophy className="size-2 text-amber-400 sm:size-2.5 lg:size-3" /> Pool
               </span>
               <span className="mt-0.5 font-heading text-xs font-extrabold text-emerald-400 sm:text-sm lg:text-base">
-                {formatCurrency(totalPoolAmount)}
+                {stats?.reward_pool.formatted ?? "—"}
               </span>
             </div>
             <div className="flex flex-col items-center justify-center p-1 text-center sm:p-1.5 lg:p-2">
               <span className="flex items-center gap-0.5 text-[8px] font-semibold tracking-wider text-neutral-400 uppercase sm:gap-1 sm:text-[9px] lg:text-[10px]">
-                <Clock className="size-2 text-sky-400 sm:size-2.5 lg:size-3" /> Avg
+                <Tag className="size-2 text-sky-400 sm:size-2.5 lg:size-3" /> Categories
               </span>
               <span className="mt-0.5 font-heading text-xs font-extrabold text-white sm:text-sm lg:text-base">
-                2.5m
+                {categories.length}
               </span>
             </div>
           </div>
         </div>
       </motion.div>
 
-      {/* 2. Quick Category Filter Pills with Animated Layout Pill */}
+      {/* 2. Quick Category Filter Pills */}
       <motion.div
         variants={itemVariants}
         className="flex scrollbar-none items-center gap-0.5 overflow-x-auto pb-1 sm:gap-1.5"
       >
-        {QUICK_CATEGORY_PILLS.map((pill) => {
-          const isSelected = quickPill === pill.label
+        {quickPills.map((pill) => {
+          const isSelected = activePillId === pill.id
           return (
             <button
-              key={pill.label}
-              onClick={() => handleQuickPillSelect(pill)}
+              key={pill.id}
+              onClick={() => handleQuickPillSelect(pill.id)}
               className={cn(
                 "relative cursor-pointer overflow-hidden rounded-md border-0 px-2 py-1 text-[9px] font-bold whitespace-nowrap transition-colors duration-200 sm:rounded-lg sm:px-2.5 sm:py-1.5 sm:text-[10px] lg:rounded-xl lg:px-3 lg:py-1.5 lg:text-[11px] xl:rounded-2xl xl:px-4 xl:py-2 xl:text-xs",
                 isSelected
@@ -254,18 +298,17 @@ export function TaskMarketplacePage() {
         variants={itemVariants}
         className="flex flex-col gap-2 rounded-2xl border-0 bg-card p-3 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] sm:gap-3 sm:rounded-3xl sm:p-4"
       >
-        {/* Search Input */}
         <div className="relative flex-1">
           <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search tasks..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="h-8 rounded-xl border-0 bg-muted/40 pr-8 pl-9 text-[11px] focus-visible:ring-2 focus-visible:ring-primary/20 sm:h-10 sm:rounded-2xl sm:text-xs"
           />
-          {search && (
+          {searchInput && (
             <button
-              onClick={() => setSearch("")}
+              onClick={() => setSearchInput("")}
               className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
             >
               <X className="size-3.5" />
@@ -273,7 +316,6 @@ export function TaskMarketplacePage() {
           )}
         </div>
 
-        {/* Filter Button & View Toggle */}
         <div className="flex items-center justify-between gap-2">
           {/* Mobile Filter Button */}
           <Dialog open={filterDialogOpen} onOpenChange={setFilterDialogOpen}>
@@ -287,7 +329,7 @@ export function TaskMarketplacePage() {
                 Filters
                 {hasActiveFilters && (
                   <span className="flex size-3.5 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground">
-                    {[platform !== PLATFORMS[0], category !== CATEGORIES[0], country !== COUNTRIES[0], quickPill !== "All Tasks"].filter(Boolean).length}
+                    {[platform !== ALL_PLATFORMS, category !== ALL_CATEGORIES, highRewardOnly].filter(Boolean).length}
                   </span>
                 )}
               </Button>
@@ -297,15 +339,15 @@ export function TaskMarketplacePage() {
                 <DialogTitle className="text-base">Filter Tasks</DialogTitle>
               </DialogHeader>
               <div className="grid gap-3">
-                <Select
-                  value={platform}
-                  onValueChange={(v) => setPlatform(v as string)}
-                >
+                <Select value={platform} onValueChange={(v) => setPlatform(v as string)}>
                   <SelectTrigger className="h-10 rounded-xl border-0 bg-muted/40 text-xs font-semibold">
                     <SelectValue placeholder="Platform" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
-                    {PLATFORMS.map((p) => (
+                    <SelectItem value={ALL_PLATFORMS} className="text-xs font-medium">
+                      {ALL_PLATFORMS}
+                    </SelectItem>
+                    {PLATFORM_LABELS.map((p) => (
                       <SelectItem key={p} value={p} className="text-xs font-medium">
                         {p}
                       </SelectItem>
@@ -313,52 +355,31 @@ export function TaskMarketplacePage() {
                   </SelectContent>
                 </Select>
 
-                <Select
-                  value={category}
-                  onValueChange={(v) => setCategory(v as string)}
-                >
+                <Select value={category} onValueChange={(v) => handleCategorySelectChange(v as string)}>
                   <SelectTrigger className="h-10 rounded-xl border-0 bg-muted/40 text-xs font-semibold">
                     <SelectValue placeholder="Category" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
-                    {CATEGORIES.map((c) => (
-                      <SelectItem key={c} value={c} className="text-xs font-medium">
-                        {c}
+                    <SelectItem value={ALL_CATEGORIES} className="text-xs font-medium">
+                      {ALL_CATEGORIES}
+                    </SelectItem>
+                    {categories.map((c) => (
+                      <SelectItem key={c.uuid} value={c.slug} className="text-xs font-medium">
+                        {c.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
 
-                <Select
-                  value={country}
-                  onValueChange={(v) => setCountry(v as string)}
-                >
-                  <SelectTrigger className="h-10 rounded-xl border-0 bg-muted/40 text-xs font-semibold">
-                    <SelectValue placeholder="Country" />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-xl">
-                    {COUNTRIES.map((c) => (
-                      <SelectItem key={c} value={c} className="text-xs font-medium">
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                <Select value={sort} onValueChange={(v) => setSort(v as string)}>
+                <Select value={sort} onValueChange={(v) => handleSortSelectChange(v as string)}>
                   <SelectTrigger className="h-10 rounded-xl border-0 bg-muted/40 text-xs font-semibold">
                     <SelectValue placeholder="Sort by">
-                      {SORT_OPTIONS.find((o) => o.value === sort)?.label ??
-                        "Sort by"}
+                      {SORT_OPTIONS.find((o) => o.value === sort)?.label ?? "Sort by"}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
                     {SORT_OPTIONS.map((option) => (
-                      <SelectItem
-                        key={option.value}
-                        value={option.value}
-                        className="text-xs font-medium"
-                      >
+                      <SelectItem key={option.value} value={option.value} className="text-xs font-medium">
                         {option.label}
                       </SelectItem>
                     ))}
@@ -377,15 +398,15 @@ export function TaskMarketplacePage() {
 
           {/* Desktop Filter Dropdowns */}
           <div className="hidden gap-2 sm:flex sm:flex-wrap sm:items-center">
-            <Select
-              value={platform}
-              onValueChange={(v) => setPlatform(v as string)}
-            >
+            <Select value={platform} onValueChange={(v) => setPlatform(v as string)}>
               <SelectTrigger className="h-10 w-full rounded-2xl border-0 bg-muted/40 text-xs font-semibold sm:w-36">
                 <SelectValue placeholder="Platform" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl">
-                {PLATFORMS.map((p) => (
+                <SelectItem value={ALL_PLATFORMS} className="text-xs font-medium">
+                  {ALL_PLATFORMS}
+                </SelectItem>
+                {PLATFORM_LABELS.map((p) => (
                   <SelectItem key={p} value={p} className="text-xs font-medium">
                     {p}
                   </SelectItem>
@@ -393,52 +414,31 @@ export function TaskMarketplacePage() {
               </SelectContent>
             </Select>
 
-            <Select
-              value={category}
-              onValueChange={(v) => setCategory(v as string)}
-            >
+            <Select value={category} onValueChange={(v) => handleCategorySelectChange(v as string)}>
               <SelectTrigger className="h-10 w-full rounded-2xl border-0 bg-muted/40 text-xs font-semibold sm:w-36">
                 <SelectValue placeholder="Category" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl">
-                {CATEGORIES.map((c) => (
-                  <SelectItem key={c} value={c} className="text-xs font-medium">
-                    {c}
+                <SelectItem value={ALL_CATEGORIES} className="text-xs font-medium">
+                  {ALL_CATEGORIES}
+                </SelectItem>
+                {categories.map((c) => (
+                  <SelectItem key={c.uuid} value={c.slug} className="text-xs font-medium">
+                    {c.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
 
-            <Select
-              value={country}
-              onValueChange={(v) => setCountry(v as string)}
-            >
-              <SelectTrigger className="h-10 w-full rounded-2xl border-0 bg-muted/40 text-xs font-semibold sm:w-32">
-                <SelectValue placeholder="Country" />
-              </SelectTrigger>
-              <SelectContent className="rounded-2xl">
-                {COUNTRIES.map((c) => (
-                  <SelectItem key={c} value={c} className="text-xs font-medium">
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select value={sort} onValueChange={(v) => setSort(v as string)}>
+            <Select value={sort} onValueChange={(v) => handleSortSelectChange(v as string)}>
               <SelectTrigger className="h-10 w-full rounded-2xl border-0 bg-muted/40 text-xs font-semibold sm:w-40">
                 <SelectValue placeholder="Sort by">
-                  {SORT_OPTIONS.find((o) => o.value === sort)?.label ??
-                    "Sort by"}
+                  {SORT_OPTIONS.find((o) => o.value === sort)?.label ?? "Sort by"}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent className="rounded-2xl">
                 {SORT_OPTIONS.map((option) => (
-                  <SelectItem
-                    key={option.value}
-                    value={option.value}
-                    className="text-xs font-medium"
-                  >
+                  <SelectItem key={option.value} value={option.value} className="text-xs font-medium">
                     {option.label}
                   </SelectItem>
                 ))}
@@ -484,9 +484,9 @@ export function TaskMarketplacePage() {
         <span className="flex items-center gap-1.5">
           Showing{" "}
           <strong className="font-bold text-foreground">
-            {filteredTasks.length}
+            {visibleTasks.length}
           </strong>{" "}
-          available task{filteredTasks.length === 1 ? "" : "s"}
+          available task{visibleTasks.length === 1 ? "" : "s"}
         </span>
 
         {hasActiveFilters && (
@@ -499,55 +499,75 @@ export function TaskMarketplacePage() {
         )}
       </motion.div>
 
-      {/* 5. Animated Task Cards Grid / List View */}
-      <AnimatePresence mode="popLayout">
-        {filteredTasks.length === 0 ? (
-          <motion.div
-            key="empty"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.3 }}
-            className="flex flex-col items-center justify-center rounded-3xl border-0 bg-card px-4 py-16 text-center shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]"
-          >
-            <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground">
-              <Filter className="size-6" />
-            </div>
-            <h3 className="font-heading text-base font-bold text-foreground">
-              No tasks match your filters
-            </h3>
-            <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-              Try adjusting your search query or reset your platform/category
-              filters to view available tasks.
-            </p>
-            <Button
-              onClick={resetFilters}
-              variant="outline"
-              size="sm"
-              className="mt-5 gap-1.5 rounded-xl text-xs font-bold"
+      {/* 5. Task Cards Grid / List View */}
+      {isLoading ? (
+        <div className="flex items-center justify-center rounded-3xl border-0 bg-card px-4 py-16 text-center shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
+          <span className="text-xs font-semibold text-muted-foreground">Loading tasks…</span>
+        </div>
+      ) : (
+        <AnimatePresence mode="popLayout">
+          {visibleTasks.length === 0 ? (
+            <motion.div
+              key="empty"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.3 }}
+              className="flex flex-col items-center justify-center rounded-3xl border-0 bg-card px-4 py-16 text-center shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]"
             >
-              <RefreshCw className="size-3.5" /> Reset all filters
-            </Button>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="grid"
-            variants={containerVariants}
-            initial="hidden"
-            animate="show"
-            className={cn(
-              "grid gap-3 sm:gap-4",
-              viewMode === "grid"
-                ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                : "grid-cols-1"
-            )}
-          >
-            {filteredTasks.map((task) => (
-              <TaskCard key={task.id} task={task} viewMode={viewMode} />
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground">
+                <Filter className="size-6" />
+              </div>
+              <h3 className="font-heading text-base font-bold text-foreground">
+                No tasks match your filters
+              </h3>
+              <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+                Try adjusting your search query or reset your filters to view available tasks.
+              </p>
+              <Button
+                onClick={resetFilters}
+                variant="outline"
+                size="sm"
+                className="mt-5 gap-1.5 rounded-xl text-xs font-bold"
+              >
+                <RefreshCw className="size-3.5" /> Reset all filters
+              </Button>
+            </motion.div>
+          ) : (
+            <>
+              <motion.div
+                key="grid"
+                variants={containerVariants}
+                initial="hidden"
+                animate="show"
+                className={cn(
+                  "grid gap-3 sm:gap-4",
+                  viewMode === "grid"
+                    ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                    : "grid-cols-1"
+                )}
+              >
+                {visibleTasks.map((task) => (
+                  <TaskCard key={task.uuid} task={task} viewMode={viewMode} />
+                ))}
+              </motion.div>
+
+              {nextCursor && (
+                <div className="flex justify-center pt-2">
+                  <Button
+                    onClick={loadMore}
+                    disabled={isLoadingMore}
+                    variant="outline"
+                    className="gap-1.5 rounded-2xl text-xs font-bold"
+                  >
+                    {isLoadingMore ? "Loading…" : "Load more tasks"}
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </AnimatePresence>
+      )}
     </motion.div>
   )
 }

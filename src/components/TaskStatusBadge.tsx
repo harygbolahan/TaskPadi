@@ -1,10 +1,10 @@
 import * as React from "react"
-import { CheckCircle2, Clock, RotateCw, Hourglass, XCircle, AlertTriangle } from "lucide-react"
+import { CheckCircle2, Clock, RotateCw, XCircle, AlertTriangle, Ban } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { MyTaskStatus } from "@/data/MyTasks"
+import type { DisplayTaskStatus } from "@/lib/taskStatus"
 
 interface TaskStatusBadgeProps {
-  status: MyTaskStatus | string
+  status: DisplayTaskStatus | string
   className?: string
   showIcon?: boolean
 }
@@ -32,11 +32,6 @@ const STATUS_CONFIG: Record<
     icon: RotateCw,
     className: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 animate-pulse-subtle",
   },
-  Pending: {
-    label: "Pending",
-    icon: Hourglass,
-    className: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
-  },
   Rejected: {
     label: "Rejected",
     icon: XCircle,
@@ -45,6 +40,11 @@ const STATUS_CONFIG: Record<
   Expired: {
     label: "Expired",
     icon: AlertTriangle,
+    className: "bg-muted text-muted-foreground border-border",
+  },
+  Abandoned: {
+    label: "Abandoned",
+    icon: Ban,
     className: "bg-muted text-muted-foreground border-border",
   },
 }

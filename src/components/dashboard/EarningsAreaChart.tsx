@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import type { EarningsPoint } from "@/data/DashboardMock"
+import type { EarningsChartPoint } from "@/lib/api/wallet"
 import { formatCurrency } from "@/lib/currency"
 
 const VIEW_WIDTH = 600
@@ -38,7 +38,7 @@ function getBezierPath(points: { x: number; y: number }[]): string {
   return path
 }
 
-export function EarningsAreaChart({ data }: { data: EarningsPoint[] }) {
+export function EarningsAreaChart({ data }: { data: EarningsChartPoint[] }) {
   const [hoverIndex, setHoverIndex] = React.useState<number | null>(null)
   const containerRef = React.useRef<HTMLDivElement>(null)
 

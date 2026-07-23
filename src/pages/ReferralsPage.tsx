@@ -43,22 +43,22 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/Table"
-import {
-  REFERRAL_CODE,
-  REFERRAL_LINK,
-  REFERRAL_SUMMARY,
-  REFERRED_USERS,
-  type ReferredUserStatus,
-} from "@/data/Referrals"
+import { rewardsApi, type ReferralCommissionConfig, type ReferralEntry, type ReferralEntryStatus, type ReferralStats } from "@/lib/api/rewards"
 import { formatCurrency } from "@/lib/currency"
 import { toast } from "@/lib/ToastManager"
+import { ApiError } from "@/lib/apiClient"
 import { cn } from "@/lib/utils"
 
-const STATUS_TABS: Array<"All" | ReferredUserStatus> = [
-  "All",
-  "Active",
-  "Inactive",
-]
+const STATUS_TABS: Array<"All" | ReferralEntryStatus> = ["All", "PENDING", "QUALIFIED", "REWARDED"]
+
+const STATUS_LABEL: Record<ReferralEntryStatus, string> = {
+  PENDING: "Pending",
+  QUALIFIED: "Qualified",
+  REWARDED: "Rewarded",
+  VOID: "Void",
+}
+
+const AVATAR_COLORS = ["bg-emerald-500", "bg-amber-500", "bg-purple-500", "bg-sky-500", "bg-rose-500", "bg-slate-500"]
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -85,53 +85,114 @@ const itemVariants: Variants = {
   },
 }
 
+function avatarColorFor(uuid: string): string {
+  let hash = 0
+  for (let i = 0; i < uuid.length; i++) hash = (hash * 31 + uuid.charCodeAt(i)) >>> 0
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length]
+}
+
+function initialsFor(username: string | null): string {
+  if (!username) return "?"
+  return username.slice(0, 2).toUpperCase()
+}
+
+function formatDate(iso: string | null): string {
+  if (!iso) return "—"
+  return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(iso))
+}
+
+function describeCommission(config: ReferralCommissionConfig): { headline: string; sub: string; pill: string } {
+  const isPercent = config.rate_type === "percent"
+  const headline = isPercent ? `${(config.value / 100).toFixed(2)}%` : formatCurrency(config.value / 100)
+  const sub = config.schedule === "recurring"
+    ? isPercent
+      ? "of every task reward they earn, for as long as they keep working"
+      : "every time they earn a task reward, for as long as they keep working"
+    : "paid once, the moment they qualify"
+  const pill = config.schedule === "recurring" ? "Recurring Commission" : "One-Time Bonus"
+  return { headline, sub, pill }
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof ApiError) return error.message
+  return "Something went wrong. Please try again."
+}
+
 export function ReferralsPage() {
-  const [activeTab, setActiveTab] = React.useState<"All" | ReferredUserStatus>("All")
+  const [data, setData] = React.useState<ReferralStats | null>(null)
+  const [isLoading, setIsLoading] = React.useState(true)
+  const [activeTab, setActiveTab] = React.useState<"All" | ReferralEntryStatus>("All")
   const [searchQuery, setSearchQuery] = React.useState("")
   const [viewMode, setViewMode] = React.useState<"grid" | "table">("grid")
   const [copiedLink, setCopiedLink] = React.useState(false)
   const [copiedCode, setCopiedCode] = React.useState(false)
 
+  React.useEffect(() => {
+    rewardsApi
+      .getReferrals()
+      .then(setData)
+      .catch((error) => toast.error(errorMessage(error)))
+      .finally(() => setIsLoading(false))
+  }, [])
+
+  const referrals = React.useMemo(() => data?.referrals ?? [], [data])
+
   // Filter Referred Users
   const filteredUsers = React.useMemo(() => {
-    return REFERRED_USERS.filter((user) => {
+    return referrals.filter((user) => {
       if (activeTab !== "All" && user.status !== activeTab) {
         return false
       }
-      if (
-        searchQuery &&
-        !user.name.toLowerCase().includes(searchQuery.toLowerCase()) &&
-        !user.email.toLowerCase().includes(searchQuery.toLowerCase()) &&
-        !user.id.toLowerCase().includes(searchQuery.toLowerCase())
-      ) {
-        return false
+      if (searchQuery) {
+        const haystack = `${user.referred_username ?? ""} ${user.referred_email ?? ""}`.toLowerCase()
+        if (!haystack.includes(searchQuery.toLowerCase())) return false
       }
       return true
     })
-  }, [activeTab, searchQuery])
+  }, [referrals, activeTab, searchQuery])
 
-  const getTabCount = (tab: "All" | ReferredUserStatus) => {
-    if (tab === "All") return REFERRED_USERS.length
-    return REFERRED_USERS.filter((u) => u.status === tab).length
+  const getTabCount = (tab: "All" | ReferralEntryStatus) => {
+    if (tab === "All") return referrals.length
+    return referrals.filter((u) => u.status === tab).length
   }
 
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(REFERRAL_LINK)
+    if (!data) return
+    navigator.clipboard.writeText(data.share_url)
     setCopiedLink(true)
     toast.success("Referral link copied to clipboard!")
     setTimeout(() => setCopiedLink(false), 2000)
   }
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText(REFERRAL_CODE)
+    if (!data) return
+    navigator.clipboard.writeText(data.code)
     setCopiedCode(true)
     toast.success("Referral code copied to clipboard!")
     setTimeout(() => setCopiedCode(false), 2000)
   }
 
-  const shareText = encodeURIComponent(
-    `Join me on Task Farm and earn cash completing quick tasks! Sign up with my referral code ${REFERRAL_CODE}: ${REFERRAL_LINK}`
-  )
+  const shareText = data
+    ? encodeURIComponent(`Join me on Task Farm and earn cash completing quick tasks! Sign up with my referral code ${data.code}: ${data.share_url}`)
+    : ""
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-7xl items-center justify-center px-4 pt-2 pb-16 sm:px-6">
+        <span className="text-xs font-semibold text-muted-foreground">Loading your referral program…</span>
+      </div>
+    )
+  }
+
+  if (!data) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-7xl items-center justify-center px-4 pt-2 pb-16 sm:px-6">
+        <span className="text-xs font-semibold text-muted-foreground">Couldn't load your referral program. Please refresh.</span>
+      </div>
+    )
+  }
+
+  const commission = describeCommission(data.commission_config)
 
   return (
     <div className="min-h-screen pb-16 pt-2 space-y-6 sm:space-y-8 px-4 sm:px-6 max-w-7xl mx-auto">
@@ -145,7 +206,7 @@ export function ReferralsPage() {
             Referral Program & Commissions
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Invite friends to Task Farm and earn 10% lifetime commission on every task payout they complete.
+            Invite friends to Task Farm and earn {commission.headline} {commission.sub}.
           </p>
         </div>
 
@@ -153,10 +214,10 @@ export function ReferralsPage() {
           <Award className="size-4 text-emerald-500" />
           <div className="flex flex-col">
             <span className="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
-              Current Tier
+              Commission Type
             </span>
             <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
-              {REFERRAL_SUMMARY.tier}
+              {commission.pill}
             </span>
           </div>
         </div>
@@ -170,13 +231,13 @@ export function ReferralsPage() {
               <Share2 className="size-4 text-primary" /> Your Referral Link & Code
             </h2>
             <p className="text-xs text-muted-foreground">
-              Share your link to earn 10% lifetime commission on every task your friends complete.
+              Share your link to earn {commission.headline} {commission.sub}.
             </p>
           </div>
 
           <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-2xl border border-border/50 shrink-0">
             <span className="text-xs text-muted-foreground font-semibold">Code:</span>
-            <span className="text-sm font-extrabold font-heading text-foreground tracking-wider">{REFERRAL_CODE}</span>
+            <span className="text-sm font-extrabold font-heading text-foreground tracking-wider">{data.code}</span>
             <button
               onClick={handleCopyCode}
               className="p-1 rounded-lg hover:bg-muted text-primary transition-colors cursor-pointer ml-1"
@@ -191,7 +252,7 @@ export function ReferralsPage() {
         <div className="flex flex-col sm:flex-row items-stretch gap-2">
           <Input
             readOnly
-            value={REFERRAL_LINK}
+            value={data.share_url}
             className="h-12 rounded-2xl text-xs sm:text-sm font-medium bg-muted/30 border-border/60"
           />
           <Button
@@ -225,7 +286,7 @@ export function ReferralsPage() {
             <TwitterIcon className="size-3.5" /> Twitter / X
           </a>
           <a
-            href={`https://t.me/share/url?url=${encodeURIComponent(REFERRAL_LINK)}&text=${shareText}`}
+            href={`https://t.me/share/url?url=${encodeURIComponent(data.share_url)}&text=${shareText}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-semibold transition-colors"
@@ -253,22 +314,22 @@ export function ReferralsPage() {
               Total Referrals
             </span>
             <span className="text-xl sm:text-2xl font-extrabold font-heading text-foreground">
-              {REFERRAL_SUMMARY.totalReferrals}
+              {referrals.length}
             </span>
           </div>
         </Card>
 
-        {/* Active Working */}
+        {/* Qualified */}
         <Card className="p-4 rounded-3xl border border-border/50 shadow-xs flex items-center gap-3 bg-card">
           <div className="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-500 shrink-0">
             <UserCheck className="size-5" />
           </div>
           <div>
             <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
-              Active Working
+              Qualified Friends
             </span>
             <span className="text-xl sm:text-2xl font-extrabold font-heading text-emerald-500">
-              {REFERRAL_SUMMARY.activeReferrals}
+              {data.stats.qualified + data.stats.rewarded}
             </span>
           </div>
         </Card>
@@ -283,22 +344,22 @@ export function ReferralsPage() {
               Referral Earnings
             </span>
             <span className="text-xl sm:text-2xl font-extrabold font-heading text-amber-500">
-              {formatCurrency(REFERRAL_SUMMARY.totalEarnings)}
+              {data.earnings_total.formatted}
             </span>
           </div>
         </Card>
 
-        {/* Commission Rate */}
+        {/* Commission */}
         <Card className="p-4 rounded-3xl border border-border/50 shadow-xs flex items-center gap-3 bg-card">
           <div className="p-2.5 rounded-2xl bg-purple-500/10 text-purple-500 shrink-0">
             <Percent className="size-5" />
           </div>
           <div>
             <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
-              Commission Rate
+              {data.commission_config.rate_type === "percent" ? "Commission Rate" : "Commission Amount"}
             </span>
             <span className="text-xl sm:text-2xl font-extrabold font-heading text-purple-500">
-              {REFERRAL_SUMMARY.commissionRate}% <span className="text-xs font-normal text-muted-foreground">Lifetime</span>
+              {commission.headline}
             </span>
           </div>
         </Card>
@@ -311,7 +372,7 @@ export function ReferralsPage() {
             <Sparkles className="size-3.5 text-primary" /> How Referral Earnings Work
           </span>
           <span className="text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-            10% Lifetime Payouts
+            {commission.pill}
           </span>
         </div>
 
@@ -335,8 +396,8 @@ export function ReferralsPage() {
               02
             </span>
             <div className="min-w-0">
-              <h4 className="text-xs font-extrabold text-foreground truncate">Friends Join & Work</h4>
-              <p className="text-[11px] text-muted-foreground truncate">They complete tasks on Task Farm</p>
+              <h4 className="text-xs font-extrabold text-foreground truncate">Friend Completes {data.commission_config.qualifying_tasks} Tasks</h4>
+              <p className="text-[11px] text-muted-foreground truncate">Their referral qualifies once verified</p>
             </div>
           </div>
 
@@ -348,8 +409,8 @@ export function ReferralsPage() {
               03
             </span>
             <div className="min-w-0">
-              <h4 className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 truncate">Earn 10% Commission</h4>
-              <p className="text-[11px] text-emerald-600/80 dark:text-emerald-300/80 truncate">Instant credit on every task payout</p>
+              <h4 className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 truncate">Earn {commission.headline}</h4>
+              <p className="text-[11px] text-emerald-600/80 dark:text-emerald-300/80 truncate">{commission.sub}</p>
             </div>
           </div>
         </div>
@@ -429,7 +490,7 @@ export function ReferralsPage() {
                     : "bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70"
                 )}
               >
-                <span>{tab} Referrals</span>
+                <span>{tab === "All" ? "All Referrals" : `${STATUS_LABEL[tab]} Referrals`}</span>
                 <span
                   className={cn(
                     "px-1.5 py-0.5 rounded-full text-[10px] font-extrabold transition-colors",
@@ -466,7 +527,9 @@ export function ReferralsPage() {
               <p className="text-xs text-muted-foreground">
                 {searchQuery
                   ? "No referral matches your current search query."
-                  : `There are no referrals marked as "${activeTab}".`}
+                  : activeTab === "All"
+                    ? "Share your link above to start earning referral commissions."
+                    : `There are no referrals marked as "${STATUS_LABEL[activeTab as ReferralEntryStatus]}".`}
               </p>
             </div>
             {(searchQuery || activeTab !== "All") && (
@@ -491,8 +554,8 @@ export function ReferralsPage() {
             animate="show"
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
           >
-            {filteredUsers.map((user) => (
-              <motion.div key={user.id} variants={itemVariants}>
+            {filteredUsers.map((user: ReferralEntry) => (
+              <motion.div key={user.uuid} variants={itemVariants}>
                 <Card className="p-4 sm:p-5 rounded-3xl border-border/50 hover:border-primary/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between h-full bg-card">
                   <div className="space-y-3">
                     {/* Header: User Avatar + Name + Status */}
@@ -501,31 +564,31 @@ export function ReferralsPage() {
                         <div
                           className={cn(
                             "size-10 rounded-2xl flex items-center justify-center text-white font-extrabold text-sm shadow-sm",
-                            user.avatarColor
+                            avatarColorFor(user.uuid)
                           )}
                         >
-                          {user.name.split(" ").map((n) => n[0]).join("")}
+                          {initialsFor(user.referred_username)}
                         </div>
                         <div>
                           <h4 className="font-extrabold text-sm text-foreground">
-                            {user.name}
+                            {user.referred_username ?? "Anonymous worker"}
                           </h4>
                           <span className="text-[10px] text-muted-foreground block">
-                            Joined {user.joinedDate}
+                            {user.referred_email ?? "—"}
                           </span>
                         </div>
                       </div>
 
                       <Badge
-                        variant={user.status === "Active" ? "default" : "outline"}
+                        variant={user.status === "REWARDED" ? "default" : "outline"}
                         className={cn(
                           "text-[10px] font-bold px-2.5 py-0.5",
-                          user.status === "Active"
+                          user.status === "REWARDED" || user.status === "QUALIFIED"
                             ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
                             : "bg-muted text-muted-foreground border-border/50"
                         )}
                       >
-                        {user.status}
+                        {STATUS_LABEL[user.status]}
                       </Badge>
                     </div>
 
@@ -536,7 +599,7 @@ export function ReferralsPage() {
                           Tasks Completed
                         </span>
                         <span className="font-bold text-foreground">
-                          {user.tasksCompleted} tasks
+                          {user.tasks_completed} tasks
                         </span>
                       </div>
                       <div>
@@ -544,7 +607,7 @@ export function ReferralsPage() {
                           Last Active
                         </span>
                         <span className="font-bold text-foreground">
-                          {user.lastActive}
+                          {formatDate(user.last_active_at)}
                         </span>
                       </div>
                     </div>
@@ -556,7 +619,7 @@ export function ReferralsPage() {
                       Earned For You
                     </span>
                     <span className="text-lg font-extrabold font-heading text-emerald-500">
-                      {formatCurrency(user.earned)}
+                      {user.earned.formatted}
                     </span>
                   </div>
                 </Card>
@@ -577,16 +640,16 @@ export function ReferralsPage() {
                   <TableHeader>
                     <TableRow className="bg-muted/40 border-border/50">
                       <TableHead className="font-bold">Referral User</TableHead>
-                      <TableHead className="font-bold">Joined Date</TableHead>
+                      <TableHead className="font-bold">Last Active</TableHead>
                       <TableHead className="font-bold">Tasks Completed</TableHead>
                       <TableHead className="font-bold">Status</TableHead>
                       <TableHead className="text-right font-bold">Earned For You</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredUsers.map((user) => (
+                    {filteredUsers.map((user: ReferralEntry) => (
                       <TableRow
-                        key={user.id}
+                        key={user.uuid}
                         className="hover:bg-muted/30 border-border/40 transition-colors"
                       >
                         <TableCell>
@@ -594,42 +657,42 @@ export function ReferralsPage() {
                             <div
                               className={cn(
                                 "size-8 rounded-xl flex items-center justify-center text-white font-bold text-xs shrink-0",
-                                user.avatarColor
+                                avatarColorFor(user.uuid)
                               )}
                             >
-                              {user.name.split(" ").map((n) => n[0]).join("")}
+                              {initialsFor(user.referred_username)}
                             </div>
                             <div>
                               <span className="font-bold text-foreground block text-xs">
-                                {user.name}
+                                {user.referred_username ?? "Anonymous worker"}
                               </span>
                               <span className="text-[10px] text-muted-foreground font-medium">
-                                {user.email}
+                                {user.referred_email ?? "—"}
                               </span>
                             </div>
                           </div>
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">
-                          {user.joinedDate}
+                          {formatDate(user.last_active_at)}
                         </TableCell>
                         <TableCell className="text-xs font-semibold text-foreground">
-                          {user.tasksCompleted} tasks
+                          {user.tasks_completed} tasks
                         </TableCell>
                         <TableCell>
                           <Badge
-                            variant={user.status === "Active" ? "default" : "outline"}
+                            variant={user.status === "REWARDED" ? "default" : "outline"}
                             className={cn(
                               "text-[10px] font-bold px-2 py-0.5",
-                              user.status === "Active"
+                              user.status === "REWARDED" || user.status === "QUALIFIED"
                                 ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
                                 : "bg-muted text-muted-foreground border-border/50"
                             )}
                           >
-                            {user.status}
+                            {STATUS_LABEL[user.status]}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right font-heading font-extrabold text-emerald-500">
-                          {formatCurrency(user.earned)}
+                          {user.earned.formatted}
                         </TableCell>
                       </TableRow>
                     ))}

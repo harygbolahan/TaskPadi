@@ -6,6 +6,13 @@ import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
 import { Label } from "@/components/ui/Label"
 import { toast } from "@/lib/ToastManager"
+import { ApiError } from "@/lib/apiClient"
+import { securityApi } from "@/lib/api/security"
+
+function errorMessage(err: unknown): string {
+  if (err instanceof ApiError) return err.message
+  return "Something went wrong. Please try again."
+}
 
 export function ChangePasswordPage() {
   const [currentPassword, setCurrentPassword] = React.useState("")
@@ -18,7 +25,7 @@ export function ChangePasswordPage() {
 
   const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!currentPassword) {
@@ -44,14 +51,17 @@ export function ChangePasswordPage() {
 
     setIsLoading(true)
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false)
+    try {
+      await securityApi.changePassword(currentPassword, newPassword)
       toast.success("Password updated successfully!")
       setCurrentPassword("")
       setNewPassword("")
       setConfirmNewPassword("")
-    }, 1500)
+    } catch (err) {
+      toast.error(errorMessage(err))
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -64,7 +74,7 @@ export function ChangePasswordPage() {
       </p>
 
       <Card className="mt-6 rounded-3xl border border-border/80 dark:border-white/10 bg-white/45 dark:bg-black/25 p-6 sm:p-7 shadow-xl backdrop-blur-md">
-        <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+        <form className="flex flex-col gap-5" onSubmit={(e) => void handleSubmit(e)}>
           {/* Current Password */}
           <div className="flex flex-col gap-2">
             <Label htmlFor="current-password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">

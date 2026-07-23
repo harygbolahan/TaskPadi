@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react"
 
 import { AuthLayout } from "@/components/layout/AuthLayout"
@@ -7,9 +7,31 @@ import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
 import { Label } from "@/components/ui/Label"
 import { toast } from "@/lib/ToastManager"
+import { useAuth } from "@/context/AuthContext"
+import { ApiError } from "@/lib/apiClient"
+
+function loginErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    switch (error.code) {
+      case "INVALID_CREDENTIALS":
+        return "Incorrect email/username or password"
+      case "ACCOUNT_SUSPENDED":
+        return "This account is suspended. Contact support for help."
+      case "ACCOUNT_BANNED":
+        return "This account has been banned."
+      case "ACCOUNT_LOCKED":
+        return "Too many attempts. Please try again later."
+      default:
+        return error.message
+    }
+  }
+  return "Something went wrong. Please try again."
+}
 
 export function LoginPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const { login } = useAuth()
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [showPassword, setShowPassword] = React.useState(false)
@@ -24,12 +46,18 @@ export function LoginPage() {
 
     setIsLoading(true)
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false)
-      toast.success("Welcome back! Logged in successfully.")
-      navigate("/dashboard")
-    }, 1500)
+    login({ login: email, password })
+      .then(() => {
+        toast.success("Welcome back! Logged in successfully.")
+        const redirect = searchParams.get("redirect")
+        navigate(redirect || "/dashboard")
+      })
+      .catch((error: unknown) => {
+        toast.error(loginErrorMessage(error))
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
   }
 
   return (
@@ -54,7 +82,7 @@ export function LoginPage() {
         {/* Email Field */}
         <div className="flex flex-col gap-2">
           <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Email address
+            Email or username
           </Label>
           <div className="relative">
             <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/80 pointer-events-none">
@@ -62,7 +90,7 @@ export function LoginPage() {
             </div>
             <Input
               id="email"
-              type="email"
+              type="text"
               placeholder="name@example.com"
               required
               disabled={isLoading}

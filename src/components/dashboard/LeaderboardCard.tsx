@@ -2,14 +2,21 @@ import { Trophy } from "lucide-react"
 
 import { Card } from "@/components/ui/Card"
 import { Avatar, AvatarFallback } from "@/components/ui/Avatar"
-import {
-  LEADERBOARD_POSITION,
-  LEADERBOARD_TOP_WORKERS,
-} from "@/data/DashboardMock"
-import { formatCurrency } from "@/lib/currency"
+import type { Leaderboard } from "@/lib/api/rewards"
 import { cn } from "@/lib/utils"
 
-export function LeaderboardCard() {
+function initialsFor(username: string | null): string {
+  if (!username) return "?"
+  return username.slice(0, 2).toUpperCase()
+}
+
+interface LeaderboardCardProps {
+  leaderboard: Leaderboard
+}
+
+export function LeaderboardCard({ leaderboard }: LeaderboardCardProps) {
+  const { top, me } = leaderboard
+
   return (
     <Card className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border-0 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all duration-300 before:absolute before:top-0 before:right-0 before:left-0 before:h-[2.5px] before:rounded-t-3xl before:bg-linear-to-r before:from-primary/50 before:via-emerald-400/30 before:to-transparent hover:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.08)]">
       {/* Soft ambient background glow */}
@@ -31,14 +38,14 @@ export function LeaderboardCard() {
             </div>
           </div>
           <span className="rounded-full border-0 bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary shadow-2xs">
-            Rank #{LEADERBOARD_POSITION.rank}
+            Rank #{me.rank}
           </span>
         </div>
 
-        {/* Top 3 + current user list */}
+        {/* Top workers list */}
         <div className="mt-4 flex flex-col gap-2">
-          {LEADERBOARD_TOP_WORKERS.map((worker) => {
-            const isUser = worker.isCurrentUser
+          {top.map((worker) => {
+            const isUser = worker.is_current_user
 
             return (
               <div
@@ -86,7 +93,7 @@ export function LeaderboardCard() {
                         worker.rank > 3 && "bg-primary/70"
                       )}
                     >
-                      {worker.avatar}
+                      {initialsFor(worker.username)}
                     </AvatarFallback>
                   </Avatar>
 
@@ -97,7 +104,7 @@ export function LeaderboardCard() {
                         isUser && "font-extrabold text-primary"
                       )}
                     >
-                      {worker.name} {isUser && "(You)"}
+                      {worker.username ?? "Anonymous"} {isUser && "(You)"}
                     </span>
                     <span className="text-[9px] font-medium text-muted-foreground">
                       {worker.rank <= 3 ? "Pro Contributor" : "Active Worker"}
@@ -107,7 +114,7 @@ export function LeaderboardCard() {
 
                 <div className="shrink-0 text-right">
                   <span className="font-heading text-xs font-bold text-foreground">
-                    {formatCurrency(worker.earnings)}
+                    {worker.earnings.formatted}
                   </span>
                 </div>
               </div>
@@ -120,9 +127,9 @@ export function LeaderboardCard() {
         <p className="text-[10px] text-muted-foreground">
           You are in the{" "}
           <strong className="font-bold text-primary">
-            top {LEADERBOARD_POSITION.percentile}%
+            top {me.percentile}%
           </strong>{" "}
-          of {LEADERBOARD_POSITION.totalWorkers.toLocaleString()} workers.
+          of {me.total_workers.toLocaleString()} workers.
         </p>
       </div>
     </Card>

@@ -1,6 +1,8 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom"
 
 import { AppShellLayout } from "@/components/layout/AppShellLayout"
+import { RequireAuth } from "@/components/auth/RequireAuth"
+import { RequireGuest } from "@/components/auth/RequireGuest"
 import { LandingPage } from "@/pages/LandingPage"
 import { ShowcasePage } from "@/pages/ShowcasePage"
 import { AdminThemePage } from "@/pages/AdminThemePage"
@@ -8,6 +10,7 @@ import { NotFoundPage } from "@/pages/NotFoundPage"
 import { LoginPage } from "@/pages/auth/LoginPage"
 import { RegisterPage } from "@/pages/auth/RegisterPage"
 import { VerifyEmailPage } from "@/pages/auth/VerifyEmailPage"
+import { OnboardingPage } from "@/pages/OnboardingPage"
 import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage"
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage"
 import { ChangePasswordPage } from "@/pages/auth/ChangePasswordPage"
@@ -32,26 +35,32 @@ export function App() {
         <Route path="/showcase" element={<ShowcasePage />} />
         <Route path="/admin/theme" element={<AdminThemePage />} />
 
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/verify-email" element={<VerifyEmailPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/change-password" element={<ChangePasswordPage />} />
+        <Route element={<RequireGuest />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+        </Route>
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
 
-        <Route element={<AppShellLayout />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/tasks" element={<TaskMarketplacePage />} />
-          <Route path="/tasks/:taskId" element={<TaskDetailPage />} />
-          <Route path="/my-tasks" element={<MyTasksPage />} />
-          <Route path="/wallet" element={<WalletPage />} />
-          <Route path="/withdrawals" element={<WithdrawalsPage />} />
-          <Route path="/referrals" element={<ReferralsPage />} />
-          <Route path="/achievements" element={<AchievementsPage />} />
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/change-password" element={<ChangePasswordPage />} />
+
+          <Route element={<AppShellLayout />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/tasks" element={<TaskMarketplacePage />} />
+            <Route path="/tasks/:taskId" element={<TaskDetailPage />} />
+            <Route path="/my-tasks" element={<MyTasksPage />} />
+            <Route path="/wallet" element={<WalletPage />} />
+            <Route path="/withdrawals" element={<WithdrawalsPage />} />
+            <Route path="/referrals" element={<ReferralsPage />} />
+            <Route path="/achievements" element={<AchievementsPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

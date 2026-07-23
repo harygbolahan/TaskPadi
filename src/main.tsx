@@ -7,14 +7,17 @@ import { AdminThemeProvider } from "@/components/AdminThemeProvider.tsx"
 import { ConfirmDialogProvider } from "@/components/ConfirmDialogProvider.tsx"
 import { ThemeProvider } from "@/components/ThemeProvider.tsx"
 import { Toaster } from "@/components/ui/Toast.tsx"
+import { AuthProvider } from "@/context/AuthContext.tsx"
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
       <AdminThemeProvider>
         <ConfirmDialogProvider>
-          <App />
-          <Toaster />
+          <AuthProvider>
+            <App />
+            <Toaster />
+          </AuthProvider>
         </ConfirmDialogProvider>
       </AdminThemeProvider>
     </ThemeProvider>

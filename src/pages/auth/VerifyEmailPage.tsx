@@ -6,11 +6,30 @@ import { AuthLayout } from "@/components/layout/AuthLayout"
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
 import { toast } from "@/lib/ToastManager"
+import { authApi } from "@/lib/api/auth"
+import { ApiError } from "@/lib/apiClient"
+import { useAuth } from "@/context/AuthContext"
+
+function verifyErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    switch (error.code) {
+      case "OTP_INVALID":
+        return "That code is incorrect. Please try again."
+      case "OTP_EXPIRED":
+        return "That code has expired. Please request a new one."
+      default:
+        return error.message
+    }
+  }
+  return "Something went wrong. Please try again."
+}
 
 export function VerifyEmailPage() {
   const navigate = useNavigate()
+  const { refreshUser } = useAuth()
   const [code, setCode] = React.useState(["", "", "", "", "", ""])
   const [isLoading, setIsLoading] = React.useState(false)
+  const [isResending, setIsResending] = React.useState(false)
   const inputRefs = React.useRef<(HTMLInputElement | null)[]>([])
 
   function handleChange(index: number, value: string) {
@@ -39,12 +58,41 @@ export function VerifyEmailPage() {
 
     setIsLoading(true)
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false)
-      toast.success("Email verified successfully! Welcome to Task Farm.")
-      navigate("/dashboard")
-    }, 1500)
+    authApi
+      .verifyEmail(fullCode)
+      .then(() => refreshUser())
+      .then(() => {
+        toast.success("Email verified successfully! Welcome to Task Farm.")
+        navigate("/dashboard")
+      })
+      .catch((error: unknown) => {
+        toast.error(verifyErrorMessage(error))
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
+  }
+
+  function handleResend() {
+    if (isLoading || isResending) return
+
+    setIsResending(true)
+    authApi
+      .resendVerification()
+      .then((result) => {
+        if (result.already_verified) {
+          toast.success("Your email is already verified.")
+          navigate("/dashboard")
+          return
+        }
+        toast.success("A new verification code has been sent to your inbox.")
+      })
+      .catch((error: unknown) => {
+        toast.error(verifyErrorMessage(error))
+      })
+      .finally(() => {
+        setIsResending(false)
+      })
   }
 
   return (
@@ -56,12 +104,8 @@ export function VerifyEmailPage() {
           Didn't get a code?{" "}
           <button
             type="button"
-            disabled={isLoading}
-            onClick={() => {
-              if (!isLoading) {
-                toast.success("A new verification code has been sent to your inbox.")
-              }
-            }}
+            disabled={isLoading || isResending}
+            onClick={handleResend}
             className="font-bold text-primary hover:text-emerald-500 transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
           >
             Resend code
