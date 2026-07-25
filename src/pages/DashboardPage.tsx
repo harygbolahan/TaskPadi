@@ -5,9 +5,7 @@ import { Loader2 } from "lucide-react"
 import { Card } from "@/components/ui/Card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/Tabs"
 import { DashboardBalanceCard } from "@/components/dashboard/DashboardBalanceCard"
-import { DashboardTicker } from "@/components/dashboard/DashboardTicker"
 import { StreakCard } from "@/components/dashboard/StreakCard"
-import { TaskCategoriesCard } from "@/components/dashboard/TaskCategoriesCard"
 import { ReferralLinkCard } from "@/components/dashboard/ReferralLinkCard"
 import { LeaderboardCard } from "@/components/dashboard/LeaderboardCard"
 import { RecentTasksTable } from "@/components/dashboard/RecentTasksTable"
@@ -19,9 +17,7 @@ import {
   type RewardsSummary,
   type Leaderboard,
   type ReferralStats,
-  type PlatformStats,
 } from "@/lib/api/rewards"
-import { taskCategoriesApi, type TaskCategory } from "@/lib/api/taskCategories"
 import { assignmentsApi, type Assignment } from "@/lib/api/assignments"
 import type { WalletSummary } from "@/lib/api/auth"
 import { toast } from "@/lib/ToastManager"
@@ -65,10 +61,8 @@ export function DashboardPage() {
 
   const [wallet, setWallet] = React.useState<WalletSummary | null>(null)
   const [rewards, setRewards] = React.useState<RewardsSummary | null>(null)
-  const [categories, setCategories] = React.useState<TaskCategory[]>([])
   const [referrals, setReferrals] = React.useState<ReferralStats | null>(null)
   const [leaderboard, setLeaderboard] = React.useState<Leaderboard | null>(null)
-  const [platformStats, setPlatformStats] = React.useState<PlatformStats | null>(null)
   const [assignments, setAssignments] = React.useState<Assignment[]>([])
   const [analytics, setAnalytics] = React.useState<EarningsAnalytics | null>(null)
   const [isLoading, setIsLoading] = React.useState(true)
@@ -80,29 +74,23 @@ export function DashboardPage() {
     Promise.all([
       walletApi.getWallet(),
       rewardsApi.getRewardsSummary(),
-      taskCategoriesApi.listTaskCategories(),
       rewardsApi.getReferrals(),
       rewardsApi.getLeaderboard(),
-      rewardsApi.getPlatformStats(),
       assignmentsApi.listAssignments({ limit: 10 }),
     ])
       .then(
         ([
           walletData,
           rewardsData,
-          categoriesData,
           referralsData,
           leaderboardData,
-          platformStatsData,
           assignmentsData,
         ]) => {
           if (cancelled) return
           setWallet(walletData)
           setRewards(rewardsData)
-          setCategories(categoriesData)
           setReferrals(referralsData)
           setLeaderboard(leaderboardData)
-          setPlatformStats(platformStatsData)
           setAssignments(assignmentsData.data)
         },
       )
@@ -155,38 +143,24 @@ export function DashboardPage() {
       animate="show"
       className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6"
     >
-      {platformStats && (
-        <motion.div variants={itemVariants}>
-          <DashboardTicker stats={platformStats} />
-        </motion.div>
-      )}
-
       {/* Main Streamlined Bento Grid */}
       <div className="grid w-full grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-        {/* Row 1: Balance Card (2 cols) & Streak (2 cols) */}
+        {/* Row 1: Balance Card (2 cols) & Daily Challenge + Referral Link (2 cols) */}
         <motion.div variants={itemVariants} className="lg:col-span-2">
           <DashboardBalanceCard
-            balanceFormatted={wallet?.available.formatted ?? "—"}
+            wallet={wallet}
             trendPercent={analytics?.earned_trend_percent ?? 0}
             username={profile?.username ?? user?.email}
             initials={initials}
           />
         </motion.div>
 
-        <motion.div variants={itemVariants} className="lg:col-span-2">
+        <motion.div variants={itemVariants} className="flex flex-col gap-4 sm:gap-5 lg:col-span-2">
           <StreakCard streakDays={rewards?.streak_days ?? 0} />
-        </motion.div>
-
-        {/* Row 2: Task Categories (2 cols) & Referral Link (2 cols) */}
-        <motion.div variants={itemVariants} className="lg:col-span-2">
-          <TaskCategoriesCard categories={categories} />
-        </motion.div>
-
-        <motion.div variants={itemVariants} className="lg:col-span-2">
           <ReferralLinkCard referralLink={referrals?.share_url} />
         </motion.div>
 
-        {/* Row 3: Leaderboard (2 cols) & Earnings Chart (2 cols) */}
+        {/* Row 2: Leaderboard (2 cols) & Earnings Chart (2 cols) */}
         <motion.div
           variants={itemVariants}
           className="flex flex-col lg:col-span-2"
@@ -199,34 +173,36 @@ export function DashboardPage() {
           className="flex flex-col lg:col-span-2"
         >
           <Card className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border-0 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all duration-300 before:absolute before:top-0 before:right-0 before:left-0 before:h-[2.5px] before:rounded-t-3xl before:bg-linear-to-r before:from-primary/50 before:via-emerald-400/30 before:to-transparent hover:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.08)]">
-            <div className="flex items-center justify-between border-b border-border/40 pb-3">
+            <div className="flex flex-col gap-3 border-b border-border/40 pb-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="font-heading text-base font-extrabold text-foreground">
+                <h2 className="font-heading text-sm font-extrabold text-foreground sm:text-base">
                   Earnings Performance
                 </h2>
                 <p className="text-[9px] font-semibold text-muted-foreground uppercase">
                   Analytics overview
                 </p>
               </div>
-              <Tabs
-                value={range}
-                onValueChange={(v) => {
-                  setRange(v as EarningsRange)
-                  setIsAnalyticsLoading(true)
-                }}
-              >
-                <TabsList className="rounded-lg border border-border/40 bg-muted/50 p-0.5">
-                  {RANGE_OPTIONS.map((option) => (
-                    <TabsTrigger
-                      key={option.key}
-                      value={option.key}
-                      className="px-3 py-1 text-xs font-semibold"
-                    >
-                      {option.label}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
+              <div className="max-w-full overflow-x-auto scrollbar-none">
+                <Tabs
+                  value={range}
+                  onValueChange={(v) => {
+                    setRange(v as EarningsRange)
+                    setIsAnalyticsLoading(true)
+                  }}
+                >
+                  <TabsList className="inline-flex h-auto w-max rounded-lg border border-border/40 bg-muted/50 p-0.5">
+                    {RANGE_OPTIONS.map((option) => (
+                      <TabsTrigger
+                        key={option.key}
+                        value={option.key}
+                        className="px-2.5 py-1 text-[11px] font-semibold sm:px-3 sm:text-xs"
+                      >
+                        {option.label}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </Tabs>
+              </div>
             </div>
             <div className="mt-4 flex-1">
               {isAnalyticsLoading || !analytics ? (

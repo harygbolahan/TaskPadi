@@ -83,22 +83,22 @@ export function NotificationPreferencesGrid() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="divide-y divide-border/30">
       {preferences.map((pref) => (
-        <div key={pref.category} className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-foreground">
+        <div key={pref.category} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+          <div className="min-w-0">
+            <span className="block truncate text-xs font-bold text-foreground">
               {CATEGORY_LABELS[pref.category] ?? pref.category}
             </span>
             {pref.locked && (
-              <span className="text-[9px] font-bold text-muted-foreground uppercase">Always on</span>
+              <span className="block text-[9px] font-bold text-muted-foreground uppercase">Required</span>
             )}
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             {pref.channels.map((c) => (
-              <div key={c.channel} className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-semibold text-muted-foreground">
-                  {CHANNEL_LABELS[c.channel]}
+              <div key={c.channel} className="flex items-center gap-1" title={`${CATEGORY_LABELS[pref.category] ?? pref.category} - ${CHANNEL_LABELS[c.channel]}`}>
+                <span className="text-[9px] font-bold text-muted-foreground uppercase">
+                  {c.channel === "IN_APP" ? "App" : c.channel === "PUSH" ? "Push" : "Mail"}
                 </span>
                 <Switch
                   size="sm"

@@ -40,8 +40,7 @@ function getWithdrawalQuote(amountKobo: number): Promise<WithdrawalQuote> {
   return apiRequest<WithdrawalQuote>(`/me/withdrawals/quote?amount_kobo=${amountKobo}`)
 }
 
-function requestWithdrawal(amountKobo: number, bankAccountUuid: string, otpCode: string): Promise<Withdrawal> {
-  const idempotencyKey = crypto.randomUUID()
+function requestWithdrawal(amountKobo: number, bankAccountUuid: string, otpCode: string, idempotencyKey: string): Promise<Withdrawal> {
   return apiRequest<Withdrawal>("/me/withdrawals", {
     method: "POST",
     headers: { "Idempotency-Key": idempotencyKey },

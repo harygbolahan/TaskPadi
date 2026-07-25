@@ -1,7 +1,6 @@
 import * as React from "react"
 import {
   Copy,
-  Share2,
   Users,
   UserCheck,
   Coins,
@@ -17,23 +16,12 @@ import {
   List,
   RefreshCw,
   FileCheck2,
-  ArrowRight,
-  Award,
 } from "lucide-react"
 import { motion, AnimatePresence, type Variants } from "framer-motion"
 
 import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
-
-function TwitterIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M4 4l11.733 16h4.267l-11.733 -16z" />
-      <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
-    </svg>
-  )
-}
 import { Input } from "@/components/ui/Input"
 import {
   Table,
@@ -48,6 +36,15 @@ import { formatCurrency } from "@/lib/currency"
 import { toast } from "@/lib/ToastManager"
 import { ApiError } from "@/lib/apiClient"
 import { cn } from "@/lib/utils"
+
+function TwitterIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M4 4l11.733 16h4.267l-11.733 -16z" />
+      <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
+    </svg>
+  )
+}
 
 const STATUS_TABS: Array<"All" | ReferralEntryStatus> = ["All", "PENDING", "QUALIFIED", "REWARDED"]
 
@@ -106,9 +103,9 @@ function describeCommission(config: ReferralCommissionConfig): { headline: strin
   const headline = isPercent ? `${(config.value / 100).toFixed(2)}%` : formatCurrency(config.value / 100)
   const sub = config.schedule === "recurring"
     ? isPercent
-      ? "of every task reward they earn, for as long as they keep working"
-      : "every time they earn a task reward, for as long as they keep working"
-    : "paid once, the moment they qualify"
+      ? "of every task reward earned"
+      : "every time they complete a task"
+    : "paid once when qualified"
   const pill = config.schedule === "recurring" ? "Recurring Commission" : "One-Time Bonus"
   return { headline, sub, pill }
 }
@@ -137,7 +134,6 @@ export function ReferralsPage() {
 
   const referrals = React.useMemo(() => data?.referrals ?? [], [data])
 
-  // Filter Referred Users
   const filteredUsers = React.useMemo(() => {
     return referrals.filter((user) => {
       if (activeTab !== "All" && user.status !== activeTab) {
@@ -160,7 +156,7 @@ export function ReferralsPage() {
     if (!data) return
     navigator.clipboard.writeText(data.share_url)
     setCopiedLink(true)
-    toast.success("Referral link copied to clipboard!")
+    toast.success("Referral link copied!")
     setTimeout(() => setCopiedLink(false), 2000)
   }
 
@@ -168,7 +164,7 @@ export function ReferralsPage() {
     if (!data) return
     navigator.clipboard.writeText(data.code)
     setCopiedCode(true)
-    toast.success("Referral code copied to clipboard!")
+    toast.success("Referral code copied!")
     setTimeout(() => setCopiedCode(false), 2000)
   }
 
@@ -195,248 +191,173 @@ export function ReferralsPage() {
   const commission = describeCommission(data.commission_config)
 
   return (
-    <div className="min-h-screen pb-16 pt-2 space-y-6 sm:space-y-8 px-4 sm:px-6 max-w-7xl mx-auto">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold text-primary mb-2">
-            <Sparkles className="size-3.5" /> Affiliate Program
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-foreground tracking-tight">
-            Referral Program & Commissions
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Invite friends to Task Farm and earn {commission.headline} {commission.sub}.
-          </p>
-        </div>
+    <div className="mx-auto min-h-screen max-w-7xl space-y-6 px-4 pt-2 pb-16 sm:px-6">
+      {/* 1. Header & Hero Share Card */}
+      <Card className="relative overflow-hidden rounded-3xl border border-emerald-500/20 bg-linear-to-br from-slate-950 via-neutral-900 to-emerald-950 p-5 sm:p-6 text-white shadow-xl">
+        <div className="pointer-events-none absolute -right-12 -bottom-12 size-64 rounded-full bg-emerald-500/10 blur-3xl" />
 
-        <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-2 rounded-2xl shrink-0">
-          <Award className="size-4 text-emerald-500" />
-          <div className="flex flex-col">
-            <span className="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
-              Commission Type
-            </span>
-            <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
-              {commission.pill}
-            </span>
-          </div>
-        </div>
-      </div>
+        <div className="relative z-10 space-y-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-400">
+                <Sparkles className="size-3" /> Invite & Earn
+              </div>
+              <h1 className="font-heading text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                Referral Program
+              </h1>
+              <p className="mt-1 text-xs text-slate-300 sm:text-sm">
+                Earn <span className="font-bold text-emerald-400">{commission.headline}</span> {commission.sub} once friends complete {data.commission_config.qualifying_tasks} tasks.
+              </p>
+            </div>
 
-      {/* 1. Clean Referral Link & Share Card */}
-      <Card className="p-5 sm:p-6 rounded-3xl border-border/50 shadow-sm space-y-4 bg-card">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/40 pb-4">
-          <div className="space-y-1">
-            <h2 className="font-heading text-lg font-extrabold text-foreground flex items-center gap-2">
-              <Share2 className="size-4 text-primary" /> Your Referral Link & Code
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Share your link to earn {commission.headline} {commission.sub}.
-            </p>
+            <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-3 py-1.5 backdrop-blur-md shrink-0">
+              <span className="text-xs font-medium text-slate-300">Code:</span>
+              <span className="font-heading text-sm font-extrabold tracking-wider text-emerald-400">{data.code}</span>
+              <button
+                onClick={handleCopyCode}
+                className="cursor-pointer rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+                title="Copy Code"
+              >
+                {copiedCode ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-2xl border border-border/50 shrink-0">
-            <span className="text-xs text-muted-foreground font-semibold">Code:</span>
-            <span className="text-sm font-extrabold font-heading text-foreground tracking-wider">{data.code}</span>
-            <button
-              onClick={handleCopyCode}
-              className="p-1 rounded-lg hover:bg-muted text-primary transition-colors cursor-pointer ml-1"
-              title="Copy Referral Code"
+          {/* Link Input & Primary Copy Button */}
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Input
+              readOnly
+              value={data.share_url}
+              className="h-11 rounded-2xl border-white/10 bg-black/40 text-xs font-medium text-white placeholder:text-slate-400"
+            />
+            <Button
+              onClick={handleCopyLink}
+              className="h-11 cursor-pointer gap-2 rounded-2xl border-0 bg-emerald-500 px-5 font-extrabold text-neutral-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 shrink-0"
             >
-              {copiedCode ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
-            </button>
+              {copiedLink ? <Check className="size-4" /> : <Copy className="size-4" />}
+              <span>{copiedLink ? "Copied!" : "Copy Link"}</span>
+            </Button>
           </div>
-        </div>
 
-        {/* Link Input & Primary Copy */}
-        <div className="flex flex-col sm:flex-row items-stretch gap-2">
-          <Input
-            readOnly
-            value={data.share_url}
-            className="h-12 rounded-2xl text-xs sm:text-sm font-medium bg-muted/30 border-border/60"
-          />
-          <Button
-            onClick={handleCopyLink}
-            className="h-12 px-6 font-extrabold text-xs rounded-2xl shadow-md shadow-primary/20 gap-2 shrink-0 cursor-pointer"
-          >
-            {copiedLink ? <Check className="size-4" /> : <Copy className="size-4" />}
-            <span>{copiedLink ? "Link Copied!" : "Copy Link"}</span>
-          </Button>
-        </div>
-
-        {/* Quick Social Share Pills */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-          <span className="font-bold text-muted-foreground text-[11px] uppercase tracking-wider mr-1">
-            Quick Share:
-          </span>
-          <a
-            href={`https://api.whatsapp.com/send?text=${shareText}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold transition-colors"
-          >
-            <MessageSquare className="size-3.5" /> WhatsApp
-          </a>
-          <a
-            href={`https://twitter.com/intent/tweet?text=${shareText}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/20 font-semibold transition-colors"
-          >
-            <TwitterIcon className="size-3.5" /> Twitter / X
-          </a>
-          <a
-            href={`https://t.me/share/url?url=${encodeURIComponent(data.share_url)}&text=${shareText}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-semibold transition-colors"
-          >
-            <Send className="size-3.5" /> Telegram
-          </a>
-          <a
-            href={`mailto:?subject=Join TaskFarm&body=${shareText}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/60 hover:bg-muted text-foreground border border-border/50 font-semibold transition-colors"
-          >
-            <Mail className="size-3.5" /> Email
-          </a>
+          {/* Quick Social Share Links */}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+              Share via:
+            </span>
+            <a
+              href={`https://api.whatsapp.com/send?text=${shareText}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+            >
+              <MessageSquare className="size-3.5" /> WhatsApp
+            </a>
+            <a
+              href={`https://twitter.com/intent/tweet?text=${shareText}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-300 hover:bg-sky-500/20 transition-colors"
+            >
+              <TwitterIcon className="size-3.5" /> Twitter / X
+            </a>
+            <a
+              href={`https://t.me/share/url?url=${encodeURIComponent(data.share_url)}&text=${shareText}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-300 hover:bg-blue-500/20 transition-colors"
+            >
+              <Send className="size-3.5" /> Telegram
+            </a>
+            <a
+              href={`mailto:?subject=Join TaskFarm&body=${shareText}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+            >
+              <Mail className="size-3.5" /> Email
+            </a>
+          </div>
         </div>
       </Card>
 
-      {/* 2. Unified Horizontal Stats Bar */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* Total Referrals */}
-        <Card className="p-4 rounded-3xl border border-border/50 shadow-xs flex items-center gap-3 bg-card">
-          <div className="p-2.5 rounded-2xl bg-primary/10 text-primary shrink-0">
+      {/* 2. Stats Grid */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Card className="flex items-center gap-3 rounded-3xl border-border/50 bg-card p-4 shadow-xs">
+          <div className="rounded-2xl bg-primary/10 p-2.5 text-primary shrink-0">
             <Users className="size-5" />
           </div>
           <div>
-            <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+            <span className="block text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
               Total Referrals
             </span>
-            <span className="text-xl sm:text-2xl font-extrabold font-heading text-foreground">
+            <span className="font-heading text-xl font-extrabold text-foreground sm:text-2xl">
               {referrals.length}
             </span>
           </div>
         </Card>
 
-        {/* Qualified */}
-        <Card className="p-4 rounded-3xl border border-border/50 shadow-xs flex items-center gap-3 bg-card">
-          <div className="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-500 shrink-0">
+        <Card className="flex items-center gap-3 rounded-3xl border-border/50 bg-card p-4 shadow-xs">
+          <div className="rounded-2xl bg-emerald-500/10 p-2.5 text-emerald-500 shrink-0">
             <UserCheck className="size-5" />
           </div>
           <div>
-            <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+            <span className="block text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
               Qualified Friends
             </span>
-            <span className="text-xl sm:text-2xl font-extrabold font-heading text-emerald-500">
+            <span className="font-heading text-xl font-extrabold text-emerald-500 sm:text-2xl">
               {data.stats.qualified + data.stats.rewarded}
             </span>
           </div>
         </Card>
 
-        {/* Referral Earnings */}
-        <Card className="p-4 rounded-3xl border border-border/50 shadow-xs flex items-center gap-3 bg-card">
-          <div className="p-2.5 rounded-2xl bg-amber-500/10 text-amber-500 shrink-0">
+        <Card className="flex items-center gap-3 rounded-3xl border-border/50 bg-card p-4 shadow-xs">
+          <div className="rounded-2xl bg-amber-500/10 p-2.5 text-amber-500 shrink-0">
             <Coins className="size-5" />
           </div>
           <div>
-            <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
-              Referral Earnings
+            <span className="block text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+              Total Earned
             </span>
-            <span className="text-xl sm:text-2xl font-extrabold font-heading text-amber-500">
+            <span className="font-heading text-xl font-extrabold text-amber-500 sm:text-2xl">
               {data.earnings_total.formatted}
             </span>
           </div>
         </Card>
 
-        {/* Commission */}
-        <Card className="p-4 rounded-3xl border border-border/50 shadow-xs flex items-center gap-3 bg-card">
-          <div className="p-2.5 rounded-2xl bg-purple-500/10 text-purple-500 shrink-0">
+        <Card className="flex items-center gap-3 rounded-3xl border-border/50 bg-card p-4 shadow-xs">
+          <div className="rounded-2xl bg-purple-500/10 p-2.5 text-purple-500 shrink-0">
             <Percent className="size-5" />
           </div>
           <div>
-            <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
-              {data.commission_config.rate_type === "percent" ? "Commission Rate" : "Commission Amount"}
+            <span className="block text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+              Commission Rate
             </span>
-            <span className="text-xl sm:text-2xl font-extrabold font-heading text-purple-500">
+            <span className="font-heading text-xl font-extrabold text-purple-500 sm:text-2xl">
               {commission.headline}
             </span>
           </div>
         </Card>
       </div>
 
-      {/* 3. Subtle Step Flow Bar */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-muted/30 border border-border/40 space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <Sparkles className="size-3.5 text-primary" /> How Referral Earnings Work
-          </span>
-          <span className="text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-            {commission.pill}
-          </span>
-        </div>
-
-        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-          {/* Step 1 */}
-          <div className="flex-1 flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/50 shadow-sm">
-            <span className="size-7 rounded-xl bg-primary/10 text-primary font-extrabold text-xs flex items-center justify-center shrink-0">
-              01
-            </span>
-            <div className="min-w-0">
-              <h4 className="text-xs font-extrabold text-foreground truncate">Share Your Link</h4>
-              <p className="text-[11px] text-muted-foreground truncate">Send unique link or code to friends</p>
-            </div>
-          </div>
-
-          <ArrowRight className="hidden md:block size-4 text-muted-foreground/40 shrink-0" />
-
-          {/* Step 2 */}
-          <div className="flex-1 flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/50 shadow-sm">
-            <span className="size-7 rounded-xl bg-primary/10 text-primary font-extrabold text-xs flex items-center justify-center shrink-0">
-              02
-            </span>
-            <div className="min-w-0">
-              <h4 className="text-xs font-extrabold text-foreground truncate">Friend Completes {data.commission_config.qualifying_tasks} Tasks</h4>
-              <p className="text-[11px] text-muted-foreground truncate">Their referral qualifies once verified</p>
-            </div>
-          </div>
-
-          <ArrowRight className="hidden md:block size-4 text-muted-foreground/40 shrink-0" />
-
-          {/* Step 3 */}
-          <div className="flex-1 flex items-center gap-3 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 shadow-sm">
-            <span className="size-7 rounded-xl bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
-              03
-            </span>
-            <div className="min-w-0">
-              <h4 className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 truncate">Earn {commission.headline}</h4>
-              <p className="text-[11px] text-emerald-600/80 dark:text-emerald-300/80 truncate">{commission.sub}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 4. Referral History Toolbar & Content */}
-      <Card className="p-4 sm:p-5 rounded-3xl border-border/50 shadow-sm space-y-4">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          <h2 className="font-heading text-lg font-extrabold text-foreground">
-            Referred Users History
+      {/* 3. Referral History List & Filters */}
+      <Card className="space-y-4 rounded-3xl border-border/50 p-4 shadow-sm sm:p-5">
+        <div className="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
+          <h2 className="font-heading text-base font-extrabold text-foreground sm:text-lg">
+            Referred Users
           </h2>
 
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Search Input */}
             <div className="relative flex-1 sm:w-64">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search referral name or email..."
-                className="pl-9 pr-8 h-10 rounded-2xl text-xs bg-muted/40 border-border/60"
+                placeholder="Search name or email..."
+                className="h-10 rounded-2xl border-border/60 bg-muted/40 pr-8 pl-9 text-xs"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-muted text-muted-foreground cursor-pointer"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-full p-0.5 text-muted-foreground hover:bg-muted"
                 >
                   <X className="size-3" />
                 </button>
@@ -444,11 +365,11 @@ export function ReferralsPage() {
             </div>
 
             {/* View Mode Switcher */}
-            <div className="hidden sm:flex items-center p-1 rounded-2xl bg-muted/50 border border-border/50 shrink-0">
+            <div className="hidden shrink-0 items-center rounded-2xl border border-border/50 bg-muted/50 p-1 sm:flex">
               <button
                 onClick={() => setViewMode("grid")}
                 className={cn(
-                  "p-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1",
+                  "flex cursor-pointer items-center gap-1 rounded-xl p-1.5 text-xs font-bold transition-all",
                   viewMode === "grid"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -460,7 +381,7 @@ export function ReferralsPage() {
               <button
                 onClick={() => setViewMode("table")}
                 className={cn(
-                  "p-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1",
+                  "flex cursor-pointer items-center gap-1 rounded-xl p-1.5 text-xs font-bold transition-all",
                   viewMode === "table"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -474,7 +395,7 @@ export function ReferralsPage() {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-2 pb-1 border-t border-border/40">
+        <div className="flex items-center gap-1.5 border-t border-border/40 pt-2 pb-1 overflow-x-auto scrollbar-none">
           {STATUS_TABS.map((tab) => {
             const count = getTabCount(tab)
             const isActive = activeTab === tab
@@ -484,19 +405,19 @@ export function ReferralsPage() {
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={cn(
-                  "relative px-3.5 py-1.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 border-0 overflow-hidden",
+                  "relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl border-0 px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all",
                   isActive
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 font-extrabold"
-                    : "bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                    ? "bg-primary font-extrabold text-primary-foreground shadow-md shadow-primary/20"
+                    : "bg-muted/40 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                 )}
               >
-                <span>{tab === "All" ? "All Referrals" : `${STATUS_LABEL[tab]} Referrals`}</span>
+                <span>{tab === "All" ? "All" : STATUS_LABEL[tab]}</span>
                 <span
                   className={cn(
-                    "px-1.5 py-0.5 rounded-full text-[10px] font-extrabold transition-colors",
+                    "rounded-full px-1.5 py-0.5 text-[10px] font-extrabold transition-colors",
                     isActive
                       ? "bg-primary-foreground/20 text-primary-foreground"
-                      : "bg-background text-muted-foreground border border-border/50"
+                      : "border border-border/50 bg-background text-muted-foreground"
                   )}
                 >
                   {count}
@@ -507,7 +428,7 @@ export function ReferralsPage() {
         </div>
       </Card>
 
-      {/* Referral Grid vs Table View */}
+      {/* Referral Content (Cards vs Table) */}
       <AnimatePresence mode="wait">
         {filteredUsers.length === 0 ? (
           <motion.div
@@ -515,21 +436,21 @@ export function ReferralsPage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            className="py-16 px-4 text-center rounded-3xl border border-dashed border-border/80 bg-card/40 flex flex-col items-center justify-center space-y-3"
+            className="flex flex-col items-center justify-center space-y-3 rounded-3xl border border-dashed border-border/80 bg-card/40 px-4 py-16 text-center"
           >
-            <div className="p-4 rounded-3xl bg-muted/50 text-muted-foreground border border-border/50">
+            <div className="rounded-3xl border border-border/50 bg-muted/50 p-4 text-muted-foreground">
               <FileCheck2 className="size-9 stroke-1 text-primary" />
             </div>
             <div className="max-w-md space-y-1">
-              <h3 className="text-base font-bold font-heading text-foreground">
+              <h3 className="font-heading text-base font-bold text-foreground">
                 No referrals found
               </h3>
               <p className="text-xs text-muted-foreground">
                 {searchQuery
-                  ? "No referral matches your current search query."
+                  ? "No referral matches your search query."
                   : activeTab === "All"
                     ? "Share your link above to start earning referral commissions."
-                    : `There are no referrals marked as "${STATUS_LABEL[activeTab as ReferralEntryStatus]}".`}
+                    : `No referrals currently marked as "${STATUS_LABEL[activeTab as ReferralEntryStatus]}".`}
               </p>
             </div>
             {(searchQuery || activeTab !== "All") && (
@@ -539,41 +460,40 @@ export function ReferralsPage() {
                   setSearchQuery("")
                   setActiveTab("All")
                 }}
-                className="rounded-2xl text-xs font-bold gap-1.5"
+                className="gap-1.5 rounded-2xl text-xs font-bold"
               >
                 <RefreshCw className="size-3.5" /> Clear Filters
               </Button>
             )}
           </motion.div>
         ) : viewMode === "grid" ? (
-          /* Mobile Cards Grid View */
+          /* Mobile Cards View */
           <motion.div
             key="grid-referrals"
             variants={containerVariants}
             initial="hidden"
             animate="show"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+            className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
           >
             {filteredUsers.map((user: ReferralEntry) => (
               <motion.div key={user.uuid} variants={itemVariants}>
-                <Card className="p-4 sm:p-5 rounded-3xl border-border/50 hover:border-primary/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between h-full bg-card">
+                <Card className="flex h-full flex-col justify-between rounded-3xl border-border/50 bg-card p-4 transition-all duration-300 hover:border-primary/40 hover:shadow-lg sm:p-5">
                   <div className="space-y-3">
-                    {/* Header: User Avatar + Name + Status */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-3">
                         <div
                           className={cn(
-                            "size-10 rounded-2xl flex items-center justify-center text-white font-extrabold text-sm shadow-sm",
+                            "flex size-10 items-center justify-center rounded-2xl font-extrabold text-xs text-white shadow-xs",
                             avatarColorFor(user.uuid)
                           )}
                         >
                           {initialsFor(user.referred_username)}
                         </div>
                         <div>
-                          <h4 className="font-extrabold text-sm text-foreground">
+                          <h4 className="text-sm font-extrabold text-foreground">
                             {user.referred_username ?? "Anonymous worker"}
                           </h4>
-                          <span className="text-[10px] text-muted-foreground block">
+                          <span className="block text-[10px] text-muted-foreground">
                             {user.referred_email ?? "—"}
                           </span>
                         </div>
@@ -582,28 +502,27 @@ export function ReferralsPage() {
                       <Badge
                         variant={user.status === "REWARDED" ? "default" : "outline"}
                         className={cn(
-                          "text-[10px] font-bold px-2.5 py-0.5",
+                          "px-2.5 py-0.5 text-[10px] font-bold",
                           user.status === "REWARDED" || user.status === "QUALIFIED"
-                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                            : "bg-muted text-muted-foreground border-border/50"
+                            ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                            : "border-border/50 bg-muted text-muted-foreground"
                         )}
                       >
                         {STATUS_LABEL[user.status]}
                       </Badge>
                     </div>
 
-                    {/* Stats Box */}
-                    <div className="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-muted/30 border border-border/40 text-xs">
+                    <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border/40 bg-muted/30 p-3 text-xs">
                       <div>
-                        <span className="text-[10px] text-muted-foreground font-bold uppercase block">
-                          Tasks Completed
+                        <span className="block text-[10px] font-bold text-muted-foreground uppercase">
+                          Tasks Done
                         </span>
                         <span className="font-bold text-foreground">
                           {user.tasks_completed} tasks
                         </span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-muted-foreground font-bold uppercase block">
+                        <span className="block text-[10px] font-bold text-muted-foreground uppercase">
                           Last Active
                         </span>
                         <span className="font-bold text-foreground">
@@ -613,12 +532,11 @@ export function ReferralsPage() {
                     </div>
                   </div>
 
-                  {/* Footer Earned Amount */}
-                  <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase text-muted-foreground">
+                  <div className="mt-4 flex items-center justify-between border-t border-border/40 pt-3">
+                    <span className="text-[11px] font-bold text-muted-foreground uppercase">
                       Earned For You
                     </span>
-                    <span className="text-lg font-extrabold font-heading text-emerald-500">
+                    <span className="font-heading text-lg font-extrabold text-emerald-500">
                       {user.earned.formatted}
                     </span>
                   </div>
@@ -627,18 +545,18 @@ export function ReferralsPage() {
             ))}
           </motion.div>
         ) : (
-          /* Table View for Desktop */
+          /* Desktop Table View */
           <motion.div
             key="table-referrals"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <Card className="rounded-3xl border-border/50 overflow-hidden shadow-sm">
+            <Card className="overflow-hidden rounded-3xl border-border/50 shadow-sm">
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-muted/40 border-border/50">
+                    <TableRow className="border-border/50 bg-muted/40">
                       <TableHead className="font-bold">Referral User</TableHead>
                       <TableHead className="font-bold">Last Active</TableHead>
                       <TableHead className="font-bold">Tasks Completed</TableHead>
@@ -650,23 +568,23 @@ export function ReferralsPage() {
                     {filteredUsers.map((user: ReferralEntry) => (
                       <TableRow
                         key={user.uuid}
-                        className="hover:bg-muted/30 border-border/40 transition-colors"
+                        className="border-border/40 transition-colors hover:bg-muted/30"
                       >
                         <TableCell>
                           <div className="flex items-center gap-2.5">
                             <div
                               className={cn(
-                                "size-8 rounded-xl flex items-center justify-center text-white font-bold text-xs shrink-0",
+                                "flex size-8 shrink-0 items-center justify-center rounded-xl font-bold text-xs text-white",
                                 avatarColorFor(user.uuid)
                               )}
                             >
                               {initialsFor(user.referred_username)}
                             </div>
                             <div>
-                              <span className="font-bold text-foreground block text-xs">
+                              <span className="block text-xs font-bold text-foreground">
                                 {user.referred_username ?? "Anonymous worker"}
                               </span>
-                              <span className="text-[10px] text-muted-foreground font-medium">
+                              <span className="text-[10px] font-medium text-muted-foreground">
                                 {user.referred_email ?? "—"}
                               </span>
                             </div>
@@ -682,10 +600,10 @@ export function ReferralsPage() {
                           <Badge
                             variant={user.status === "REWARDED" ? "default" : "outline"}
                             className={cn(
-                              "text-[10px] font-bold px-2 py-0.5",
+                              "px-2 py-0.5 text-[10px] font-bold",
                               user.status === "REWARDED" || user.status === "QUALIFIED"
-                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                                : "bg-muted text-muted-foreground border-border/50"
+                                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                : "border-border/50 bg-muted text-muted-foreground"
                             )}
                           >
                             {STATUS_LABEL[user.status]}

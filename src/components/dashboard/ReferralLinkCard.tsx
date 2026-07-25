@@ -19,7 +19,7 @@ export function ReferralLinkCard({
   }
 
   return (
-    <div className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border-0 bg-card p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all duration-300 before:absolute before:top-0 before:right-0 before:left-0 before:h-[2.5px] before:rounded-t-3xl before:bg-linear-to-r before:from-primary/50 before:via-emerald-400/30 before:to-transparent hover:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.08)]">
+    <div className="group relative flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl border-0 bg-card p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all duration-300 before:absolute before:top-0 before:right-0 before:left-0 before:h-[2.5px] before:rounded-t-2xl sm:before:rounded-t-3xl before:bg-linear-to-r before:from-primary/50 before:via-emerald-400/30 before:to-transparent hover:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.08)]">
       <div className="flex flex-col gap-0.5 border-b border-muted/30 pb-2">
         <h3 className="font-heading text-xs font-extrabold text-foreground">
           Your Referral Link

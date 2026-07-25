@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion"
 
 import { Avatar, AvatarFallback } from "@/components/ui/Avatar"
 import { ThemeToggle } from "@/components/ThemeToggle"
+import { UniversalFooter } from "@/components/layout/UniversalFooter"
 import { SIDEBAR_NAV_GROUPS } from "@/data/SidebarNavItems"
 import { useAuth } from "@/context/AuthContext"
 import { cn, getInitials } from "@/lib/utils"
@@ -314,9 +315,12 @@ export function AppShellLayout() {
         <OnboardingBanner />
 
         {/* Page Content Viewport */}
-        <main className="flex-1">
+        <main className="flex-1 pb-20 md:pb-6">
           <Outlet />
         </main>
+
+        {/* Universal Mobile Bottom Footer */}
+        <UniversalFooter />
       </div>
     </div>
   )

@@ -16,6 +16,7 @@ interface LeaderboardCardProps {
 
 export function LeaderboardCard({ leaderboard }: LeaderboardCardProps) {
   const { top, me } = leaderboard
+  const topFive = top.slice(0, 5)
 
   return (
     <Card className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border-0 p-5.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all duration-300 before:absolute before:top-0 before:right-0 before:left-0 before:h-[2.5px] before:rounded-t-3xl before:bg-linear-to-r before:from-primary/50 before:via-emerald-400/30 before:to-transparent hover:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.08)]">
@@ -42,9 +43,9 @@ export function LeaderboardCard({ leaderboard }: LeaderboardCardProps) {
           </span>
         </div>
 
-        {/* Top workers list */}
+        {/* Top workers list (Top 5) */}
         <div className="mt-4 flex flex-col gap-2">
-          {top.map((worker) => {
+          {topFive.map((worker) => {
             const isUser = worker.is_current_user
 
             return (

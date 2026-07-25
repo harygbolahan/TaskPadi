@@ -211,7 +211,7 @@ export function TaskMarketplacePage() {
       {/* 1. Hero Marketplace Banner */}
       <motion.div
         variants={itemVariants}
-        className="relative overflow-hidden rounded-2xl border-0 bg-linear-to-br from-neutral-900 via-neutral-950 to-neutral-900 p-4 text-white shadow-xl shadow-black/10 before:absolute before:top-0 before:right-0 before:left-0 before:h-[3px] before:bg-linear-to-r before:from-primary before:via-emerald-400 before:to-teal-400 sm:p-6 lg:p-8"
+        className="relative overflow-hidden rounded-2xl border-0 bg-linear-to-br from-neutral-900 via-neutral-950 to-neutral-900 p-4 text-white shadow-xl shadow-black/10 before:absolute before:top-0 before:right-0 before:left-0 before:h-0.75 before:bg-linear-to-r before:from-primary before:via-emerald-400 before:to-teal-400 sm:p-6 lg:p-8"
       >
         <div className="pointer-events-none absolute -top-10 -right-10 size-64 rounded-full bg-primary/15 blur-3xl" />
         <div className="pointer-events-none absolute bottom-0 left-1/3 size-40 rounded-full bg-emerald-500/10 blur-2xl" />
@@ -265,7 +265,7 @@ export function TaskMarketplacePage() {
       {/* 2. Quick Category Filter Pills */}
       <motion.div
         variants={itemVariants}
-        className="flex scrollbar-none items-center gap-0.5 overflow-x-auto pb-1 sm:gap-1.5"
+        className="flex scrollbar-none items-center gap-1.5 overflow-x-auto py-1 sm:gap-2"
       >
         {quickPills.map((pill) => {
           const isSelected = activePillId === pill.id
@@ -274,7 +274,7 @@ export function TaskMarketplacePage() {
               key={pill.id}
               onClick={() => handleQuickPillSelect(pill.id)}
               className={cn(
-                "relative cursor-pointer overflow-hidden rounded-md border-0 px-2 py-1 text-[9px] font-bold whitespace-nowrap transition-colors duration-200 sm:rounded-lg sm:px-2.5 sm:py-1.5 sm:text-[10px] lg:rounded-xl lg:px-3 lg:py-1.5 lg:text-[11px] xl:rounded-2xl xl:px-4 xl:py-2 xl:text-xs",
+                "relative shrink-0 cursor-pointer overflow-hidden rounded-xl border-0 px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors duration-200 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs",
                 isSelected
                   ? "font-extrabold text-primary-foreground"
                   : "bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"
@@ -283,7 +283,7 @@ export function TaskMarketplacePage() {
               {isSelected && (
                 <motion.span
                   layoutId="activeCategoryPill"
-                  className="absolute inset-0 z-0 rounded-md bg-primary shadow-md shadow-primary/20 sm:rounded-lg lg:rounded-xl xl:rounded-2xl"
+                  className="absolute inset-0 z-0 rounded-xl bg-primary shadow-md shadow-primary/20"
                   transition={{ type: "spring", stiffness: 350, damping: 30 }}
                 />
               )}
