@@ -4,8 +4,6 @@ import { AppShellLayout } from "@/components/layout/AppShellLayout"
 import { RequireAuth } from "@/components/auth/RequireAuth"
 import { RequireGuest } from "@/components/auth/RequireGuest"
 import { LandingPage } from "@/pages/LandingPage"
-import { ShowcasePage } from "@/pages/ShowcasePage"
-import { AdminThemePage } from "@/pages/AdminThemePage"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { LoginPage } from "@/pages/auth/LoginPage"
 import { RegisterPage } from "@/pages/auth/RegisterPage"
@@ -32,8 +30,6 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/showcase" element={<ShowcasePage />} />
-        <Route path="/admin/theme" element={<AdminThemePage />} />
 
         <Route element={<RequireGuest />}>
           <Route path="/login" element={<LoginPage />} />

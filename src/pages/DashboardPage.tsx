@@ -157,7 +157,7 @@ export function DashboardPage() {
 
         <motion.div variants={itemVariants} className="flex flex-col gap-4 sm:gap-5 lg:col-span-2">
           <StreakCard streakDays={rewards?.streak_days ?? 0} />
-          <ReferralLinkCard referralLink={referrals?.share_url} />
+          <ReferralLinkCard referralLink={referrals?.share_url ?? null} />
         </motion.div>
 
         {/* Row 2: Leaderboard (2 cols) & Earnings Chart (2 cols) */}
