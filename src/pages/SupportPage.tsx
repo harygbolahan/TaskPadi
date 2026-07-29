@@ -242,6 +242,7 @@ export function SupportPage() {
   const { user } = useAuth()
   const [ticket, setTicket] = React.useState<SupportTicket | null>(null)
   const [loading, setLoading] = React.useState(true)
+  const [startingNew, setStartingNew] = React.useState(false)
   const [body, setBody] = React.useState("")
   const [sending, setSending] = React.useState(false)
   const [uploading, setUploading] = React.useState(false)
@@ -356,10 +357,24 @@ export function SupportPage() {
     )
   }
 
-  if (!ticket) {
+  if (!ticket || startingNew) {
     return (
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 p-4 sm:gap-6 sm:p-6">
-        <StartConversationForm onCreated={(t) => setTicket(t)} />
+        {ticket && (
+          <button
+            type="button"
+            onClick={() => setStartingNew(false)}
+            className="w-fit text-xs font-bold text-muted-foreground hover:text-foreground"
+          >
+            ← Back to previous conversation
+          </button>
+        )}
+        <StartConversationForm
+          onCreated={(t) => {
+            setTicket(t)
+            setStartingNew(false)
+          }}
+        />
       </div>
     )
   }
@@ -380,9 +395,20 @@ export function SupportPage() {
         </div>
 
         {ticket.status === "RESOLVED" && (
-          <span className="w-fit rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-            Resolved — reply to reopen
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-fit rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              Resolved — reply to reopen
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-full text-xs font-bold"
+              onClick={() => setStartingNew(true)}
+            >
+              Start new ticket
+            </Button>
+          </div>
         )}
       </div>
 

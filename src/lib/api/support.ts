@@ -79,8 +79,11 @@ function requestUploadUrl(): Promise<SupportUploadTicket> {
 /** Mirrors tasksApi.uploadProofFile's ticket/PUT mechanics exactly. */
 async function uploadAttachment(ticket: SupportUploadTicket, file: File): Promise<void> {
   const headers: Record<string, string> = { ...ticket.headers }
-  if (ticket.upload_url.startsWith(API_BASE_URL)) {
-    const token = getStoredToken()
+  const matches = ticket.upload_url.startsWith(API_BASE_URL)
+  const token = getStoredToken()
+  // eslint-disable-next-line no-console -- temporary diagnostic, remove after debugging the 401
+  console.log("[support-upload-debug]", { upload_url: ticket.upload_url, API_BASE_URL, matches, hasToken: !!token })
+  if (matches) {
     if (token) headers.Authorization = `Bearer ${token}`
   }
 
