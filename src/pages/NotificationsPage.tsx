@@ -12,6 +12,7 @@ import {
   Sparkles,
   Megaphone,
   ShieldCheck,
+  MessageCircle,
   Check,
   // Settings,
   Clock,
@@ -68,6 +69,7 @@ const FILTER_TABS = [
   { value: "withdrawal", label: "Payments" },
   { value: "reward", label: "Rewards" },
   { value: "security", label: "Security" },
+  { value: "support", label: "Support" },
 ] as const
 
 function getNotificationTypeStyles(type: NotificationType) {
@@ -106,6 +108,13 @@ function getNotificationTypeStyles(type: NotificationType) {
         borderAccent: "before:bg-slate-500",
         icon: ShieldCheck as LucideIcon,
         label: "Security",
+      }
+    case "support":
+      return {
+        badgeBg: "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20",
+        borderAccent: "before:bg-violet-500",
+        icon: MessageCircle as LucideIcon,
+        label: "Support",
       }
     default:
       return {

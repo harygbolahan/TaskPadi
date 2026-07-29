@@ -1,6 +1,6 @@
 import { apiRequest, apiRequestPaginated, type PaginatedResult } from "@/lib/apiClient"
 
-export type NotificationType = "task" | "withdrawal" | "reward" | "promotion" | "announcement" | "security"
+export type NotificationType = "task" | "withdrawal" | "reward" | "promotion" | "announcement" | "security" | "support"
 
 export interface AppNotification {
   uuid: string

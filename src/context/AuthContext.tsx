@@ -3,6 +3,7 @@ import * as React from "react"
 
 import { getStoredToken, setStoredToken, setUnauthorizedHandler } from "@/lib/apiClient"
 import { authApi } from "@/lib/api/auth"
+import { disconnectEcho } from "@/lib/echoClient"
 import type { AuthUser, WorkerProfile, WalletSummary, RegisterPayload, LoginPayload, MeResponse } from "@/lib/api/auth"
 
 type AuthStatus = "loading" | "authenticated" | "guest"
@@ -34,6 +35,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const clearSession = React.useCallback(() => {
     setStoredToken(null)
+    disconnectEcho()
     setState({ status: "guest", user: null, profile: null, wallet: null })
   }, [])
 

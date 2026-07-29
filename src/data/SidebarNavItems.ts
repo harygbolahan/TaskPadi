@@ -9,12 +9,15 @@ import {
   Award,
   Bell,
   User,
+  MessageCircle,
 } from "lucide-react"
 
 export type SidebarNavItem = {
   to: string
   label: string
   icon: LucideIcon
+  /** Marks this item as the one that shows the live support-unread badge. */
+  badgeKey?: "support"
 }
 
 export type SidebarNavGroup = {
@@ -43,6 +46,7 @@ export const SIDEBAR_NAV_GROUPS: SidebarNavGroup[] = [
     label: "Account",
     items: [
       { to: "/achievements", label: "Achievements", icon: Award },
+      { to: "/support", label: "Support", icon: MessageCircle, badgeKey: "support" },
       { to: "/notifications", label: "Notifications", icon: Bell },
       { to: "/profile", label: "Profile", icon: User },
     ],

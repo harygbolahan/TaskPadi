@@ -8,9 +8,17 @@ import { ThemeToggle } from "@/components/ThemeToggle"
 import { UniversalFooter } from "@/components/layout/UniversalFooter"
 import { SIDEBAR_NAV_GROUPS } from "@/data/SidebarNavItems"
 import { useAuth } from "@/context/AuthContext"
+import { supportApi } from "@/lib/api/support"
+import { getEcho } from "@/lib/echoClient"
 import { cn, getInitials } from "@/lib/utils"
 
-function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarNav({
+  onNavigate,
+  supportUnreadCount,
+}: {
+  onNavigate?: () => void
+  supportUnreadCount: number
+}) {
   return (
     <nav className="flex flex-col gap-5">
       {SIDEBAR_NAV_GROUPS.map((group) => (
@@ -18,45 +26,61 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           <p className="mb-1 px-3 text-[10px] font-bold tracking-widest text-muted-foreground/70 uppercase">
             {group.label}
           </p>
-          {group.items.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                cn(
-                  "relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl px-4 py-2.5 text-xs font-semibold transition-all duration-200",
-                  isActive
-                    ? "font-bold text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.span
-                      layoutId="activeNavBackground"
-                      className="absolute inset-0 z-0 rounded-2xl bg-primary shadow-md shadow-primary/20"
-                      transition={{
-                        type: "spring",
-                        stiffness: 350,
-                        damping: 30,
-                      }}
-                    />
-                  )}
-                  <motion.div
-                    whileHover={{ x: 3 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="relative z-10 flex w-full items-center gap-3"
-                  >
-                    <item.icon className="size-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </motion.div>
-                </>
-              )}
-            </NavLink>
-          ))}
+          {group.items.map((item) => {
+            const badgeCount = item.badgeKey === "support" ? supportUnreadCount : 0
+
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  cn(
+                    "relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl px-4 py-2.5 text-xs font-semibold transition-all duration-200",
+                    isActive
+                      ? "font-bold text-primary-foreground"
+                      : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeNavBackground"
+                        className="absolute inset-0 z-0 rounded-2xl bg-primary shadow-md shadow-primary/20"
+                        transition={{
+                          type: "spring",
+                          stiffness: 350,
+                          damping: 30,
+                        }}
+                      />
+                    )}
+                    <motion.div
+                      whileHover={{ x: 3 }}
+                      whileTap={{ scale: 0.97 }}
+                      className="relative z-10 flex w-full items-center gap-3"
+                    >
+                      <item.icon className="size-4 shrink-0" />
+                      <span className="flex-1">{item.label}</span>
+                      {badgeCount > 0 && (
+                        <span
+                          className={cn(
+                            "flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold",
+                            isActive
+                              ? "bg-primary-foreground/25 text-primary-foreground"
+                              : "bg-primary text-primary-foreground"
+                          )}
+                        >
+                          {badgeCount > 9 ? "9+" : badgeCount}
+                        </span>
+                      )}
+                    </motion.div>
+                  </>
+                )}
+              </NavLink>
+            )
+          })}
         </div>
       ))}
     </nav>
@@ -104,12 +128,47 @@ function OnboardingBanner() {
 
 export function AppShellLayout() {
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false)
+  const [supportUnreadCount, setSupportUnreadCount] = React.useState(0)
   const { user, profile, logout } = useAuth()
   const navigate = useNavigate()
 
   const displayName = user ? `${user.first_name} ${user.last_name}`.trim() : ""
   const initials = getInitials(user?.first_name, user?.last_name)
   const levelBadge = profile ? `Level ${profile.level}` : ""
+
+  const refreshSupportUnreadCount = React.useCallback(() => {
+    supportApi
+      .getCurrentTicket()
+      .then((ticket) => setSupportUnreadCount(ticket?.unread_count ?? 0))
+      .catch(() => {
+        // Fallback-only signal — a failed poll just leaves the last known count.
+      })
+  }, [])
+
+  // Mounted once at the shell level (not page level) so the badge stays
+  // live even when the worker isn't on /support. 60s poll is the fallback;
+  // the Echo subscription below triggers an immediate refresh on new
+  // messages when Pusher is configured.
+  React.useEffect(() => {
+    refreshSupportUnreadCount()
+    const interval = setInterval(refreshSupportUnreadCount, 60_000)
+    return () => clearInterval(interval)
+  }, [refreshSupportUnreadCount])
+
+  React.useEffect(() => {
+    if (!user) return
+
+    const echo = getEcho()
+    if (!echo) return
+
+    const channel = echo.private(`worker.${user.uuid}`)
+    channel.listen(".support.message.posted", refreshSupportUnreadCount)
+
+    return () => {
+      channel.stopListening(".support.message.posted")
+      echo.leave(`worker.${user.uuid}`)
+    }
+  }, [user, refreshSupportUnreadCount])
 
   function handleLogout(e: React.MouseEvent) {
     e.preventDefault()
@@ -162,7 +221,7 @@ export function AppShellLayout() {
             </div>
           </div>
 
-          <SidebarNav />
+          <SidebarNav supportUnreadCount={supportUnreadCount} />
         </div>
 
         {/* Sidebar Footer Logout */}
@@ -294,7 +353,10 @@ export function AppShellLayout() {
                     </div>
                   </div>
 
-                  <SidebarNav onNavigate={() => setMobileNavOpen(false)} />
+                  <SidebarNav
+                    onNavigate={() => setMobileNavOpen(false)}
+                    supportUnreadCount={supportUnreadCount}
+                  />
                 </div>
 
                 <div className="border-t border-sidebar-border pt-4">
