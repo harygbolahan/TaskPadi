@@ -26,10 +26,11 @@ function verifyErrorMessage(error: unknown): string {
 
 export function VerifyEmailPage() {
   const navigate = useNavigate()
-  const { refreshUser } = useAuth()
+  const { logout, refreshUser } = useAuth()
   const [code, setCode] = React.useState(["", "", "", "", "", ""])
   const [isLoading, setIsLoading] = React.useState(false)
   const [isResending, setIsResending] = React.useState(false)
+  const [isLoggingOut, setIsLoggingOut] = React.useState(false)
   const inputRefs = React.useRef<(HTMLInputElement | null)[]>([])
 
   function handleChange(index: number, value: string) {
@@ -73,6 +74,15 @@ export function VerifyEmailPage() {
       })
   }
 
+  function handleLogout() {
+    if (isLoggingOut) return
+
+    setIsLoggingOut(true)
+    logout()
+      .then(() => navigate("/login"))
+      .finally(() => setIsLoggingOut(false))
+  }
+
   function handleResend() {
     if (isLoading || isResending) return
 
@@ -109,6 +119,15 @@ export function VerifyEmailPage() {
             className="font-bold text-primary hover:text-emerald-500 transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
           >
             Resend code
+          </button>
+          <br />
+          <button
+            type="button"
+            disabled={isLoading || isLoggingOut}
+            onClick={handleLogout}
+            className="mt-1.5 font-bold text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+          >
+            Log out
           </button>
         </>
       }

@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { User, Mail, Lock, Eye, EyeOff, Loader2, Phone, Gift } from "lucide-react"
+import { User, AtSign, Mail, Lock, Eye, EyeOff, Loader2, Phone, Gift } from "lucide-react"
 
 import { AuthLayout } from "@/components/layout/AuthLayout"
 import { Button } from "@/components/ui/Button"
@@ -32,6 +32,7 @@ export function RegisterPage() {
   const [firstName, setFirstName] = React.useState("")
   const [lastName, setLastName] = React.useState("")
   const [email, setEmail] = React.useState("")
+  const [username, setUsername] = React.useState("")
   const [phone, setPhone] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [confirmPassword, setConfirmPassword] = React.useState("")
@@ -41,6 +42,8 @@ export function RegisterPage() {
 
   // Password strength regex: min 8 chars, 1 uppercase, 1 lowercase, 1 number
   const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/
+  // Lowercase letters, numbers, underscores only — mirrors the backend rule
+  const usernameRegex = /^[a-z0-9_]{3,30}$/
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -55,6 +58,18 @@ export function RegisterPage() {
     }
     if (!email) {
       toast.error("Please enter your email address")
+      return
+    }
+    if (!username.trim()) {
+      toast.error("Please choose a username")
+      return
+    }
+    if (!usernameRegex.test(username)) {
+      toast.error("Username must be 3-30 characters and can only contain lowercase letters, numbers, and underscores")
+      return
+    }
+    if (!phone.trim()) {
+      toast.error("Please enter your phone number")
       return
     }
     if (!password) {
@@ -78,9 +93,10 @@ export function RegisterPage() {
       first_name: firstName.trim(),
       last_name: lastName.trim(),
       email,
+      username,
       password,
       password_confirmation: confirmPassword,
-      phone: phone.trim() || undefined,
+      phone: phone.trim(),
       referral_code: referralCode.trim() || undefined,
     })
       .then(() => {
@@ -174,10 +190,31 @@ export function RegisterPage() {
           </div>
         </div>
 
+        {/* Username */}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="username" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            Username
+          </Label>
+          <div className="relative">
+            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/80 pointer-events-none">
+              <AtSign className="size-4" />
+            </div>
+            <Input
+              id="username"
+              placeholder="jamie_doe"
+              required
+              disabled={isLoading}
+              value={username}
+              onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+              className="pl-10 pr-4 h-10 rounded-xl bg-background/40 dark:bg-black/20 border-border/80 focus-visible:border-primary focus-visible:ring-primary/10 transition-all placeholder:text-muted-foreground/60 text-sm"
+            />
+          </div>
+        </div>
+
         {/* Phone Number */}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="phone" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Phone number <span className="text-[9px] font-medium text-muted-foreground/60">(Optional)</span>
+            Phone number
           </Label>
           <div className="relative">
             <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/80 pointer-events-none">
@@ -187,6 +224,7 @@ export function RegisterPage() {
               id="phone"
               type="tel"
               placeholder="+234..."
+              required
               disabled={isLoading}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
