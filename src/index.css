@@ -1,15 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/dm-sans";
 @import "@fontsource-variable/sora";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-sans: 'DM Sans Variable', sans-serif;
+    --font-sans: 'Sora Variable', sans-serif;
     --font-heading: 'Sora Variable', sans-serif;
-    --font-mono: 'DM Sans Variable', sans-serif;
+    --font-mono: 'Sora Variable', sans-serif;
     --color-success: var(--success);
     --color-success-foreground: var(--success-foreground);
     --color-warning: var(--warning);
