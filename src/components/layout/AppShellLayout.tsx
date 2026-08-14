@@ -196,9 +196,7 @@ export function AppShellLayout() {
               <span className="font-heading text-sm leading-tight font-bold text-foreground">
                 Task Farm
               </span>
-              <span className="text-[10px] font-medium text-muted-foreground">
-                SAAS Platform
-              </span>
+            
             </div>
           </Link>
 
