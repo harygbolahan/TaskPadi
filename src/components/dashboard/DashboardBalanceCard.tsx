@@ -43,7 +43,6 @@ export function DashboardBalanceCard({
   const bonus = bonusFormatted ?? wallet?.bonus?.formatted ?? "₦0.00"
   const total =
     balanceFormatted ??
-    wallet?.lifetime_earned?.formatted ??
     (wallet
       ? `₦${((wallet.available.kobo + wallet.pending.kobo + wallet.bonus.kobo) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
       : "—")

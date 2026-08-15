@@ -46,6 +46,17 @@ import {
   SelectValue,
 } from "@/components/ui/Select"
 import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxPopup,
+  ComboboxSearchInput,
+  ComboboxTrigger,
+  ComboboxValue,
+} from "@/components/ui/Combobox"
+import {
   Table,
   TableBody,
   TableCell,
@@ -94,7 +105,7 @@ const itemVariants: Variants = {
 
 function statusGroup(status: Withdrawal["status"]): StatusGroup {
   if (status === "PAID") return "Completed"
-  if (status === "REJECTED" || status === "REVERSED") return "Rejected"
+  if (status === "REJECTED" || status === "REVERSED" || status === "FAILED") return "Rejected"
   return "Processing"
 }
 
@@ -130,6 +141,7 @@ function errorMessage(error: unknown): string {
 export function WithdrawalsPage() {
   const [wallet, setWallet] = React.useState<WalletSummary | null>(null)
   const [banks, setBanks] = React.useState<Bank[]>([])
+  const bankItems = React.useMemo(() => banks.map((b) => ({ value: b.uuid, label: b.name })), [banks])
   const [bankAccounts, setBankAccounts] = React.useState<BankAccount[]>([])
   const [selectedBankId, setSelectedBankId] = React.useState("")
 
@@ -782,18 +794,28 @@ export function WithdrawalsPage() {
                         <Label htmlFor="bank-select" className="text-xs font-bold">
                           Select Bank
                         </Label>
-                        <Select value={newBankUuid} onValueChange={(val) => setNewBankUuid(val || "")}>
-                          <SelectTrigger id="bank-select" className="h-11 rounded-2xl text-xs font-medium">
-                            <SelectValue placeholder="Select bank" />
-                          </SelectTrigger>
-                          <SelectContent className="max-h-56 rounded-2xl">
-                            {banks.map((b) => (
-                              <SelectItem key={b.uuid} value={b.uuid} className="text-xs">
-                                {b.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <Combobox
+                          items={bankItems}
+                          value={bankItems.find((item) => item.value === newBankUuid) ?? null}
+                          onValueChange={(val) => setNewBankUuid((val as { value: string; label: string } | null)?.value ?? "")}
+                        >
+                          <ComboboxTrigger id="bank-select">
+                            <ComboboxValue placeholder="Select bank" />
+                          </ComboboxTrigger>
+                          <ComboboxPopup className="max-h-72">
+                            <ComboboxSearchInput placeholder="Search banks…" />
+                            <ComboboxList className="max-h-56">
+                              <ComboboxEmpty>No banks match your search.</ComboboxEmpty>
+                              <ComboboxCollection>
+                                {(item: { value: string; label: string }) => (
+                                  <ComboboxItem key={item.value} value={item}>
+                                    {item.label}
+                                  </ComboboxItem>
+                                )}
+                              </ComboboxCollection>
+                            </ComboboxList>
+                          </ComboboxPopup>
+                        </Combobox>
                       </div>
 
                       <div className="space-y-1.5">
