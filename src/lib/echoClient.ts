@@ -3,7 +3,7 @@ import Pusher from "pusher-js"
 
 import { getStoredToken } from "@/lib/apiClient"
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000/api/v1"
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "https://server.taskpadi.ng/api/v1"
 const PUSHER_APP_KEY = import.meta.env.VITE_PUSHER_APP_KEY as string | undefined
 const PUSHER_APP_CLUSTER = import.meta.env.VITE_PUSHER_APP_CLUSTER as string | undefined
 

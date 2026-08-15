@@ -1,6 +1,6 @@
 import { apiRequest, getStoredToken } from "@/lib/apiClient"
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000/api/v1"
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "https://server.taskpadi.ng/api/v1"
 
 export type TicketStatus = "OPEN" | "RESOLVED" | "CLOSED"
 export type TicketMode = "BOT" | "AWAITING_HUMAN" | "HUMAN"

@@ -2,7 +2,7 @@ import { apiRequest, apiRequestPaginated, getStoredToken, type PaginatedResult }
 import type { Money } from "@/lib/api/types"
 import type { Assignment, ProofRequirement } from "@/lib/api/assignments"
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000/api/v1"
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "https://server.taskpadi.ng/api/v1"
 
 export interface TaskListing {
   uuid: string
