@@ -1,4 +1,3 @@
-import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox"
 
 import { cn } from "@/lib/utils"
@@ -6,8 +5,16 @@ import { ChevronDownIcon, CheckIcon, SearchIcon } from "lucide-react"
 
 const Combobox = ComboboxPrimitive.Root
 
-function ComboboxValue({ className, ...props }: ComboboxPrimitive.Value.Props) {
-  return <ComboboxPrimitive.Value data-slot="combobox-value" className={cn("flex flex-1 text-left", className)} {...props} />
+type ComboboxValueProps = ComboboxPrimitive.Value.Props & {
+  className?: string
+}
+
+function ComboboxValue({ className, ...props }: ComboboxValueProps) {
+  return (
+    <span data-slot="combobox-value" className={cn("flex flex-1 text-left", className)}>
+      <ComboboxPrimitive.Value {...props} />
+    </span>
+  )
 }
 
 function ComboboxTrigger({
