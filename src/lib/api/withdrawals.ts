@@ -48,13 +48,8 @@ function requestWithdrawal(amountKobo: number, bankAccountUuid: string, otpCode:
   })
 }
 
-function cancelWithdrawal(uuid: string): Promise<Withdrawal> {
-  return apiRequest<Withdrawal>(`/me/withdrawals/${uuid}/cancel`, { method: "POST" })
-}
-
 export const withdrawalsApi = {
   listWithdrawals,
   getWithdrawalQuote,
   requestWithdrawal,
-  cancelWithdrawal,
 }

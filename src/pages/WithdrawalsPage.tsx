@@ -159,7 +159,6 @@ export function WithdrawalsPage() {
   const [searchQuery, setSearchQuery] = React.useState("")
   const [viewMode, setViewMode] = React.useState<"grid" | "table">("grid")
   const [copiedText, setCopiedText] = React.useState<string | null>(null)
-  const [cancellingUuid, setCancellingUuid] = React.useState<string | null>(null)
 
   // Withdraw confirm dialog (review -> request code -> enter code -> submit)
   const [isConfirmOpen, setIsConfirmOpen] = React.useState(false)
@@ -417,19 +416,6 @@ export function WithdrawalsPage() {
         toast.success("Bank account removed")
       })
       .catch((error) => toast.error(errorMessage(error)))
-  }
-
-  const handleCancelWithdrawal = (uuid: string) => {
-    setCancellingUuid(uuid)
-    withdrawalsApi
-      .cancelWithdrawal(uuid)
-      .then(() => {
-        toast.success("Withdrawal request cancelled")
-        refreshWithdrawals()
-        walletApi.getWallet().then(setWallet).catch(() => {})
-      })
-      .catch((error) => toast.error(errorMessage(error)))
-      .finally(() => setCancellingUuid(null))
   }
 
   const selectedBank = bankAccounts.find((b) => b.uuid === selectedBankId)
@@ -1125,16 +1111,6 @@ export function WithdrawalsPage() {
                           </div>
                         )}
 
-                        {item.status === "PENDING_REVIEW" && (
-                          <button
-                            onClick={() => handleCancelWithdrawal(item.uuid)}
-                            disabled={cancellingUuid === item.uuid}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-500/30 px-2.5 py-1 text-[11px] font-bold text-rose-600 transition-colors hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-rose-400"
-                          >
-                            {cancellingUuid === item.uuid ? <Loader2 className="size-3 animate-spin" /> : <XCircle className="size-3" />}
-                            Cancel Request
-                          </button>
-                        )}
                       </div>
 
                       {/* Footer Date & Fee */}
@@ -1191,18 +1167,7 @@ export function WithdrawalsPage() {
                             </TableCell>
                             <TableCell className="text-xs text-muted-foreground">{formatDate(item.created_at)}</TableCell>
                             <TableCell className="text-right">
-                              {item.status === "PENDING_REVIEW" ? (
-                                <button
-                                  onClick={() => handleCancelWithdrawal(item.uuid)}
-                                  disabled={cancellingUuid === item.uuid}
-                                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-500/30 px-2.5 py-1 text-[11px] font-bold text-rose-600 transition-colors hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-rose-400"
-                                >
-                                  {cancellingUuid === item.uuid ? <Loader2 className="size-3 animate-spin" /> : <XCircle className="size-3" />}
-                                  Cancel
-                                </button>
-                              ) : (
-                                <span className="text-xs text-muted-foreground">—</span>
-                              )}
+                              <span className="text-xs text-muted-foreground">—</span>
                             </TableCell>
                           </TableRow>
                         )

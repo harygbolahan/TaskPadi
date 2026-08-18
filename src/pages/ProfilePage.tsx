@@ -2,7 +2,6 @@ import * as React from "react"
 import { Link } from "react-router-dom"
 import {
   CheckCircle2,
-  CircleDashed,
   Landmark,
   User,
   Lock,
@@ -12,7 +11,6 @@ import {
   Copy,
   Check,
   Plus,
-  ShieldAlert,
   Mail,
   Globe,
   Phone,
@@ -42,7 +40,6 @@ import { socialAccountsApi, type SocialAccount, type SocialPlatform } from "@/li
 import { devicesApi, type Device } from "@/lib/api/devices"
 import { profileApi } from "@/lib/api/profile"
 import { securityApi, type TwoFactorSetup } from "@/lib/api/security"
-import { kycApi, type KycSummary } from "@/lib/api/kyc"
 import { ApiError } from "@/lib/apiClient"
 import { toast } from "@/lib/ToastManager"
 import { cn } from "@/lib/utils"
@@ -99,17 +96,11 @@ export function ProfilePage() {
 
   const [socialAccounts, setSocialAccounts] = React.useState<SocialAccount[]>([])
   const [socialBusyPlatform, setSocialBusyPlatform] = React.useState<SocialPlatform | null>(null)
-  const [verificationModal, setVerificationModal] = React.useState<{ code: string; account: SocialAccount } | null>(null)
+  const [connectModalPlatform, setConnectModalPlatform] = React.useState<SocialPlatform | null>(null)
+  const [connectHandle, setConnectHandle] = React.useState("")
 
   const [devices, setDevices] = React.useState<Device[]>([])
   const [devicesLoading, setDevicesLoading] = React.useState(true)
-
-  const [kyc, setKyc] = React.useState<KycSummary | null>(null)
-  const [isKYCModalOpen, setIsKYCModalOpen] = React.useState(false)
-  const [kycIdType, setKycIdType] = React.useState("National Identity Card")
-  const [kycIdNumber, setKycIdNumber] = React.useState("")
-  const [kycFile, setKycFile] = React.useState<File | null>(null)
-  const [kycSubmitting, setKycSubmitting] = React.useState(false)
 
   const [twoFactorModal, setTwoFactorModal] = React.useState<"setup" | "confirm" | "recovery" | "disable" | null>(null)
   const [twoFactorSetup, setTwoFactorSetup] = React.useState<TwoFactorSetup | null>(null)
@@ -121,7 +112,6 @@ export function ProfilePage() {
   React.useEffect(() => {
     bankAccountsApi.listBankAccounts().then(setBankAccounts).catch((err: unknown) => toast.error(errorMessage(err)))
     socialAccountsApi.list().then(setSocialAccounts).catch((err: unknown) => toast.error(errorMessage(err)))
-    kycApi.getKycStatus().then(setKyc).catch((err: unknown) => toast.error(errorMessage(err)))
     devicesApi
       .list()
       .then(setDevices)
@@ -171,49 +161,23 @@ export function ProfilePage() {
     return socialAccounts.find((a) => a.platform === platform)
   }
 
-  async function handleConnectSocial(platform: SocialPlatform) {
-    const handle = window.prompt(`Enter your ${PLATFORMS.find((p) => p.value === platform)?.label} handle`)
-    if (!handle?.trim()) return
+  function openConnectSocial(platform: SocialPlatform) {
+    setConnectHandle("")
+    setConnectModalPlatform(platform)
+  }
+
+  async function submitConnectSocial(e: React.FormEvent) {
+    e.preventDefault()
+    const platform = connectModalPlatform
+    if (!platform || !connectHandle.trim()) return
 
     setSocialBusyPlatform(platform)
     try {
-      const account = await socialAccountsApi.link(platform, handle.trim())
-      const challenge = await socialAccountsApi.requestVerification(account.uuid)
-      setVerificationModal({ code: challenge.verification_code, account: challenge.account })
+      await socialAccountsApi.link(platform, connectHandle.trim())
       const updated = await socialAccountsApi.list()
       setSocialAccounts(updated)
-    } catch (err) {
-      toast.error(errorMessage(err))
-    } finally {
-      setSocialBusyPlatform(null)
-    }
-  }
-
-  async function handleContinueVerification(account: SocialAccount) {
-    setSocialBusyPlatform(account.platform)
-    try {
-      const challenge = await socialAccountsApi.requestVerification(account.uuid)
-      setVerificationModal({ code: challenge.verification_code, account: challenge.account })
-    } catch (err) {
-      toast.error(errorMessage(err))
-    } finally {
-      setSocialBusyPlatform(null)
-    }
-  }
-
-  async function handleCheckVerification() {
-    if (!verificationModal) return
-    setSocialBusyPlatform(verificationModal.account.platform)
-    try {
-      const updated = await socialAccountsApi.list()
-      setSocialAccounts(updated)
-      const refreshed = updated.find((a) => a.uuid === verificationModal.account.uuid)
-      if (refreshed?.status === "VERIFIED") {
-        toast.success(`${PLATFORMS.find((p) => p.value === refreshed.platform)?.label} verified!`)
-        setVerificationModal(null)
-      } else {
-        toast.error("Not verified yet. Make sure the code is in your bio and try again.")
-      }
+      toast.success(`${PLATFORMS.find((p) => p.value === platform)?.label} connected and verified!`)
+      setConnectModalPlatform(null)
     } catch (err) {
       toast.error(errorMessage(err))
     } finally {
@@ -257,28 +221,6 @@ export function ProfilePage() {
       toast.success("All other active sessions revoked.")
     } catch (err) {
       toast.error(errorMessage(err))
-    }
-  }
-
-  async function handleKYCSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!kycIdNumber.trim() || !kycFile) {
-      toast.error("Provide an ID number and upload a document.")
-      return
-    }
-
-    setKycSubmitting(true)
-    try {
-      const ticket = await kycApi.getUploadUrl()
-      await kycApi.uploadDocument(ticket, kycFile)
-      const summary = await kycApi.submitKyc(kycIdType, kycIdNumber.trim(), ticket.key)
-      setKyc(summary)
-      setIsKYCModalOpen(false)
-      toast.success("Identity verification submitted for review.")
-    } catch (err) {
-      toast.error(errorMessage(err))
-    } finally {
-      setKycSubmitting(false)
     }
   }
 
@@ -729,22 +671,17 @@ export function ProfilePage() {
                         <div>
                           <span className="block text-xs font-bold text-foreground">{platform.label}</span>
                           <span className={cn("block text-[10px] font-semibold", isVerified ? "text-primary" : "text-muted-foreground/60")}>
-                            {account ? (isVerified ? `@${account.handle}` : `@${account.handle} (pending verification)`) : "Not connected"}
+                            {account ? `@${account.handle}` : "Not connected"}
                           </span>
                         </div>
                       </div>
 
                       {!account && (
-                        <Button size="sm" onClick={() => void handleConnectSocial(platform.value)} disabled={isBusy} className="h-8 cursor-pointer rounded-lg px-3 text-[10px] font-bold sm:h-8 sm:rounded-xl sm:px-3.5 sm:text-xs">
+                        <Button size="sm" onClick={() => openConnectSocial(platform.value)} disabled={isBusy} className="h-8 cursor-pointer rounded-lg px-3 text-[10px] font-bold sm:h-8 sm:rounded-xl sm:px-3.5 sm:text-xs">
                           {isBusy ? <Loader2 className="size-3.5 animate-spin" /> : "Connect"}
                         </Button>
                       )}
-                      {account && !isVerified && (
-                        <Button size="sm" variant="outline" onClick={() => void handleContinueVerification(account)} disabled={isBusy} className="h-8 cursor-pointer rounded-lg border-border px-3 text-[10px] font-bold sm:h-8 sm:rounded-xl sm:px-3.5 sm:text-xs">
-                          {isBusy ? <Loader2 className="size-3.5 animate-spin" /> : "Finish verification"}
-                        </Button>
-                      )}
-                      {account && isVerified && (
+                      {account && (
                         <Button
                           size="sm"
                           variant="outline"
@@ -791,40 +728,6 @@ export function ProfilePage() {
                     {user.email_verified ? <CheckCircle2 className="size-3.5" /> : null} {user.email_verified ? "Verified" : "Pending"}
                   </Badge>
                 </div>
-
-                <div className={cn(
-                  "flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-2xl border p-3.5 sm:p-4 transition-all duration-300",
-                  kyc?.status === "APPROVED" ? "border-emerald-500/20 bg-emerald-500/5" : kyc?.status === "REJECTED" ? "border-rose-500/20 bg-rose-500/5" : "border-amber-500/20 bg-amber-500/5"
-                )}>
-                  <div className="flex items-center gap-3">
-                    <div className={cn(
-                      "shrink-0 rounded-xl border p-2",
-                      kyc?.status === "APPROVED" ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500" : kyc?.status === "REJECTED" ? "border-rose-500/20 bg-rose-500/10 text-rose-500" : "border-amber-500/20 bg-amber-500/10 text-amber-500"
-                    )}>
-                      <Shield className="size-4.5" />
-                    </div>
-                    <div>
-                      <span className="block text-xs font-bold text-foreground">Identity Verification (KYC)</span>
-                      <span className="text-[10px] font-medium text-muted-foreground">
-                        {kyc?.status === "REJECTED" && kyc.rejection_reason ? `Rejected: ${kyc.rejection_reason}` : "Verify ID to unlock unlimited tasks & payouts"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {kyc?.status === "APPROVED" ? (
-                    <Badge className="h-6 gap-1.5 self-start sm:self-auto rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                      <CheckCircle2 className="size-3.5" /> Verified
-                    </Badge>
-                  ) : kyc?.status === "PENDING" ? (
-                    <Badge className="h-6 gap-1.5 self-start sm:self-auto rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 text-[10px] font-bold text-amber-600">
-                      Under review
-                    </Badge>
-                  ) : (
-                    <Button onClick={() => setIsKYCModalOpen(true)} size="sm" className="h-8 w-full sm:w-auto cursor-pointer rounded-xl border-0 bg-amber-500 px-4 text-xs font-bold text-white shadow-xs hover:bg-amber-600">
-                      {kyc?.status === "REJECTED" ? "Resubmit verification" : "Start verification"}
-                    </Button>
-                  )}
-                </div>
               </div>
             </Card>
           </TabsContent>
@@ -843,96 +746,10 @@ export function ProfilePage() {
         </Tabs>
       </motion.div>
 
-      {/* Identity Verification KYC Modal */}
+
+      {/* Connect social account modal */}
       <AnimatePresence>
-        {isKYCModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="relative w-full max-w-md max-h-[90vh] overflow-y-auto scrollbar-none space-y-5 rounded-3xl border border-border/60 bg-card p-5 sm:p-6 shadow-2xl"
-            >
-              <button onClick={() => setIsKYCModalOpen(false)} className="absolute top-4 right-4 cursor-pointer rounded-full border-0 p-2 text-muted-foreground transition-colors hover:bg-muted">
-                <X className="size-4" />
-              </button>
-
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-0.5 text-xs font-bold text-amber-500">
-                  <ShieldAlert className="size-3.5" /> KYC Verification
-                </div>
-                <h3 className="font-heading text-lg font-extrabold text-foreground">Verify Identity</h3>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Submit government identification to fully audit your workspace account and unlock large cash payouts.
-                </p>
-              </div>
-
-              <form onSubmit={(e) => void handleKYCSubmit(e)} className="space-y-4 text-xs font-semibold">
-                <div className="flex flex-col gap-1.5">
-                  <Label className="font-bold text-foreground">Select Government ID Type</Label>
-                  <select
-                    value={kycIdType}
-                    onChange={(e) => setKycIdType(e.target.value)}
-                    className="h-11 w-full cursor-pointer rounded-2xl border border-border/40 bg-muted/40 px-3 text-xs font-semibold outline-hidden hover:bg-muted/60 focus:border-primary/50 focus:bg-background sm:text-sm dark:hover:bg-muted/30"
-                  >
-                    <option value="National Identity Card">National Identity Card (NIN)</option>
-                    <option value="International Passport">International Passport</option>
-                    <option value="Drivers License">Driver's License</option>
-                    <option value="Voters Card">Voter's Card</option>
-                  </select>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <Label className="font-bold text-foreground">Identification Reference Number</Label>
-                  <Input
-                    type="text"
-                    value={kycIdNumber}
-                    onChange={(e) => setKycIdNumber(e.target.value)}
-                    placeholder="Enter document number (e.g. 12345678901)"
-                    required
-                    className="h-11 rounded-2xl border-border/60 bg-muted/30 font-mono text-xs font-semibold sm:text-sm"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <Label className="font-bold text-foreground">Upload Document</Label>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,application/pdf"
-                    onChange={(e) => setKycFile(e.target.files?.[0] ?? null)}
-                    required
-                    className="text-[11px] text-foreground file:mr-3 file:rounded-xl file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-primary"
-                  />
-                  <span className="block text-[10px] font-medium text-muted-foreground">
-                    Your credentials will only be processed for security verification audits.
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-end gap-3 border-t border-border/40 pt-3.5">
-                  <Button type="button" variant="outline" onClick={() => setIsKYCModalOpen(false)} className="h-10 cursor-pointer rounded-2xl border-border text-xs font-bold">
-                    Cancel
-                  </Button>
-                  <Button type="submit" disabled={kycSubmitting} className="h-10 cursor-pointer gap-1.5 rounded-2xl border-0 bg-emerald-500 px-5 text-xs font-bold text-white shadow-md shadow-emerald-500/10 hover:bg-emerald-600">
-                    {kycSubmitting ? (
-                      <>
-                        <CircleDashed className="size-4 animate-spin" /> Verifying...
-                      </>
-                    ) : (
-                      <>
-                        <Check className="size-4" /> Submit Verification
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Social verification code modal */}
-      <AnimatePresence>
-        {verificationModal && (
+        {connectModalPlatform && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -940,36 +757,41 @@ export function ProfilePage() {
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               className="relative w-full max-w-sm space-y-5 rounded-3xl border border-border/60 bg-card p-5 sm:p-6 shadow-2xl"
             >
-              <button onClick={() => setVerificationModal(null)} className="absolute top-4 right-4 cursor-pointer rounded-full border-0 p-2 text-muted-foreground transition-colors hover:bg-muted">
+              <button
+                onClick={() => setConnectModalPlatform(null)}
+                className="absolute top-4 right-4 cursor-pointer rounded-full border-0 p-2 text-muted-foreground transition-colors hover:bg-muted"
+              >
                 <X className="size-4" />
               </button>
 
               <div className="space-y-1">
-                <h3 className="font-heading text-lg font-extrabold text-foreground">Verify your account</h3>
+                <h3 className="font-heading text-lg font-extrabold text-foreground">
+                  Connect {PLATFORMS.find((p) => p.value === connectModalPlatform)?.label}
+                </h3>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Add this code to your {PLATFORMS.find((p) => p.value === verificationModal.account.platform)?.label} bio, then verify.
+                  Enter your {PLATFORMS.find((p) => p.value === connectModalPlatform)?.label} handle to link and verify this account.
                 </p>
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/30 px-4 py-3">
-                <span className="font-mono text-lg font-bold tracking-widest text-foreground">{verificationModal.code}</span>
-                <button
-                  type="button"
-                  onClick={() => void navigator.clipboard.writeText(verificationModal.code).then(() => toast.success("Code copied"))}
-                  className="cursor-pointer rounded-lg p-1.5 text-muted-foreground hover:bg-muted"
+              <form onSubmit={(e) => void submitConnectSocial(e)} className="space-y-4">
+                <div className="flex flex-col gap-1.5">
+                  <Label className="font-bold text-foreground">Handle</Label>
+                  <Input
+                    autoFocus
+                    value={connectHandle}
+                    onChange={(e) => setConnectHandle(e.target.value)}
+                    placeholder="yourusername"
+                    className="h-11 rounded-2xl"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  disabled={!connectHandle.trim() || socialBusyPlatform === connectModalPlatform}
+                  className="h-10 w-full cursor-pointer rounded-2xl font-bold"
                 >
-                  <ClipboardCopy className="size-4" />
-                </button>
-              </div>
-
-              <Button
-                type="button"
-                disabled={socialBusyPlatform === verificationModal.account.platform}
-                onClick={() => void handleCheckVerification()}
-                className="h-10 w-full cursor-pointer rounded-2xl font-bold"
-              >
-                {socialBusyPlatform === verificationModal.account.platform ? <Loader2 className="size-4 animate-spin" /> : "I've added the code — verify"}
-              </Button>
+                  {socialBusyPlatform === connectModalPlatform ? <Loader2 className="size-4 animate-spin" /> : "Connect"}
+                </Button>
+              </form>
             </motion.div>
           </div>
         )}
