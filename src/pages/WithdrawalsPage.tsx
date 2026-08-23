@@ -171,11 +171,13 @@ export function WithdrawalsPage() {
   // Now" click starts a fresh one.
   const [withdrawIdempotencyKey, setWithdrawIdempotencyKey] = React.useState("")
 
-  // Add Bank dialog (form -> request code -> enter code -> submit)
+  // Add Bank dialog (form -> resolve name -> confirm -> request code -> enter code -> submit)
   const [isAddBankOpen, setIsAddBankOpen] = React.useState(false)
-  const [addBankStep, setAddBankStep] = React.useState<"form" | "otp">("form")
+  const [addBankStep, setAddBankStep] = React.useState<"form" | "confirm" | "otp">("form")
   const [newBankUuid, setNewBankUuid] = React.useState("")
   const [newAccountNumber, setNewAccountNumber] = React.useState("")
+  const [resolvedAccountName, setResolvedAccountName] = React.useState<string | null>(null)
+  const [addBankResolving, setAddBankResolving] = React.useState(false)
   const [addBankOtpSentTo, setAddBankOtpSentTo] = React.useState<string | null>(null)
   const [addBankOtpCode, setAddBankOtpCode] = React.useState("")
   const [addBankOtpRequesting, setAddBankOtpRequesting] = React.useState(false)
@@ -349,7 +351,7 @@ export function WithdrawalsPage() {
     }
   }
 
-  const handleRequestAddBankOtp = async () => {
+  const handleResolveAddBank = async () => {
     if (!newBankUuid) {
       toast.error("Select a bank first")
       return
@@ -358,6 +360,19 @@ export function WithdrawalsPage() {
       toast.error("Enter a valid 10-digit account number")
       return
     }
+    setAddBankResolving(true)
+    try {
+      const { account_name } = await bankAccountsApi.resolveBankAccount(newBankUuid, newAccountNumber)
+      setResolvedAccountName(account_name)
+      setAddBankStep("confirm")
+    } catch (error) {
+      toast.error(errorMessage(error))
+    } finally {
+      setAddBankResolving(false)
+    }
+  }
+
+  const handleRequestAddBankOtp = async () => {
     setAddBankOtpRequesting(true)
     try {
       const challenge = await otpApi.requestOtp("BANK_ACCOUNT_ADD")
@@ -385,6 +400,7 @@ export function WithdrawalsPage() {
       setAddBankStep("form")
       setNewBankUuid("")
       setNewAccountNumber("")
+      setResolvedAccountName(null)
       setAddBankOtpCode("")
     } catch (error) {
       toast.error(errorMessage(error))
@@ -751,6 +767,7 @@ export function WithdrawalsPage() {
                     setAddBankStep("form")
                     setNewBankUuid("")
                     setNewAccountNumber("")
+                    setResolvedAccountName(null)
                     setAddBankOtpCode("")
                   }
                 }}
@@ -765,12 +782,18 @@ export function WithdrawalsPage() {
                 <DialogContent className="max-w-md rounded-3xl">
                   <DialogHeader>
                     <DialogTitle className="font-heading text-lg font-extrabold">
-                      {addBankStep === "form" ? "Add Payout Bank Account" : "Enter Verification Code"}
+                      {addBankStep === "form"
+                        ? "Add Payout Bank Account"
+                        : addBankStep === "confirm"
+                          ? "Confirm Account Details"
+                          : "Enter Verification Code"}
                     </DialogTitle>
                     <DialogDescription className="text-xs">
                       {addBankStep === "form"
                         ? "Link your Nigerian bank account to receive withdrawals."
-                        : `We sent a code to ${addBankOtpSentTo ?? "your registered contact"}.`}
+                        : addBankStep === "confirm"
+                          ? "Make sure this is your account before continuing."
+                          : `We sent a code to ${addBankOtpSentTo ?? "your registered contact"}.`}
                     </DialogDescription>
                   </DialogHeader>
 
@@ -825,12 +848,36 @@ export function WithdrawalsPage() {
                         </Button>
                         <Button
                           type="button"
+                          disabled={addBankResolving}
+                          onClick={() => void handleResolveAddBank()}
+                          className="gap-1.5 rounded-2xl text-xs font-bold shadow-md shadow-primary/20"
+                        >
+                          {addBankResolving ? <Loader2 className="size-3.5 animate-spin" /> : <ShieldCheck className="size-3.5" />}
+                          Verify Account
+                        </Button>
+                      </DialogFooter>
+                    </div>
+                  ) : addBankStep === "confirm" ? (
+                    <div className="space-y-4 py-2">
+                      <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-center">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Account Holder Name</p>
+                        <p className="mt-1 font-heading text-lg font-extrabold text-foreground">{resolvedAccountName}</p>
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          {bankItems.find((item) => item.value === newBankUuid)?.label} · {newAccountNumber}
+                        </p>
+                      </div>
+                      <DialogFooter>
+                        <Button type="button" variant="outline" onClick={() => setAddBankStep("form")} className="rounded-2xl text-xs font-bold">
+                          Back
+                        </Button>
+                        <Button
+                          type="button"
                           disabled={addBankOtpRequesting}
                           onClick={() => void handleRequestAddBankOtp()}
                           className="gap-1.5 rounded-2xl text-xs font-bold shadow-md shadow-primary/20"
                         >
                           {addBankOtpRequesting ? <Loader2 className="size-3.5 animate-spin" /> : <Mail className="size-3.5" />}
-                          Send Verification Code
+                          Confirm & Send Code
                         </Button>
                       </DialogFooter>
                     </div>
@@ -849,7 +896,7 @@ export function WithdrawalsPage() {
                         />
                       </div>
                       <DialogFooter>
-                        <Button type="button" variant="outline" onClick={() => setAddBankStep("form")} className="rounded-2xl text-xs font-bold">
+                        <Button type="button" variant="outline" onClick={() => setAddBankStep("confirm")} className="rounded-2xl text-xs font-bold">
                           Back
                         </Button>
                         <Button

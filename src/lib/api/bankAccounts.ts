@@ -26,6 +26,13 @@ function listBankAccounts(): Promise<BankAccount[]> {
   return apiRequest<BankAccount[]>("/me/bank-accounts")
 }
 
+function resolveBankAccount(bankUuid: string, accountNumber: string): Promise<{ account_name: string }> {
+  return apiRequest<{ account_name: string }>("/me/bank-accounts/resolve", {
+    method: "POST",
+    body: { bank_uuid: bankUuid, account_number: accountNumber },
+  })
+}
+
 function addBankAccount(bankUuid: string, accountNumber: string, otpCode: string): Promise<BankAccount> {
   return apiRequest<BankAccount>("/me/bank-accounts", {
     method: "POST",
@@ -44,6 +51,7 @@ function deleteBankAccount(uuid: string): Promise<void> {
 export const bankAccountsApi = {
   listBanks,
   listBankAccounts,
+  resolveBankAccount,
   addBankAccount,
   setPrimaryBankAccount,
   deleteBankAccount,

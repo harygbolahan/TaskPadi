@@ -10,6 +10,7 @@ import {
   Bell,
   User,
   MessageCircle,
+  GraduationCap,
 } from "lucide-react"
 
 export type SidebarNavItem = {
@@ -46,6 +47,7 @@ export const SIDEBAR_NAV_GROUPS: SidebarNavGroup[] = [
     label: "Account",
     items: [
       // { to: "/achievements", label: "Achievements", icon: Award },
+      { to: "/tutorials", label: "Tutorials", icon: GraduationCap },
       { to: "/support", label: "Support", icon: MessageCircle, badgeKey: "support" },
       { to: "/notifications", label: "Notifications", icon: Bell },
       { to: "/profile", label: "Profile", icon: User },

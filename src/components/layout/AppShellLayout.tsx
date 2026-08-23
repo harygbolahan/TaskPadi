@@ -4,6 +4,7 @@ import { Bell, ChevronDown, Menu, X, LogOut, ShieldAlert } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 
 import { Avatar, AvatarFallback } from "@/components/ui/Avatar"
+import { PopupBanner } from "@/components/PopupBanner"
 import { ThemeToggle } from "@/components/ThemeToggle"
 import { UniversalFooter } from "@/components/layout/UniversalFooter"
 import { SIDEBAR_NAV_GROUPS } from "@/data/SidebarNavItems"
@@ -178,6 +179,8 @@ export function AppShellLayout() {
 
   return (
     <div className="flex min-h-svh bg-background text-foreground">
+      <PopupBanner />
+
       {/* Animated Desktop Sidebar */}
       <motion.aside
         initial={{ x: -20, opacity: 0 }}
