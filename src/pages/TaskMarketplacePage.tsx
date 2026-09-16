@@ -31,6 +31,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/Dialog"
 import { TaskCard } from "@/components/TaskCard"
+import { TaskDrawer } from "@/components/task-drawer/TaskDrawer"
 import { tasksApi, type TaskListing, type TaskFeedStats } from "@/lib/api/tasks"
 import { taskCategoriesApi, type TaskCategory } from "@/lib/api/taskCategories"
 import { PLATFORM_LABELS, getTaskTypeMeta } from "@/lib/taskTypeMeta"
@@ -89,6 +90,19 @@ export function TaskMarketplacePage() {
   const [nextCursor, setNextCursor] = React.useState<string | null>(null)
   const [isLoading, setIsLoading] = React.useState(true)
   const [isLoadingMore, setIsLoadingMore] = React.useState(false)
+
+  const [activeTaskUuid, setActiveTaskUuid] = React.useState<string | null>(null)
+
+  // Re-fetches just the one task that changed (claimed/cancelled) so its
+  // slots_remaining/status stay accurate without resetting scroll/filters.
+  const refreshTaskInList = React.useCallback((uuid: string) => {
+    tasksApi
+      .getTask(uuid)
+      .then((updated) => {
+        setTasks((prev) => prev.map((t) => (t.uuid === uuid ? updated : t)))
+      })
+      .catch(() => {})
+  }, [])
 
   // Debounce the search input before it drives a server request.
   React.useEffect(() => {
@@ -548,7 +562,12 @@ export function TaskMarketplacePage() {
                 )}
               >
                 {visibleTasks.map((task) => (
-                  <TaskCard key={task.uuid} task={task} viewMode={viewMode} />
+                  <TaskCard
+                    key={task.uuid}
+                    task={task}
+                    viewMode={viewMode}
+                    onStart={(t) => setActiveTaskUuid(t.uuid)}
+                  />
                 ))}
               </motion.div>
 
@@ -568,6 +587,12 @@ export function TaskMarketplacePage() {
           )}
         </AnimatePresence>
       )}
+
+      <TaskDrawer
+        taskUuid={activeTaskUuid}
+        onClose={() => setActiveTaskUuid(null)}
+        onChanged={() => activeTaskUuid && refreshTaskInList(activeTaskUuid)}
+      />
     </motion.div>
   )
 }

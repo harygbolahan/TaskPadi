@@ -16,7 +16,6 @@ import {
   RefreshCw,
   TrendingUp,
   FileCheck2,
-  Upload,
   ArrowLeft,
   ShieldCheck,
 } from "lucide-react"
@@ -47,12 +46,13 @@ import {
   type Assignment,
   type AssignmentStatus,
   type AssignmentsSummary,
-  type ProofItemInput,
 } from "@/lib/api/assignments"
-import { tasksApi } from "@/lib/api/tasks"
-import { getTaskTypeMeta, PLATFORM_LABELS } from "@/lib/taskTypeMeta"
+import { getEffectiveInstructions, getTaskTypeMeta, PLATFORM_LABELS } from "@/lib/taskTypeMeta"
 import { mapAssignmentStatusToDisplay, type DisplayTaskStatus } from "@/lib/taskStatus"
 import { cn } from "@/lib/utils"
+import { useCountdown } from "@/hooks/useCountdown"
+import { useProofSubmission } from "@/hooks/useProofSubmission"
+import { ProofRequirementFields } from "@/components/proof/ProofRequirementFields"
 
 const ALL_PLATFORMS = "All Platforms"
 
@@ -111,34 +111,6 @@ function formatDate(iso: string | null): string {
   }).format(new Date(iso))
 }
 
-function useCountdown(target: string | null): string | null {
-  const [now, setNow] = React.useState(() => Date.now())
-
-  React.useEffect(() => {
-    if (!target) return
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [target])
-
-  if (!target) return null
-  const remainingMs = new Date(target).getTime() - now
-  if (remainingMs <= 0) return "Expired"
-
-  const totalSeconds = Math.floor(remainingMs / 1000)
-  const hours = Math.floor(totalSeconds / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = totalSeconds % 60
-
-  if (hours > 0) return `${hours}h ${minutes}m remaining`
-  return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")} remaining`
-}
-
-interface ProofFormValue {
-  text_value?: string
-  url_value?: string
-  file?: File | null
-}
-
 function TaskDetailPageInline({
   uuid,
   onBack,
@@ -150,8 +122,6 @@ function TaskDetailPageInline({
 }) {
   const [assignment, setAssignment] = React.useState<Assignment | null>(null)
   const [isLoading, setIsLoading] = React.useState(true)
-  const [proofValues, setProofValues] = React.useState<Record<number, ProofFormValue>>({})
-  const [isSubmitting, setIsSubmitting] = React.useState(false)
   const [isAbandoning, setIsAbandoning] = React.useState(false)
   const [confirmingAbandon, setConfirmingAbandon] = React.useState(false)
 
@@ -174,51 +144,16 @@ function TaskDetailPageInline({
   }, [uuid])
 
   const countdown = useCountdown(assignment?.status === "ACTIVE" ? assignment.expires_at : null)
-
-  const proofRequirements = assignment?.task?.proof_requirements?.length
-    ? assignment.task.proof_requirements
-    : [{ kind: "SCREENSHOT" as const, required: true, label: "Screenshot", hint: null }]
-
-  const canSubmit = proofRequirements.every((req, index) => {
-    if (!req.required) return true
-    const value = proofValues[index]
-    if (req.kind === "SCREENSHOT") return !!value?.file
-    if (req.kind === "TEXT") return !!value?.text_value
-    if (req.kind === "URL") return !!value?.url_value
-    return true
-  })
+  const proof = useProofSubmission(assignment)
 
   const handleSubmitProof = async () => {
-    if (!assignment?.task) return
-    setIsSubmitting(true)
-
     try {
-      const items: ProofItemInput[] = []
-
-      for (let index = 0; index < proofRequirements.length; index++) {
-        const req = proofRequirements[index]
-        const value = proofValues[index]
-
-        if (req.kind === "SCREENSHOT") {
-          if (!value?.file) continue
-          const ticket = await tasksApi.requestProofUploadUrl(assignment.task.uuid)
-          await tasksApi.uploadProofFile(ticket, value.file)
-          items.push({ kind: "SCREENSHOT", s3_key: ticket.s3_key })
-        } else if (req.kind === "TEXT" && value?.text_value) {
-          items.push({ kind: "TEXT", text_value: value.text_value })
-        } else if (req.kind === "URL" && value?.url_value) {
-          items.push({ kind: "URL", url_value: value.url_value })
-        }
-      }
-
-      await assignmentsApi.submitProof(assignment.uuid, items)
+      await proof.submitProof()
       toast.success("Proof submitted for review.")
       onChanged()
       onBack()
     } catch {
       toast.error("Couldn't submit proof. Please try again.")
-    } finally {
-      setIsSubmitting(false)
     }
   }
 
@@ -326,13 +261,13 @@ function TaskDetailPageInline({
               </h1>
             </div>
 
-            {assignment.task?.instructions && (
+            {assignment.task && (
               <div className="space-y-2 rounded-2xl border border-border/50 bg-muted/30 p-4">
                 <span className="flex items-center gap-1.5 text-xs font-bold text-foreground">
                   <ShieldCheck className="size-4 text-primary" /> Task Instructions
                 </span>
                 <p className="text-xs leading-relaxed text-muted-foreground whitespace-pre-line sm:text-sm">
-                  {assignment.task.instructions}
+                  {getEffectiveInstructions(assignment.task)}
                 </p>
               </div>
             )}
@@ -390,54 +325,11 @@ function TaskDetailPageInline({
                 </p>
               </div>
 
-              <div className="space-y-4">
-                {proofRequirements.map((req, index) => (
-                  <div key={index} className="space-y-1.5">
-                    <label className="text-xs font-bold text-foreground">
-                      {req.label ?? req.kind}
-                      {req.required && <span className="ml-1 text-rose-500">*</span>}
-                      {req.hint && <span className="ml-1.5 font-normal text-muted-foreground">— {req.hint}</span>}
-                    </label>
-
-                    {req.kind === "SCREENSHOT" ? (
-                      <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border/80 bg-muted/30 p-6 text-center transition-colors hover:border-primary/50 hover:bg-muted/50">
-                        <Upload className="size-6 text-primary" />
-                        <span className="text-xs font-semibold text-foreground">
-                          {proofValues[index]?.file?.name ?? "Click to upload screenshot"}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground">PNG, JPG, or WEBP</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0] ?? null
-                            setProofValues((prev) => ({ ...prev, [index]: { ...prev[index], file } }))
-                          }}
-                        />
-                      </label>
-                    ) : req.kind === "URL" ? (
-                      <Input
-                        placeholder="https://…"
-                        value={proofValues[index]?.url_value ?? ""}
-                        onChange={(e) =>
-                          setProofValues((prev) => ({ ...prev, [index]: { ...prev[index], url_value: e.target.value } }))
-                        }
-                        className="h-10 rounded-xl border-border/60 bg-muted/30 text-xs"
-                      />
-                    ) : (
-                      <Input
-                        placeholder="Enter required proof details…"
-                        value={proofValues[index]?.text_value ?? ""}
-                        onChange={(e) =>
-                          setProofValues((prev) => ({ ...prev, [index]: { ...prev[index], text_value: e.target.value } }))
-                        }
-                        className="h-10 rounded-xl border-border/60 bg-muted/30 text-xs"
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
+              <ProofRequirementFields
+                requirements={proof.proofRequirements}
+                values={proof.proofValues}
+                onChange={proof.setProofValue}
+              />
 
               <div className="mt-2 flex flex-col gap-2 border-t border-border/40 pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <Button
@@ -450,11 +342,11 @@ function TaskDetailPageInline({
                 </Button>
                 <Button
                   onClick={handleSubmitProof}
-                  disabled={!canSubmit || isSubmitting}
+                  disabled={!proof.canSubmit || proof.isSubmitting}
                   className="h-10 gap-2 rounded-xl text-xs font-extrabold shadow-md shadow-primary/20 disabled:opacity-50 sm:px-6"
                 >
                   <CheckCircle2 className="size-4" />
-                  {isSubmitting ? "Submitting Proof…" : "Submit Proof Now"}
+                  {proof.isSubmitting ? "Submitting Proof…" : "Submit Proof Now"}
                 </Button>
               </div>
             </Card>

@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom"
 import { Sparkles, ArrowRight } from "lucide-react"
 import { motion, type Variants } from "framer-motion"
 
@@ -6,7 +5,7 @@ import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
 import type { TaskListing } from "@/lib/api/tasks"
-import { getTaskTypeMeta } from "@/lib/taskTypeMeta"
+import { getEffectiveInstructions, getTaskTypeMeta } from "@/lib/taskTypeMeta"
 import { cn } from "@/lib/utils"
 
 const taskCardVariants: Variants = {
@@ -26,9 +25,10 @@ const taskCardVariants: Variants = {
 interface TaskCardProps {
   task: TaskListing
   viewMode?: "grid" | "list"
+  onStart?: (task: TaskListing) => void
 }
 
-export function TaskCard({ task, viewMode = "grid" }: TaskCardProps) {
+export function TaskCard({ task, viewMode = "grid", onStart }: TaskCardProps) {
   const meta = getTaskTypeMeta(task.type)
   const IconComp = meta.icon
 
@@ -69,7 +69,7 @@ export function TaskCard({ task, viewMode = "grid" }: TaskCardProps) {
                 )}
               </div>
               <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                {task.instructions}
+                {getEffectiveInstructions(task)}
               </p>
             </div>
           </div>
@@ -84,15 +84,14 @@ export function TaskCard({ task, viewMode = "grid" }: TaskCardProps) {
               <span className="font-heading text-base font-extrabold text-primary">
                 {task.reward.formatted}
               </span>
-              <Link to={`/tasks/${task.uuid}`}>
-                <Button
-                  size="sm"
-                  className="h-8.5 gap-1 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-sm shadow-primary/20 transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md active:scale-95"
-                >
-                  <span>Start</span>
-                  <ArrowRight className="size-3.5" />
-                </Button>
-              </Link>
+              <Button
+                size="sm"
+                onClick={() => onStart?.(task)}
+                className="h-8.5 gap-1 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-sm shadow-primary/20 transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md active:scale-95"
+              >
+                <span>Start</span>
+                <ArrowRight className="size-3.5" />
+              </Button>
             </div>
           </div>
         </Card>
@@ -151,7 +150,7 @@ export function TaskCard({ task, viewMode = "grid" }: TaskCardProps) {
               {task.title}
             </h3>
             <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-              {task.instructions}
+              {getEffectiveInstructions(task)}
             </p>
           </div>
 
@@ -177,15 +176,14 @@ export function TaskCard({ task, viewMode = "grid" }: TaskCardProps) {
 
         {/* Card Footer: Action */}
         <div className="mt-5 flex items-center justify-end border-t border-muted/30 pt-3.5">
-          <Link to={`/tasks/${task.uuid}`}>
-            <Button
-              size="sm"
-              className="h-8.5 cursor-pointer gap-1 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/30 active:scale-95"
-            >
-              <span>Start task</span>
-              <ArrowRight className="size-3.5" />
-            </Button>
-          </Link>
+          <Button
+            size="sm"
+            onClick={() => onStart?.(task)}
+            className="h-8.5 cursor-pointer gap-1 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/30 active:scale-95"
+          >
+            <span>Start task</span>
+            <ArrowRight className="size-3.5" />
+          </Button>
         </div>
       </Card>
     </motion.div>

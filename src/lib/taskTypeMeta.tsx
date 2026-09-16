@@ -27,3 +27,67 @@ export function getTaskTypeMeta(type: string): TaskTypeMeta {
 
 /** Unique platform labels, in the same order tasks types are declared above — for filter dropdowns. */
 export const PLATFORM_LABELS: string[] = Array.from(new Set(Object.values(TASK_TYPE_META).map((meta) => meta.label)))
+
+/**
+ * Middle step per action, keyed on the verb suffix of a task type (e.g.
+ * "TIKTOK_LIKE" -> "LIKE"). Mirrors CampaignHQBackend's
+ * IntegrationSyncService::defaultInstructions() so a task reads the same way
+ * whether the fallback fired server-side (new pushes) or here (tasks synced
+ * before that fix, or created without real instructions some other way).
+ */
+const ACTION_STEP: Record<string, string> = {
+  FOLLOW: "Follow the account.",
+  LIKE: "Like the post.",
+  COMMENT: "Leave a comment as instructed.",
+  SHARE: "Share the post.",
+  VIEW: "View the content fully.",
+  SUBSCRIBE: "Subscribe to the channel.",
+  JOIN: "Join the group or channel.",
+  VISIT: "Browse the page for a moment.",
+  SIGNUP: "Complete the sign-up form.",
+  DOWNLOAD: "Install the app on your device.",
+  VOTE: "Cast your vote in the poll.",
+  SURVEY: "Complete the survey fully.",
+}
+
+/** Actions with no real link/account to open — the first step reads generically instead of "Open the {platform} link". */
+const LINKLESS_ACTIONS = new Set(["VISIT", "SIGNUP", "DOWNLOAD", "VOTE", "SURVEY"])
+
+function titleCase(word: string): string {
+  return word.charAt(0) + word.slice(1).toLowerCase()
+}
+
+interface TaskInstructionsInput {
+  type: string
+  title: string
+  instructions: string
+  category?: { name: string } | null
+}
+
+/** Generates 3 numbered steps for a task type when there's no better source for real instructions. */
+export function getDefaultInstructions(task: Pick<TaskInstructionsInput, "type" | "category">): string {
+  const platform = task.category?.name ?? titleCase(task.type.split("_")[0] ?? task.type)
+  const actionKey = task.type.split("_").pop() ?? ""
+  const middleStep = ACTION_STEP[actionKey] ?? "Complete the required action."
+
+  const steps = [
+    LINKLESS_ACTIONS.has(actionKey) ? "Open the link below." : `Open the ${platform} link below.`,
+    middleStep,
+    "Upload a screenshot as proof of completion.",
+  ]
+
+  return steps.map((step, index) => `${index + 1}. ${step}`).join("\n")
+}
+
+/**
+ * The instructions to actually show a worker: the task's own `instructions`
+ * when it's real content, or a generated default when it's blank or is just
+ * the task type's display name echoed back (the historical CampaignHQ bug —
+ * fixed at the source now, but already-synced tasks still carry it).
+ */
+export function getEffectiveInstructions(task: TaskInstructionsInput): string {
+  const raw = task.instructions?.trim()
+  if (raw && raw.toLowerCase() !== task.title?.trim().toLowerCase()) return raw
+
+  return getDefaultInstructions(task)
+}

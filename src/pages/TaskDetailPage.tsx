@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
 import { tasksApi, type TaskListing } from "@/lib/api/tasks"
-import { getTaskTypeMeta } from "@/lib/taskTypeMeta"
+import { getEffectiveInstructions, getTaskTypeMeta } from "@/lib/taskTypeMeta"
 import { ApiError } from "@/lib/apiClient"
 import { useAuth } from "@/context/AuthContext"
 
@@ -157,7 +157,7 @@ export function TaskDetailPage() {
       {/* 1. Task Hero Header Card */}
       <motion.div
         variants={itemVariants}
-        className="group relative overflow-hidden rounded-3xl border-0 bg-card p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all duration-300 before:absolute before:top-0 before:right-0 before:left-0 before:h-[3px] before:bg-linear-to-r before:from-primary before:via-emerald-400 before:to-teal-400"
+        className="group relative overflow-hidden rounded-3xl border-0 bg-card p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all duration-300 before:absolute before:top-0 before:right-0 before:left-0 before:h-0.75 before:bg-linear-to-r before:from-primary before:via-emerald-400 before:to-teal-400"
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div className="flex items-start gap-3.5">
@@ -187,8 +187,8 @@ export function TaskDetailPage() {
               <h1 className="mt-1 font-heading text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
                 {task.title}
               </h1>
-              <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                {task.instructions}
+              <p className="text-xs leading-relaxed whitespace-pre-line text-muted-foreground sm:text-sm">
+                {getEffectiveInstructions(task)}
               </p>
             </div>
           </div>
@@ -295,7 +295,7 @@ export function TaskDetailPage() {
                 <Button
                   onClick={handleAccept}
                   disabled={isAccepting || task.slots_remaining === 0}
-                  className="h-11 w-full rounded-2xl bg-primary font-bold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:opacity-50 sm:w-auto sm:min-w-[220px]"
+                  className="h-11 w-full rounded-2xl bg-primary font-bold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:opacity-50 sm:w-auto sm:min-w-55"
                 >
                   {isAccepting ? (
                     <span className="flex items-center gap-2">
