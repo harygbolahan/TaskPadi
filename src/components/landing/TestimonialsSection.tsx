@@ -1,98 +1,107 @@
-import { motion } from "framer-motion"
-import { Star, Quote, CheckCircle2 } from "lucide-react"
+import { Star } from "lucide-react"
 
-import { Avatar, AvatarFallback } from "@/components/ui/Avatar"
-import { Card } from "@/components/ui/Card"
-import { TESTIMONIALS } from "@/data/Testimonials"
-import { staggerContainer, fadeInUp } from "@/lib/motion"
-
-// Gradient presets for avatars
-const AVATAR_GRADIENS = [
-  "bg-linear-to-tr from-primary to-emerald-400 text-primary-foreground",
-  "bg-linear-to-tr from-blue-500 to-indigo-400 text-white",
-  "bg-linear-to-tr from-amber-500 to-pink-500 text-white",
+const TESTIMONIALS = [
+  {
+    quote:
+      "Task Farm saved my semester! I complete simple Instagram and TikTok tasks during lunch and between lectures. Within minutes of requesting payout, money drops into my Kuda account.",
+    name: "Chinedu O.",
+    location: "Lagos, Nigeria",
+    initial: "C",
+  },
+  {
+    quote:
+      "The instant payout is 100% real. I tested an app, submitted my screenshot, got approved within 15 minutes and cashed out ₦8,500 the same evening. Best platform by far.",
+    name: "Aisha B.",
+    location: "Abuja, Nigeria",
+    initial: "A",
+  },
+  {
+    quote:
+      "As a university student, the referral program has been a blessing. I invited my friends, they earn from tasks, and I earn a steady bonus. I didn't need any money to start.",
+    name: "Oluwaseun A.",
+    location: "Ibadan, Nigeria",
+    initial: "O",
+  },
+  {
+    quote:
+      "I was skeptical at first, but their WhatsApp support actually responds within minutes. They helped me verify my first bank withdrawal smoothly. Very reliable and legit.",
+    name: "Fatima K.",
+    location: "Kano, Nigeria",
+    initial: "F",
+  },
+  {
+    quote:
+      "Honestly the highest paying platform for micro-tasks online. I've tried multiple websites before, but Task Farm pays the fairest rates per task and never delays withdrawals.",
+    name: "Emeka N.",
+    location: "Port Harcourt, Nigeria",
+    initial: "E",
+  },
+  {
+    quote:
+      "I work from home and do about 15 to 20 tasks every morning while sipping coffee. It covers my weekly grocery budget and internet data without eating into my schedule.",
+    name: "Blessing T.",
+    location: "Enugu, Nigeria",
+    initial: "B",
+  },
 ]
 
 export function TestimonialsSection() {
   return (
-    <section
-      id="testimonials"
-      className="relative mx-auto max-w-6xl overflow-hidden px-6 py-20"
-    >
-      {/* Background decorations */}
-      <div className="absolute top-10 left-10 -z-10 h-72 w-72 rounded-full bg-primary/2 blur-[80px]" />
-      <div className="absolute right-10 bottom-10 -z-10 h-72 w-72 rounded-full bg-emerald-500/2 blur-[80px]" />
+    <section id="testimonials" className="w-full bg-[#171C54] py-14 md:py-24 px-4 md:px-8 lg:px-16 2xl:px-[10%] text-white">
+      <div className="mx-auto max-w-7xl">
+        {/* Section Badge */}
+        <div className="flex items-center justify-center md:justify-start">
+          <span className="inline-flex items-center rounded-full bg-blue-100/15 px-4 py-1 text-xs sm:text-sm font-semibold text-blue-300">
+            Testimonial
+          </span>
+        </div>
 
-      <div className="mx-auto max-w-2xl text-center">
-        <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold tracking-widest text-primary uppercase">
-          Reviews
-        </span>
-        <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          Loved by workers worldwide
+        {/* Section Heading */}
+        <h2 className="mt-4 font-heading text-3xl font-extrabold sm:text-4xl md:text-5xl text-center md:text-left">
+          What Our Earners Say
         </h2>
-        <p className="mt-3 text-base text-muted-foreground">
-          Real people, earning real money, in their own time.
-        </p>
-      </div>
 
-      <motion.div
-        variants={staggerContainer}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
-        className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-3"
-      >
-        {TESTIMONIALS.map((testimonial, index) => (
-          <motion.div
-            key={testimonial.id}
-            variants={fadeInUp}
-            whileHover={{ y: -6 }}
-            className="group h-full"
-          >
-            <Card className="relative h-full overflow-hidden rounded-3xl border border-border/60 bg-card/45 p-6 shadow-sm backdrop-blur-xs transition-all duration-300 hover:border-primary/50 hover:bg-card/85 hover:shadow-xl">
-              {/* Giant quote mark in background */}
-              <Quote className="absolute top-6 right-6 -z-10 size-12 text-foreground/3 transition-colors duration-300 group-hover:text-primary/5" />
+        {/* Testimonials Grid */}
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {TESTIMONIALS.map((item) => (
+            <div
+              key={item.name}
+              className="flex flex-col justify-between rounded-3xl border border-white/10 bg-[#1D246C80] p-6 sm:p-7 backdrop-blur-md transition hover:-translate-y-1 hover:border-[#3d4ef3]/60 duration-300"
+            >
+              <div>
+                {/* Quote Mark & Stars */}
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="font-serif text-4xl leading-none text-[#3d4ef3]">"</span>
+                  <div className="flex gap-1 text-amber-400">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} className="size-4 fill-current" />
+                    ))}
+                  </div>
+                </div>
 
-              {/* Star Rating */}
-              <div className="flex gap-0.5 text-amber-500">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="size-4.5 fill-current" />
-                ))}
+                <p className="text-sm leading-relaxed text-slate-200">
+                  {item.quote}
+                </p>
               </div>
 
-              {/* Quote */}
-              <p className="mt-6 text-sm leading-relaxed text-muted-foreground italic">
-                "{testimonial.quote}"
-              </p>
-
-              {/* User Bio */}
-              <div className="mt-8 flex items-center gap-3">
-                <Avatar className="size-11 border border-border/50 shadow-inner">
-                  <AvatarFallback
-                    className={AVATAR_GRADIENS[index % AVATAR_GRADIENS.length]}
-                  >
-                    {testimonial.initials}
-                  </AvatarFallback>
-                </Avatar>
+              {/* Author Info */}
+              <div className="mt-6 flex items-center gap-3 border-t border-white/10 pt-4">
+                <div className="flex size-11 items-center justify-center rounded-full bg-[#3d4ef3] font-heading font-bold text-white shadow-md">
+                  {item.initial}
+                </div>
                 <div>
-                  <div className="flex items-center gap-1.5">
-                    <p className="text-sm font-bold text-foreground">
-                      {testimonial.name}
-                    </p>
-                    <div className="flex items-center gap-0.5 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold text-emerald-600">
-                      <CheckCircle2 className="size-2.5 text-emerald-500" />
-                      <span>Verified</span>
-                    </div>
-                  </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {testimonial.role}
+                  <p className="font-heading text-base font-bold text-white">
+                    {item.name}
+                  </p>
+                  <p className="text-xs text-slate-300">
+                    {item.location}
                   </p>
                 </div>
               </div>
-            </Card>
-          </motion.div>
-        ))}
-      </motion.div>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   )
 }

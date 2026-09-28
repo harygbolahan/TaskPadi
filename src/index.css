@@ -6,9 +6,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-sans: 'Sora Variable', sans-serif;
-    --font-heading: 'Sora Variable', sans-serif;
-    --font-mono: 'Sora Variable', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Sora Variable', sans-serif;
+    --font-heading: 'Bricolage Grotesque', 'Sora Variable', sans-serif;
+    --font-mono: 'Sora Variable', monospace;
     --color-success: var(--success);
     --color-success-foreground: var(--success-foreground);
     --color-warning: var(--warning);

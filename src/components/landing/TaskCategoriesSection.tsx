@@ -1,167 +1,88 @@
-import { motion } from "framer-motion"
+import { ArrowRight, Sparkles } from "lucide-react"
+import { Link } from "react-router-dom"
 
 import { TASK_CATEGORIES } from "@/data/TaskCategories"
-import { staggerContainer, fadeInUp } from "@/lib/motion"
-import { cn } from "@/lib/utils"
 
-const CATEGORY_STYLES: Record<
-  string,
-  { glow: string; text: string; bg: string; badge: string; badgeText: string; subtitle: string }
-> = {
-  follow: {
-    glow: "hover:shadow-blue-500/10 hover:border-blue-500/40 hover:bg-blue-500/[0.03]",
-    text: "text-blue-500",
-    bg: "bg-blue-500/10",
-    badge: "Popular",
-    badgeText: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20",
-    subtitle: "Est. time: 30s",
-  },
-  like: {
-    glow: "hover:shadow-pink-500/10 hover:border-pink-500/40 hover:bg-pink-500/[0.03]",
-    text: "text-pink-500",
-    bg: "bg-pink-500/10",
-    badge: "+₦15 Avg",
-    badgeText: "bg-pink-500/10 text-pink-600 dark:text-pink-400 border border-pink-500/20",
-    subtitle: "Est. time: 15s",
-  },
-  comment: {
-    glow: "hover:shadow-indigo-500/10 hover:border-indigo-500/40 hover:bg-indigo-500/[0.03]",
-    text: "text-indigo-500",
-    bg: "bg-indigo-500/10",
-    badge: "+₦25 Avg",
-    badgeText: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20",
-    subtitle: "Est. time: 1m",
-  },
-  share: {
-    glow: "hover:shadow-teal-500/10 hover:border-teal-500/40 hover:bg-teal-500/[0.03]",
-    text: "text-teal-500",
-    bg: "bg-teal-500/10",
-    badge: "+₦30 Avg",
-    badgeText: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20",
-    subtitle: "Est. time: 45s",
-  },
-  telegram: {
-    glow: "hover:shadow-cyan-500/10 hover:border-cyan-500/40 hover:bg-cyan-500/[0.03]",
-    text: "text-cyan-500",
-    bg: "bg-cyan-500/10",
-    badge: "Popular",
-    badgeText: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20",
-    subtitle: "Est. time: 1m",
-  },
-  youtube: {
-    glow: "hover:shadow-red-500/10 hover:border-red-500/40 hover:bg-red-500/[0.03]",
-    text: "text-red-500",
-    bg: "bg-red-500/10",
-    badge: "High Reward",
-    badgeText: "bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20",
-    subtitle: "Est. time: 2m",
-  },
-  download: {
-    glow: "hover:shadow-amber-500/10 hover:border-amber-500/40 hover:bg-amber-500/[0.03]",
-    text: "text-amber-500",
-    bg: "bg-amber-500/10",
-    badge: "₦150+ Avg",
-    badgeText: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20",
-    subtitle: "Est. time: 3m",
-  },
-  visit: {
-    glow: "hover:shadow-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/[0.03]",
-    text: "text-emerald-500",
-    bg: "bg-emerald-500/10",
-    badge: "+₦10 Avg",
-    badgeText: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
-    subtitle: "Est. time: 1m",
-  },
-  vote: {
-    glow: "hover:shadow-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/[0.03]",
-    text: "text-purple-500",
-    bg: "bg-purple-500/10",
-    badge: "Quick",
-    badgeText: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20",
-    subtitle: "Est. time: 30s",
-  },
+const CATEGORY_DETAILS: Record<string, { desc: string; pay: string; time: string }> = {
+  follow: { desc: "Follow targeted creator & business accounts on Instagram, X, and TikTok.", pay: "₦50 - ₦150", time: "30s" },
+  like: { desc: "Like featured posts, reels, and photos to boost organic reach.", pay: "₦25 - ₦80", time: "15s" },
+  comment: { desc: "Leave authentic comments and feedback on campaign videos and announcements.", pay: "₦75 - ₦250", time: "1m" },
+  share: { desc: "Repost or share campaign links to your personal stories and timelines.", pay: "₦80 - ₦300", time: "45s" },
+  telegram: { desc: "Join curated Telegram crypto, community, and announcement channels.", pay: "₦60 - ₦200", time: "30s" },
+  youtube: { desc: "Subscribe to verified YouTube channels, like shorts, and watch videos.", pay: "₦100 - ₦450", time: "2m" },
+  download: { desc: "Download, install, and test emerging mobile apps and fintech products.", pay: "₦350 - ₦1,200", time: "3m" },
+  visit: { desc: "Visit sponsored landing pages, blogs, and websites for 60 seconds.", pay: "₦40 - ₦120", time: "1m" },
+  vote: { desc: "Participate in brand polls, community votes, and quick feedback surveys.", pay: "₦50 - ₦180", time: "30s" },
 }
 
 export function TaskCategoriesSection() {
   return (
-    <section id="tasks" className="relative mx-auto max-w-6xl px-6 py-20 overflow-hidden">
-      {/* Subtle light blobs */}
-      <div className="absolute top-10 right-0 -z-10 h-64 w-64 rounded-full bg-emerald-500/3 blur-[80px]" />
-      <div className="absolute bottom-10 left-0 -z-10 h-64 w-64 rounded-full bg-primary/3 blur-[80px]" />
+    <section id="tasks" className="w-full bg-[#F8F9FF] py-14 md:py-20 px-4 md:px-8 lg:px-16 2xl:px-[10%] dark:bg-slate-900/40">
+      <div className="mx-auto max-w-7xl">
+        {/* Section Heading */}
+        <div className="mb-12 text-center md:mb-16">
+          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3.5 py-1 text-xs font-semibold text-[#3d4ef3] dark:bg-blue-950 dark:text-blue-300">
+            <Sparkles className="size-3.5" />
+            <span>Marketplace Categories</span>
+          </div>
+          <h2 className="font-heading text-3xl font-extrabold text-[#232434] sm:text-4xl md:text-5xl dark:text-white">
+            Tasks for Every Social Platform
+          </h2>
+          <p className="mx-auto mt-3 max-w-lg text-base font-semibold text-[#5B5E86] sm:text-lg dark:text-slate-300">
+            Fresh micro-tasks added every hour across the platforms you already use daily.
+          </p>
+        </div>
 
-      <div className="mx-auto max-w-2xl text-center">
-        <span className="text-xs font-bold uppercase tracking-widest text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
-          Platforms
-        </span>
-        <h2 className="mt-4 font-heading text-3xl font-extrabold sm:text-4xl tracking-tight text-foreground">
-          Tasks for every platform
-        </h2>
-        <p className="mt-3 text-muted-foreground text-base">
-          New tasks are added daily across all the platforms you already use.
-        </p>
-      </div>
+        {/* Categories Grid */}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {TASK_CATEGORIES.map((cat) => {
+            const Icon = cat.icon
+            const details = CATEGORY_DETAILS[cat.id] || {
+              desc: "Complete simple tasks and get credited instantly.",
+              pay: "₦50 - ₦200",
+              time: "1m",
+            }
 
-      {/* Flex container that wraps and centers items to keep layout balanced */}
-      <motion.div
-        variants={staggerContainer}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
-        className="mt-12 flex flex-wrap gap-4 sm:gap-6 justify-center w-full"
-      >
-        {TASK_CATEGORIES.map((category) => {
-          const style = CATEGORY_STYLES[category.id] || {
-            glow: "hover:shadow-primary/10 hover:border-primary/40",
-            text: "text-primary",
-            bg: "bg-primary/10",
-            badge: "Task",
-            badgeText: "bg-primary/10 text-primary",
-            subtitle: "Est. time: 1m",
-          }
-          return (
-            <motion.div
-              key={category.id}
-              variants={fadeInUp}
-              whileHover={{ y: -6 }}
-              className={cn(
-                "group relative flex flex-col items-center gap-4 rounded-[24px] border border-border/80 bg-card/45 p-6 text-center shadow-xs transition-all duration-300 backdrop-blur-xs select-none",
-                "w-[calc(50%-8px)] sm:w-[calc(33.33%-16px)] lg:w-52 shrink-0",
-                style.glow
-              )}
-            >
-              {/* Badge */}
-              <span
-                className={cn(
-                  "absolute top-3.5 right-3.5 rounded-full px-2 py-0.5 text-[9px] font-bold tracking-wider",
-                  style.badgeText
-                )}
-              >
-                {style.badge}
-              </span>
-
-              {/* Icon Circle */}
+            return (
               <div
-                className={cn(
-                  "flex size-12.5 items-center justify-center rounded-2xl transition-all duration-300 group-hover:scale-110",
-                  style.bg,
-                  style.text
-                )}
+                key={cat.id}
+                className="group flex flex-col justify-between rounded-3xl border border-gray-100 bg-white p-6 shadow-xs transition hover:-translate-y-1 hover:border-[#3d4ef3]/30 hover:shadow-xl duration-300 dark:border-slate-800 dark:bg-slate-900"
               >
-                <category.icon className="size-6" />
-              </div>
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex size-12 items-center justify-center rounded-2xl bg-blue-50 text-[#3d4ef3] transition group-hover:scale-105 group-hover:bg-[#3d4ef3] group-hover:text-white dark:bg-slate-800">
+                      <Icon className="size-6" />
+                    </div>
+                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+                      {details.pay}
+                    </span>
+                  </div>
 
-              <div className="flex flex-col gap-1 mt-1.5">
-                <p className="text-sm font-bold text-foreground leading-snug group-hover:text-primary transition-colors duration-200">
-                  {category.label}
-                </p>
-                <p className="text-[10.5px] font-medium text-muted-foreground">
-                  {style.subtitle}
-                </p>
+                  <h3 className="mt-5 font-heading text-xl font-bold text-[#232434] dark:text-white">
+                    {cat.label}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#5B5E86] dark:text-slate-300">
+                    {details.desc}
+                  </p>
+                </div>
+
+                <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4 dark:border-slate-800">
+                  <span className="text-xs font-semibold text-gray-400">
+                    Est. {details.time}
+                  </span>
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#3d4ef3] transition hover:translate-x-0.5"
+                  >
+                    <span>Browse tasks</span>
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                </div>
               </div>
-            </motion.div>
-          )
-        })}
-      </motion.div>
+            )
+          })}
+        </div>
+      </div>
     </section>
   )
 }
