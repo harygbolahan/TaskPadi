@@ -1,7 +1,10 @@
-import { ArrowRight, Sparkles } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { Link } from "react-router-dom"
+import { motion } from "framer-motion"
 
 import { TASK_CATEGORIES } from "@/data/TaskCategories"
+import { SectionHeading } from "@/components/landing/SectionHeading"
+import { fadeInUp, staggerContainer } from "@/lib/motion"
 
 const CATEGORY_DETAILS: Record<string, { desc: string; pay: string; time: string }> = {
   follow: { desc: "Follow targeted creator & business accounts on Instagram, X, and TikTok.", pay: "₦50 - ₦150", time: "30s" },
@@ -15,73 +18,70 @@ const CATEGORY_DETAILS: Record<string, { desc: string; pay: string; time: string
   vote: { desc: "Participate in brand polls, community votes, and quick feedback surveys.", pay: "₦50 - ₦180", time: "30s" },
 }
 
+const FALLBACK_DETAILS = {
+  desc: "Complete simple tasks and get credited instantly.",
+  pay: "₦50 - ₦200",
+  time: "1m",
+}
+
 export function TaskCategoriesSection() {
   return (
-    <section id="tasks" className="w-full bg-[#F8F9FF] py-14 md:py-20 px-4 md:px-8 lg:px-16 2xl:px-[10%] dark:bg-slate-900/40">
+    <section id="tasks" className="relative scroll-mt-16 bg-muted/40 px-4 py-20">
       <div className="mx-auto max-w-7xl">
-        {/* Section Heading */}
-        <div className="mb-12 text-center md:mb-16">
-          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3.5 py-1 text-xs font-semibold text-[#3d4ef3] dark:bg-blue-950 dark:text-blue-300">
-            <Sparkles className="size-3.5" />
-            <span>Marketplace Categories</span>
-          </div>
-          <h2 className="font-heading text-3xl font-extrabold text-[#232434] sm:text-4xl md:text-5xl dark:text-white">
-            Tasks for Every Social Platform
-          </h2>
-          <p className="mx-auto mt-3 max-w-lg text-base font-semibold text-[#5B5E86] sm:text-lg dark:text-slate-300">
-            Fresh micro-tasks added every hour across the platforms you already use daily.
-          </p>
-        </div>
+        <SectionHeading
+          title={
+            <>
+              Tasks for Every <span className="text-primary">Platform</span>
+            </>
+          }
+          description="Fresh micro-tasks added every hour across the platforms you already use daily."
+        />
 
-        {/* Categories Grid */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.1 }}
+          className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {TASK_CATEGORIES.map((cat) => {
             const Icon = cat.icon
-            const details = CATEGORY_DETAILS[cat.id] || {
-              desc: "Complete simple tasks and get credited instantly.",
-              pay: "₦50 - ₦200",
-              time: "1m",
-            }
+            const details = CATEGORY_DETAILS[cat.id] ?? FALLBACK_DETAILS
 
             return (
-              <div
+              <motion.div
                 key={cat.id}
-                className="group flex flex-col justify-between rounded-3xl border border-gray-100 bg-white p-6 shadow-xs transition hover:-translate-y-1 hover:border-[#3d4ef3]/30 hover:shadow-xl duration-300 dark:border-slate-800 dark:bg-slate-900"
+                variants={fadeInUp}
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="flex size-12 items-center justify-center rounded-2xl bg-blue-50 text-[#3d4ef3] transition group-hover:scale-105 group-hover:bg-[#3d4ef3] group-hover:text-white dark:bg-slate-800">
+                    <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                       <Icon className="size-6" />
                     </div>
-                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+                    <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
                       {details.pay}
                     </span>
                   </div>
 
-                  <h3 className="mt-5 font-heading text-xl font-bold text-[#232434] dark:text-white">
-                    {cat.label}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#5B5E86] dark:text-slate-300">
-                    {details.desc}
-                  </p>
+                  <h3 className="mt-5 font-heading text-xl font-bold text-foreground">{cat.label}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{details.desc}</p>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4 dark:border-slate-800">
-                  <span className="text-xs font-semibold text-gray-400">
-                    Est. {details.time}
-                  </span>
+                <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
+                  <span className="text-xs font-medium text-muted-foreground">Est. {details.time}</span>
                   <Link
                     to="/register"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#3d4ef3] transition hover:translate-x-0.5"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-primary transition-transform hover:translate-x-0.5"
                   >
-                    <span>Browse tasks</span>
+                    Browse tasks
                     <ArrowRight className="size-3.5" />
                   </Link>
                 </div>
-              </div>
+              </motion.div>
             )
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   )

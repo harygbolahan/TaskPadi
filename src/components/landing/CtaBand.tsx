@@ -1,43 +1,46 @@
 import { Link } from "react-router-dom"
-import { ArrowRight, Sparkles } from "lucide-react"
+import { motion } from "framer-motion"
+import { ArrowRight } from "lucide-react"
+
+import { fadeInUp } from "@/lib/motion"
 
 export function CtaBand() {
   return (
-    <section className="w-full bg-white py-10 md:py-16 px-4 md:px-8 lg:px-16 2xl:px-[10%] dark:bg-slate-950">
-      <div className="mx-auto max-w-7xl">
-        <div className="flex flex-col items-center justify-between gap-8 rounded-3xl bg-[#171C54] p-8 sm:p-12 md:p-16 text-center text-white shadow-2xl md:flex-row md:text-left">
-          {/* Text Content */}
-          <div className="max-w-2xl">
-            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-blue-300 backdrop-blur-xs">
-              <Sparkles className="size-3.5" />
-              <span>Instant Setup & Free Access</span>
-            </div>
-            <h2 className="font-heading text-3xl font-extrabold sm:text-4xl md:text-5xl">
-              Create an Account Today.
-            </h2>
-            <p className="mt-2 text-base text-slate-200 sm:text-lg">
-              Start completing verified micro-tasks and cash out your first rewards within hours. Contact us with any questions.
-            </p>
-          </div>
-
-          {/* Action Pill Buttons */}
-          <div className="flex w-full flex-col gap-3.5 sm:w-auto sm:flex-row">
-            <Link
-              to="/login"
-              className="flex items-center justify-center rounded-full border-2 border-white bg-transparent px-8 py-3.5 text-base font-semibold text-white transition hover:bg-white hover:text-[#171C54]"
-            >
-              Login
-            </Link>
-            <Link
-              to="/register"
-              className="flex items-center justify-center gap-2 rounded-full bg-[#3d4ef3] px-8 py-3.5 text-base font-semibold text-white shadow-lg shadow-[#3d4ef3]/30 transition hover:bg-blue-700"
-            >
-              <span>Signup Free</span>
-              <ArrowRight className="size-4" />
-            </Link>
-          </div>
-        </div>
+    <section className="relative overflow-hidden bg-linear-to-b from-background to-muted/40 px-4 py-24">
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div className="absolute top-1/2 left-1/2 size-150 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-primary/10 blur-3xl" />
       </div>
+
+      <motion.div
+        variants={fadeInUp}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.4 }}
+        className="relative mx-auto max-w-4xl text-center"
+      >
+        <h2 className="font-heading text-4xl font-bold text-foreground md:text-5xl">
+          Ready to Get <span className="text-primary">Started</span>?
+        </h2>
+        <p className="mx-auto mt-6 mb-10 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          Join thousands of earners and task creators already using Task Farm. Sign up free and
+          complete your first task in minutes.
+        </p>
+        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+          <Link
+            to="/register"
+            className="group flex w-full items-center justify-center gap-2 rounded-full bg-primary px-10 py-5 text-base font-bold text-primary-foreground shadow-2xl shadow-primary/40 transition-all duration-300 hover:scale-105 hover:shadow-primary/60 sm:w-auto"
+          >
+            Create Free Account
+            <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
+          </Link>
+          <Link
+            to="/login"
+            className="flex w-full items-center justify-center rounded-full border-2 border-border bg-background/80 px-10 py-5 text-base font-bold text-foreground backdrop-blur-sm transition-all duration-300 hover:border-primary/50 hover:bg-muted sm:w-auto"
+          >
+            Sign In
+          </Link>
+        </div>
+      </motion.div>
     </section>
   )
 }

@@ -1,4 +1,8 @@
 import { Star } from "lucide-react"
+import { motion } from "framer-motion"
+
+import { SectionHeading } from "@/components/landing/SectionHeading"
+import { fadeInUp, staggerContainer } from "@/lib/motion"
 
 const TESTIMONIALS = [
   {
@@ -47,60 +51,53 @@ const TESTIMONIALS = [
 
 export function TestimonialsSection() {
   return (
-    <section id="testimonials" className="w-full bg-[#171C54] py-14 md:py-24 px-4 md:px-8 lg:px-16 2xl:px-[10%] text-white">
+    <section id="testimonials" className="relative scroll-mt-16 bg-background px-4 py-20">
       <div className="mx-auto max-w-7xl">
-        {/* Section Badge */}
-        <div className="flex items-center justify-center md:justify-start">
-          <span className="inline-flex items-center rounded-full bg-blue-100/15 px-4 py-1 text-xs sm:text-sm font-semibold text-blue-300">
-            Testimonial
-          </span>
-        </div>
+        <SectionHeading
+          title={
+            <>
+              Loved by <span className="text-primary">Thousands</span>
+            </>
+          }
+          description="See what our earners are saying about Task Farm."
+        />
 
-        {/* Section Heading */}
-        <h2 className="mt-4 font-heading text-3xl font-extrabold sm:text-4xl md:text-5xl text-center md:text-left">
-          What Our Earners Say
-        </h2>
-
-        {/* Testimonials Grid */}
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.1 }}
+          className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
+        >
           {TESTIMONIALS.map((item) => (
-            <div
+            <motion.figure
               key={item.name}
-              className="flex flex-col justify-between rounded-3xl border border-white/10 bg-[#1D246C80] p-6 sm:p-7 backdrop-blur-md transition hover:-translate-y-1 hover:border-[#3d4ef3]/60 duration-300"
+              variants={fadeInUp}
+              className="flex flex-col justify-between rounded-2xl border border-border bg-card p-8 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
               <div>
-                {/* Quote Mark & Stars */}
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="font-serif text-4xl leading-none text-[#3d4ef3]">"</span>
-                  <div className="flex gap-1 text-amber-400">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="size-4 fill-current" />
-                    ))}
-                  </div>
+                <div className="mb-4 flex gap-1 text-amber-400" aria-label="5 out of 5 stars">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="size-4 fill-current" />
+                  ))}
                 </div>
-
-                <p className="text-sm leading-relaxed text-slate-200">
-                  {item.quote}
-                </p>
+                <blockquote className="text-sm leading-relaxed text-muted-foreground">
+                  &ldquo;{item.quote}&rdquo;
+                </blockquote>
               </div>
 
-              {/* Author Info */}
-              <div className="mt-6 flex items-center gap-3 border-t border-white/10 pt-4">
-                <div className="flex size-11 items-center justify-center rounded-full bg-[#3d4ef3] font-heading font-bold text-white shadow-md">
+              <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-5">
+                <div className="flex size-11 items-center justify-center rounded-full bg-primary font-heading font-bold text-primary-foreground">
                   {item.initial}
                 </div>
                 <div>
-                  <p className="font-heading text-base font-bold text-white">
-                    {item.name}
-                  </p>
-                  <p className="text-xs text-slate-300">
-                    {item.location}
-                  </p>
+                  <p className="font-heading text-base font-bold text-foreground">{item.name}</p>
+                  <p className="text-xs text-muted-foreground">{item.location}</p>
                 </div>
-              </div>
-            </div>
+              </figcaption>
+            </motion.figure>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   )
