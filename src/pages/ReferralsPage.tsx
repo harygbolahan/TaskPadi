@@ -169,7 +169,7 @@ export function ReferralsPage() {
   }
 
   const shareText = data
-    ? encodeURIComponent(`Join me on Task Farm and earn cash completing quick tasks! Sign up with my referral code ${data.code}: ${data.share_url}`)
+    ? encodeURIComponent(`Join me on Taskpadi and earn cash completing quick tasks! Sign up with my referral code ${data.code}: ${data.share_url}`)
     : ""
 
   if (isLoading) {
@@ -269,7 +269,7 @@ export function ReferralsPage() {
               <Send className="size-3.5" /> Telegram
             </a>
             <a
-              href={`mailto:?subject=Join TaskFarm&body=${shareText}`}
+              href={`mailto:?subject=Join Taskpadi&body=${shareText}`}
               className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
             >
               <Mail className="size-3.5" /> Email

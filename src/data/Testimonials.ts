@@ -28,7 +28,7 @@ export const TESTIMONIALS: Testimonial[] = [
     name: "Priya K.",
     role: "Stay-at-home parent, India",
     quote:
-      "Task Farm let me start earning again without needing a fixed schedule. Love the streak bonuses.",
+      "Taskpadi let me start earning again without needing a fixed schedule. Love the streak bonuses.",
     initials: "PK",
   },
 ]

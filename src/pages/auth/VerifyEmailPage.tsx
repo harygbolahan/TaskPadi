@@ -63,7 +63,7 @@ export function VerifyEmailPage() {
       .verifyEmail(fullCode)
       .then(() => refreshUser())
       .then(() => {
-        toast.success("Email verified successfully! Welcome to Task Farm.")
+        toast.success("Email verified successfully! Welcome to Taskpadi.")
         navigate("/dashboard")
       })
       .catch((error: unknown) => {

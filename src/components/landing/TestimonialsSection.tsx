@@ -7,7 +7,7 @@ import { fadeInUp, staggerContainer } from "@/lib/motion"
 const TESTIMONIALS = [
   {
     quote:
-      "Task Farm saved my semester! I complete simple Instagram and TikTok tasks during lunch and between lectures. Within minutes of requesting payout, money drops into my Kuda account.",
+      "Taskpadi saved my semester! I complete simple Instagram and TikTok tasks during lunch and between lectures. Within minutes of requesting payout, money drops into my Kuda account.",
     name: "Chinedu O.",
     location: "Lagos, Nigeria",
     initial: "C",
@@ -35,7 +35,7 @@ const TESTIMONIALS = [
   },
   {
     quote:
-      "Honestly the highest paying platform for micro-tasks online. I've tried multiple websites before, but Task Farm pays the fairest rates per task and never delays withdrawals.",
+      "Honestly the highest paying platform for micro-tasks online. I've tried multiple websites before, but Taskpadi pays the fairest rates per task and never delays withdrawals.",
     name: "Emeka N.",
     location: "Port Harcourt, Nigeria",
     initial: "E",
@@ -59,7 +59,7 @@ export function TestimonialsSection() {
               Loved by <span className="text-primary">Thousands</span>
             </>
           }
-          description="See what our earners are saying about Task Farm."
+          description="See what our earners are saying about Taskpadi."
         />
 
         <motion.div

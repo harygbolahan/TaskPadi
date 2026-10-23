@@ -22,7 +22,7 @@ export function CtaBand() {
           Ready to Get <span className="text-primary">Started</span>?
         </h2>
         <p className="mx-auto mt-6 mb-10 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          Join thousands of earners and task creators already using Task Farm. Sign up free and
+          Join thousands of earners and task creators already using Taskpadi. Sign up free and
           complete your first task in minutes.
         </p>
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">

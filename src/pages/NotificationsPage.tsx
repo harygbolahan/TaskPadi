@@ -442,7 +442,7 @@ export function NotificationsPage() {
                           {!isRead && (
                             <button
                               onClick={() => void markAsRead(notif.uuid)}
-                              className="cursor-pointer rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-1.5 text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all"
+                              className="cursor-pointer rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-1.5 text-emerald-500 hover:bg-emerald-500 hover:text-primary-foreground transition-all"
                               title="Mark as read"
                             >
                               <Check className="size-3.5 stroke-3" />

@@ -39,7 +39,7 @@ export function ReferralLinkCard({ referralLink }: ReferralLinkCardProps) {
             className={cn(
               "flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border-0 font-bold shadow-sm transition-all active:scale-95",
               copied
-                ? "bg-emerald-500 text-white shadow-emerald-500/20"
+                ? "bg-emerald-500 text-primary-foreground shadow-emerald-500/20"
                 : "bg-primary text-primary-foreground shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/30"
             )}
             title={copied ? "Copied!" : "Copy link"}

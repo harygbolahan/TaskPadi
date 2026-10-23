@@ -53,7 +53,7 @@ export function FeaturesSection() {
               Everything You Need to <span className="text-primary">Earn</span>
             </>
           }
-          description="Task Farm gives you a seamless, reliable way to turn spare minutes into real money."
+          description="Taskpadi gives you a seamless, reliable way to turn spare minutes into real money."
         />
 
         <motion.div

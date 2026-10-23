@@ -86,7 +86,7 @@ function MessageBubble({ ticketUuid, message }: { ticketUuid: string; message: S
   const isWorker = message.sender_type === "WORKER"
   const isBot = message.sender_type === "BOT"
 
-  const label = isBot ? "TaskFarm Assistant" : isWorker ? "You" : (message.sender_name ?? "Support agent")
+  const label = isBot ? "Taskpadi Assistant" : isWorker ? "You" : (message.sender_name ?? "Support agent")
   const Icon = isBot ? Sparkles : isWorker ? UserIcon : Headset
 
   return (

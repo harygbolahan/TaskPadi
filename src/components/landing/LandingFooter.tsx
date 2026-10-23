@@ -1,12 +1,13 @@
 import * as React from "react"
 import { Link } from "react-router-dom"
-import { Leaf, Mail, Phone, Send, MessageCircle } from "lucide-react"
+import { Mail, Phone, Send, MessageCircle } from "lucide-react"
 
 import { YoutubeIcon } from "@/components/landing/SocialIcons"
 
 import { newsletterApi } from "@/lib/api/newsletter"
 import { ApiError } from "@/lib/apiClient"
 import { toast } from "@/lib/ToastManager"
+import { BrandLogo } from "@/components/brand/BrandLogo"
 
 export function LandingFooter() {
   const [email, setEmail] = React.useState("")
@@ -21,19 +22,22 @@ export function LandingFooter() {
       .subscribe(email)
       .then(() => {
         setEmail("")
-        toast.success("Subscribed! Watch your inbox for high-paying task drops.")
+        toast.success(
+          "Subscribed! Watch your inbox for high-paying task drops."
+        )
       })
       .catch((err) => {
         const message =
           err instanceof ApiError
-            ? err.fieldError("email") ?? err.message
+            ? (err.fieldError("email") ?? err.message)
             : "Something went wrong. Please try again."
         toast.error(message)
       })
       .finally(() => setIsSubmitting(false))
   }
 
-  const columnTitle = "font-heading text-base font-semibold text-foreground mb-4"
+  const columnTitle =
+    "font-heading text-base font-semibold text-foreground mb-4"
   const linkClass = "text-muted-foreground transition-colors hover:text-primary"
   const socialClass =
     "flex size-9 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
@@ -43,26 +47,44 @@ export function LandingFooter() {
       <div className="mx-auto max-w-7xl">
         <div className="grid grid-cols-1 gap-10 pb-12 md:grid-cols-2 lg:grid-cols-4">
           <div>
-            <Link to="/" className="flex items-center gap-2">
-              <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <Leaf className="size-4.5" />
-              </div>
-              <span className="font-heading text-xl font-bold text-foreground">
-                Task<span className="text-primary">Farm</span>
-              </span>
+            <Link
+              to="/"
+              aria-label="Taskpadi home"
+              className="flex items-center"
+            >
+              <BrandLogo className="h-8" />
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              The most trusted platform connecting task creators with earners — micro-tasks,
-              social engagements, and reliable daily online earnings.
+              The most trusted platform connecting task creators with earners —
+              micro-tasks, social engagements, and reliable daily online
+              earnings.
             </p>
             <div className="mt-5 flex items-center gap-3">
-              <a href="https://whatsapp.com" target="_blank" rel="noreferrer" aria-label="WhatsApp" className={socialClass}>
+              <a
+                href="https://whatsapp.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="WhatsApp"
+                className={socialClass}
+              >
                 <MessageCircle className="size-4" />
               </a>
-              <a href="https://telegram.org" target="_blank" rel="noreferrer" aria-label="Telegram" className={socialClass}>
+              <a
+                href="https://telegram.org"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Telegram"
+                className={socialClass}
+              >
                 <Send className="size-4" />
               </a>
-              <a href="https://youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube" className={socialClass}>
+              <a
+                href="https://youtube.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="YouTube"
+                className={socialClass}
+              >
                 <YoutubeIcon className="size-4" />
               </a>
             </div>
@@ -71,20 +93,62 @@ export function LandingFooter() {
           <div>
             <h4 className={columnTitle}>Product</h4>
             <ul className="space-y-2.5 text-sm">
-              <li><a href="#features" className={linkClass}>Features</a></li>
-              <li><a href="#how-it-works" className={linkClass}>How It Works</a></li>
-              <li><a href="#tasks" className={linkClass}>Task Marketplace</a></li>
-              <li><a href="#testimonials" className={linkClass}>Testimonials</a></li>
+              <li>
+                <a href="#features" className={linkClass}>
+                  Features
+                </a>
+              </li>
+              <li>
+                <a href="#how-it-works" className={linkClass}>
+                  How It Works
+                </a>
+              </li>
+              <li>
+                <a href="#tasks" className={linkClass}>
+                  Task Marketplace
+                </a>
+              </li>
+              <li>
+                <a href="#testimonials" className={linkClass}>
+                  Testimonials
+                </a>
+              </li>
             </ul>
           </div>
 
           <div>
             <h4 className={columnTitle}>Support</h4>
             <ul className="space-y-2.5 text-sm">
-              <li><Link to="/support" className={linkClass}>Submit a Ticket</Link></li>
-              <li><a href="#faq" className={linkClass}>FAQ</a></li>
-              <li><a href="https://telegram.org" target="_blank" rel="noreferrer" className={linkClass}>Telegram Community</a></li>
-              <li><a href="https://whatsapp.com" target="_blank" rel="noreferrer" className={linkClass}>WhatsApp Help Desk</a></li>
+              <li>
+                <Link to="/support" className={linkClass}>
+                  Submit a Ticket
+                </Link>
+              </li>
+              <li>
+                <a href="#faq" className={linkClass}>
+                  FAQ
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://telegram.org"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={linkClass}
+                >
+                  Telegram Community
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://whatsapp.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={linkClass}
+                >
+                  WhatsApp Help Desk
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -93,7 +157,7 @@ export function LandingFooter() {
             <ul className="space-y-2.5 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
                 <Mail className="size-4 text-primary" />
-                <span>support@taskfarm.co</span>
+                <span>support@taskpadi.ng</span>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="size-4 text-primary" />
@@ -102,7 +166,10 @@ export function LandingFooter() {
             </ul>
 
             <form onSubmit={handleSubmitNewsletter} className="mt-5">
-              <label htmlFor="landing-newsletter" className="text-xs font-semibold text-muted-foreground">
+              <label
+                htmlFor="landing-newsletter"
+                className="text-xs font-semibold text-muted-foreground"
+              >
                 Get notified of top-paying task drops
               </label>
               <div className="mt-2 flex gap-2">
@@ -129,10 +196,16 @@ export function LandingFooter() {
 
         <div className="flex flex-col items-center justify-between gap-4 border-t border-border pt-8 text-sm text-muted-foreground md:flex-row">
           <div className="flex gap-6">
-            <Link to="/privacy" className={linkClass}>Privacy Policy</Link>
-            <Link to="/terms" className={linkClass}>Terms of Service</Link>
+            <Link to="/privacy" className={linkClass}>
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className={linkClass}>
+              Terms of Service
+            </Link>
           </div>
-          <p>&copy; {new Date().getFullYear()} Task Farm LTD. All rights reserved.</p>
+          <p>
+            &copy; {new Date().getFullYear()} Taskpadi LTD. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

@@ -308,7 +308,7 @@ export function ProfilePage() {
                   )}
                 </Avatar>
                 <label
-                  className="absolute right-0 bottom-0 flex size-6 cursor-pointer items-center justify-center rounded-full border border-neutral-950 bg-emerald-500 text-white transition-colors hover:bg-emerald-600 sm:size-6.5"
+                  className="absolute right-0 bottom-0 flex size-6 cursor-pointer items-center justify-center rounded-full border border-neutral-950 bg-emerald-500 text-primary-foreground transition-colors hover:bg-emerald-600 sm:size-6.5"
                   title="Change avatar"
                 >
                   {avatarUploading ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />}

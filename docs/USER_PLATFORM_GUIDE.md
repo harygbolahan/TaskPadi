@@ -1,6 +1,6 @@
-# TaskFarm — User Platform Guide
+# Taskpadi — User Platform Guide
 
-TaskFarm is a paid-microtask platform: workers browse tasks (follow an account, join a channel, watch a video, etc.), complete them, submit proof, and get paid to their wallet — which they can then withdraw to a Nigerian bank account. This guide walks through every screen a worker sees, what it's for, and how to use it.
+Taskpadi is a paid-microtask platform: workers browse tasks (follow an account, join a channel, watch a video, etc.), complete them, submit proof, and get paid to their wallet — which they can then withdraw to a Nigerian bank account. This guide walks through every screen a worker sees, what it's for, and how to use it.
 
 All data below is live — every screen described (aside from the marketing pages before login) reads and writes real data through the TaskSoftwareBackend API. Where a screen has a known limitation, it's called out explicitly.
 
@@ -9,7 +9,7 @@ All data below is live — every screen described (aside from the marketing page
 ## 1. Before signing in
 
 ### Landing page (`/`)
-The public homepage. Explains what TaskFarm is, shows how it works, featured task categories, testimonials, and platform stats, and funnels visitors to **Sign up** or **Log in**. The stats/testimonials/"how it works" steps here are static marketing copy, not live figures — that's expected for a homepage.
+The public homepage. Explains what Taskpadi is, shows how it works, featured task categories, testimonials, and platform stats, and funnels visitors to **Sign up** or **Log in**. The stats/testimonials/"how it works" steps here are static marketing copy, not live figures — that's expected for a homepage.
 
 ### Terms of Service (`/terms`) & Privacy Policy (`/privacy`)
 Static legal pages, linked from the footer and the registration form.

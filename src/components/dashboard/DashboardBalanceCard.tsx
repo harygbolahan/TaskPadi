@@ -90,7 +90,7 @@ export function DashboardBalanceCard({
   const activeSlideData = slides[currentSlide]
 
   return (
-    <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-emerald-900/30 bg-linear-to-br from-[#0B130E] via-[#081710] to-[#040D08] p-5 sm:p-5.5 text-white shadow-xl transition-all duration-300 before:absolute before:top-0 before:right-0 before:left-0 before:h-0.75 before:rounded-t-3xl before:bg-linear-to-r before:from-emerald-500 before:via-emerald-400 before:to-emerald-600/30 hover:shadow-2xl hover:shadow-emerald-950/40">
+    <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-emerald-900/30 bg-brand-gradient p-5 sm:p-5.5 text-white shadow-xl transition-all duration-300 before:absolute before:top-0 before:right-0 before:left-0 before:h-0.75 before:rounded-t-3xl before:bg-linear-to-r before:from-emerald-500 before:via-emerald-400 before:to-emerald-600/30 hover:shadow-2xl hover:shadow-emerald-950/40">
       {/* Dark emerald ambient glows */}
       <div className="pointer-events-none absolute -top-12 -right-12 size-48 rounded-full bg-emerald-500/10 blur-3xl transition-all duration-300 group-hover:bg-emerald-500/15" />
       <div className="pointer-events-none absolute -bottom-10 -left-10 size-40 rounded-full bg-emerald-950/40 blur-2xl" />

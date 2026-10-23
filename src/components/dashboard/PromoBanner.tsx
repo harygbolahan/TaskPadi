@@ -25,7 +25,7 @@ export function PromoBanner() {
             </span>
           </div>
           <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-neutral-400 sm:text-sm">
-            Get a share of the earnings of every worker you refer to Task Farm.
+            Get a share of the earnings of every worker you refer to Taskpadi.
             Share your link and start tracking your referral commissions in real
             time.
           </p>
@@ -33,7 +33,7 @@ export function PromoBanner() {
       </div>
 
       <Button
-        className="group/btn relative z-10 w-full shrink-0 border border-primary/30 bg-primary font-bold text-white shadow-lg shadow-primary/20 transition-all duration-300 hover:bg-primary/95 hover:shadow-primary/30 sm:w-auto"
+        className="group/btn relative z-10 w-full shrink-0 border border-primary/30 bg-primary font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-300 hover:bg-primary/95 hover:shadow-primary/30 sm:w-auto"
         nativeButton={false}
         render={<Link to="/referrals" />}
       >

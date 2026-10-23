@@ -240,7 +240,7 @@ export function WalletPage() {
           {/* Quick Hero Actions */}
           <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
             <Link to="/withdrawals" className="flex-1 sm:flex-initial">
-              <Button className="w-full cursor-pointer gap-2 rounded-2xl border-0 bg-emerald-500 px-5 py-6 font-extrabold text-white shadow-lg shadow-emerald-500/25 hover:bg-emerald-600">
+              <Button className="w-full cursor-pointer gap-2 rounded-2xl border-0 bg-emerald-500 px-5 py-6 font-extrabold text-primary-foreground shadow-lg shadow-emerald-500/25 hover:bg-emerald-600">
                 <ArrowUpRight className="size-4" /> Withdraw Now
               </Button>
             </Link>

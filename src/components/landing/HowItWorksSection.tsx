@@ -6,7 +6,7 @@ import { fadeInUp, staggerContainer } from "@/lib/motion"
 const STEPS = [
   {
     title: "Sign Up",
-    description: "Create your free Task Farm account in seconds — no deposit or card needed.",
+    description: "Create your free Taskpadi account in seconds — no deposit or card needed.",
   },
   {
     title: "Browse & Select",

@@ -1,9 +1,10 @@
 import * as React from "react"
 import { Link } from "react-router-dom"
-import { Menu, X, Leaf } from "lucide-react"
+import { Menu, X } from "lucide-react"
 import { motion } from "framer-motion"
 
 import { ThemeToggle } from "@/components/ThemeToggle"
+import { BrandLogo } from "@/components/brand/BrandLogo"
 
 const NAV_LINKS = [
   { href: "#features", label: "Features" },
@@ -13,17 +14,13 @@ const NAV_LINKS = [
   { href: "#faq", label: "FAQ" },
 ]
 
-const LINK_CLASS = "font-medium text-muted-foreground transition-colors hover:text-primary"
+const LINK_CLASS =
+  "font-medium text-muted-foreground transition-colors hover:text-primary"
 
 function Brand() {
   return (
-    <Link to="/" className="flex items-center gap-2">
-      <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-        <Leaf className="size-4.5" />
-      </div>
-      <span className="font-heading text-2xl font-bold text-foreground">
-        Task<span className="text-primary">Farm</span>
-      </span>
+    <Link to="/" aria-label="Taskpadi home" className="flex items-center">
+      <BrandLogo className="h-8" />
     </Link>
   )
 }

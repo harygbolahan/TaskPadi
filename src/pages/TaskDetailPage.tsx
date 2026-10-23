@@ -231,7 +231,7 @@ export function TaskDetailPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 className="flex flex-col items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-8 text-center"
               >
-                <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-emerald-500 text-white shadow-md shadow-emerald-500/20">
+                <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-emerald-500 text-primary-foreground shadow-md shadow-emerald-500/20">
                   <CheckCircle2 className="size-6" />
                 </div>
                 <h3 className="font-heading text-lg font-extrabold text-foreground">

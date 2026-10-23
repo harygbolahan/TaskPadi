@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
-import { ArrowLeft, Leaf } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 
 import { Card } from "@/components/ui/Card"
 import { ThemeToggle } from "@/components/ThemeToggle"
+import { BrandLogo } from "@/components/brand/BrandLogo"
 
 export function TermsPage() {
   return (
@@ -35,14 +36,8 @@ export function TermsPage() {
             Back to sign up
           </Link>
 
-          <Link
-            to="/"
-            className="flex items-center gap-1.5 font-heading text-sm font-bold tracking-tight text-foreground"
-          >
-            <div className="flex size-6 items-center justify-center rounded-md bg-linear-to-tr from-primary to-emerald-400 text-primary-foreground">
-              <Leaf className="size-3.5" />
-            </div>
-            <span>Task Farm</span>
+          <Link to="/" aria-label="Taskpadi home" className="flex items-center">
+            <BrandLogo className="h-6" />
           </Link>
         </div>
 
@@ -61,7 +56,7 @@ export function TermsPage() {
                 1. Acceptance of Terms
               </h2>
               <p className="mt-2">
-                By accessing and using Task Farm ("Platform"), you agree to be
+                By accessing and using Taskpadi ("Platform"), you agree to be
                 bound by these Terms of Service and all applicable laws and
                 regulations. If you do not agree to these terms, you are
                 prohibited from using the Platform.
@@ -97,7 +92,7 @@ export function TermsPage() {
               </h2>
               <p className="mt-2">
                 All submitted tasks undergo rigorous automated and manual
-                validation. Task Farm reserves the right to reject proofs that
+                validation. Taskpadi reserves the right to reject proofs that
                 are incomplete, edited, fraudulent, or do not match the task
                 rules. Valid earnings will be credited directly to your Platform
                 balance, subject to withdrawal limits.
@@ -121,7 +116,7 @@ export function TermsPage() {
                 5. Modifications to Terms
               </h2>
               <p className="mt-2">
-                Task Farm reserves the right to revise these terms at any time
+                Taskpadi reserves the right to revise these terms at any time
                 without prior notice. By continuing to use the Platform, you
                 agree to be bound by the current version of these Terms of
                 Service.

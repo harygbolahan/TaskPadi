@@ -12,6 +12,7 @@ import { useAuth } from "@/context/AuthContext"
 import { supportApi } from "@/lib/api/support"
 import { getEcho } from "@/lib/echoClient"
 import { cn, getInitials } from "@/lib/utils"
+import { BrandLogo } from "@/components/brand/BrandLogo"
 
 function SidebarNav({
   onNavigate,
@@ -28,7 +29,8 @@ function SidebarNav({
             {group.label}
           </p>
           {group.items.map((item) => {
-            const badgeCount = item.badgeKey === "support" ? supportUnreadCount : 0
+            const badgeCount =
+              item.badgeKey === "support" ? supportUnreadCount : 0
 
             return (
               <NavLink
@@ -96,7 +98,12 @@ function OnboardingBanner() {
     () => sessionStorage.getItem(ONBOARDING_BANNER_DISMISS_KEY) === "1"
   )
 
-  if (!profile || !profile.onboarding_required || profile.onboarded || dismissed) {
+  if (
+    !profile ||
+    !profile.onboarding_required ||
+    profile.onboarded ||
+    dismissed
+  ) {
     return null
   }
 
@@ -192,15 +199,7 @@ export function AppShellLayout() {
         <div className="flex flex-col gap-5">
           {/* Logo Section */}
           <Link to="/" className="flex items-center gap-2.5 px-2">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-tr from-primary to-primary/80 font-heading text-sm font-bold text-white shadow-lg shadow-primary/20">
-              TF
-            </span>
-            <div className="flex flex-col">
-              <span className="font-heading text-sm leading-tight font-bold text-foreground">
-                Task Farm
-              </span>
-            
-            </div>
+            <BrandLogo className="h-8" />
           </Link>
 
           {/* Profile Card under Logo */}
@@ -259,10 +258,7 @@ export function AppShellLayout() {
               to="/"
               className="flex items-center gap-2 font-heading text-sm font-bold md:hidden"
             >
-              <span className="flex size-6 items-center justify-center rounded-md bg-primary text-[10px] font-bold text-white">
-                TF
-              </span>
-              <span className="text-foreground">Task Farm</span>
+              <BrandLogo className="h-6" />
             </Link>
           </div>
 
@@ -319,12 +315,7 @@ export function AppShellLayout() {
                       className="flex items-center gap-2.5"
                       onClick={() => setMobileNavOpen(false)}
                     >
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary font-heading text-xs font-bold text-white">
-                        TF
-                      </span>
-                      <span className="font-heading text-sm font-bold text-foreground">
-                        Task Farm
-                      </span>
+                      <BrandLogo className="h-7" />
                     </Link>
                     <button
                       type="button"

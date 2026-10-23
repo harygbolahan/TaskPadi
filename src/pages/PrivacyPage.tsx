@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
-import { ArrowLeft, Leaf } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 
 import { Card } from "@/components/ui/Card"
 import { ThemeToggle } from "@/components/ThemeToggle"
+import { BrandLogo } from "@/components/brand/BrandLogo"
 
 export function PrivacyPage() {
   return (
@@ -35,14 +36,8 @@ export function PrivacyPage() {
             Back to sign up
           </Link>
 
-          <Link
-            to="/"
-            className="flex items-center gap-1.5 font-heading text-sm font-bold tracking-tight text-foreground"
-          >
-            <div className="flex size-6 items-center justify-center rounded-md bg-linear-to-tr from-primary to-emerald-400 text-primary-foreground">
-              <Leaf className="size-3.5" />
-            </div>
-            <span>Task Farm</span>
+          <Link to="/" aria-label="Taskpadi home" className="flex items-center">
+            <BrandLogo className="h-6" />
           </Link>
         </div>
 

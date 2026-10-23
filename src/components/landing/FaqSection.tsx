@@ -7,15 +7,15 @@ import { cn } from "@/lib/utils"
 
 const FAQS = [
   {
-    q: "Is it completely free to start earning on Task Farm?",
-    a: "Yes! Task Farm is 100% free to join. We never charge sign-up fees, activation fees, or monthly subscription fees. Simply register your account, select an available task, and start earning immediately.",
+    q: "Is it completely free to start earning on Taskpadi?",
+    a: "Yes! Taskpadi is 100% free to join. We never charge sign-up fees, activation fees, or monthly subscription fees. Simply register your account, select an available task, and start earning immediately.",
   },
   {
     q: "How long does it take to receive my withdrawal after requesting it?",
     a: "Withdrawals are processed instantly to within 15 minutes. Whether you are cashing out directly to your local bank account (GTBank, Kuda, Zenith, Access, etc.) or cryptocurrency wallet, your funds arrive without unnecessary delays.",
   },
   {
-    q: "What types of tasks are available on Task Farm?",
+    q: "What types of tasks are available on Taskpadi?",
     a: "We offer hundreds of verified tasks daily across Instagram, TikTok, YouTube, X (Twitter), Facebook, and mobile app stores. You get paid for following accounts, liking posts, leaving constructive comments, downloading apps, and answering quick surveys.",
   },
   {

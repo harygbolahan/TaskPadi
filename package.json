@@ -1,5 +1,5 @@
 {
-  "name": "TaskFarm",
+  "name": "taskpadi",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
+    "@fontsource-variable/archivo": "^5.3.0",
     "@fontsource-variable/dm-sans": "^5.2.8",
     "@fontsource-variable/familjen-grotesk": "^5.2.8",
     "@fontsource-variable/hanken-grotesk": "^5.2.8",

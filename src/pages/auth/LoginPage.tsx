@@ -74,7 +74,7 @@ export function LoginPage() {
   return (
     <AuthLayout
       title="Welcome back"
-      description="Log in to continue earning with Task Farm"
+      description="Log in to continue earning with Taskpadi"
       footer={
         <>
           Don't have an account?{" "}
