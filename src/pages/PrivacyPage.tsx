@@ -3,7 +3,6 @@ import { motion } from "framer-motion"
 import { ArrowLeft } from "lucide-react"
 
 import { Card } from "@/components/ui/Card"
-import { ThemeToggle } from "@/components/ThemeToggle"
 import { BrandLogo } from "@/components/brand/BrandLogo"
 
 export function PrivacyPage() {
@@ -15,10 +14,6 @@ export function PrivacyPage() {
 
       {/* Grid Pattern */}
       <div className="absolute inset-0 -z-20 bg-[linear-gradient(to_right,rgba(128,128,128,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(128,128,128,0.03)_1px,transparent_1px)] mask-[radial-gradient(ellipse_60%_50%_at_50%_50%,#000_80%,transparent_100%)] bg-size-[32px_32px]" />
-
-      <div className="absolute top-6 right-6 z-20">
-        <ThemeToggle />
-      </div>
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}

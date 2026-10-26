@@ -3,7 +3,6 @@ import { Link } from "react-router-dom"
 import { Menu, X } from "lucide-react"
 import { motion } from "framer-motion"
 
-import { ThemeToggle } from "@/components/ThemeToggle"
 import { BrandLogo } from "@/components/brand/BrandLogo"
 
 const NAV_LINKS = [
@@ -42,7 +41,6 @@ export function LandingNav() {
           <Link to="/login" className={LINK_CLASS}>
             Sign In
           </Link>
-          <ThemeToggle />
           <Link
             to="/register"
             className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
@@ -52,7 +50,6 @@ export function LandingNav() {
         </div>
 
         <div className="flex items-center gap-1 md:hidden">
-          <ThemeToggle />
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}

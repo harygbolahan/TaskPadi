@@ -31,7 +31,10 @@ export class ApiError extends Error {
   readonly errors?: ApiFieldErrors | null
 
   constructor(shape: ApiErrorShape, status: number) {
-    super(shape.message)
+    // Validation failures carry a generic message; surface the first field
+    // error instead so callers showing `err.message` tell the user what's wrong.
+    const firstFieldError = shape.errors ? Object.values(shape.errors)[0]?.[0] : undefined
+    super(firstFieldError ?? shape.message)
     this.name = "ApiError"
     this.code = shape.code
     this.status = status

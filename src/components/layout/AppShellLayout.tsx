@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion"
 
 import { Avatar, AvatarFallback } from "@/components/ui/Avatar"
 import { PopupBanner } from "@/components/PopupBanner"
-import { ThemeToggle } from "@/components/ThemeToggle"
 import { UniversalFooter } from "@/components/layout/UniversalFooter"
 import { SIDEBAR_NAV_GROUPS } from "@/data/SidebarNavItems"
 import { useAuth } from "@/context/AuthContext"
@@ -264,7 +263,6 @@ export function AppShellLayout() {
 
           {/* Right Header Navigation */}
           <div className="flex items-center gap-3">
-            <ThemeToggle />
             <NavLink
               to="/notifications"
               className="relative flex size-8.5 items-center justify-center rounded-lg border border-border/40 text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground"
