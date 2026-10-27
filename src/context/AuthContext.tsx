@@ -1,12 +1,14 @@
 /* eslint-disable react-refresh/only-export-components */
 import * as React from "react"
 
-import { getStoredToken, setStoredToken, setUnauthorizedHandler } from "@/lib/apiClient"
+import { ApiError, getStoredToken, setStoredToken, setUnauthorizedHandler } from "@/lib/apiClient"
 import { authApi } from "@/lib/api/auth"
 import { disconnectEcho } from "@/lib/echoClient"
 import type { AuthUser, WorkerProfile, WalletSummary, RegisterPayload, LoginPayload, MeResponse } from "@/lib/api/auth"
 
-type AuthStatus = "loading" | "authenticated" | "guest"
+// "error" = a token is stored but the session check failed for a transient reason
+// (network, 5xx); the token is kept so the user can retry instead of being logged out.
+type AuthStatus = "loading" | "authenticated" | "guest" | "error"
 
 interface AuthState {
   status: AuthStatus
@@ -20,6 +22,7 @@ interface AuthContextValue extends AuthState {
   register: (payload: RegisterPayload) => Promise<void>
   logout: () => Promise<void>
   refreshUser: () => Promise<MeResponse>
+  retrySession: () => void
 }
 
 const AuthContext = React.createContext<AuthContextValue | null>(null)
@@ -44,7 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => setUnauthorizedHandler(null)
   }, [clearSession])
 
-  React.useEffect(() => {
+  const loadSession = React.useCallback(() => {
     if (!getStoredToken()) {
       return
     }
@@ -54,10 +57,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .then((me) => {
         setState({ status: "authenticated", user: me.user, profile: me.profile, wallet: me.wallet })
       })
-      .catch(() => {
-        clearSession()
+      .catch((error: unknown) => {
+        // Only a rejected token ends the session. A 401 has already been handled by the
+        // unauthorized handler; 403 means the token can't act as a worker. Anything else
+        // (offline, 5xx, timeouts) must not log the user out.
+        if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+          clearSession()
+          return
+        }
+        setState((current) => ({ ...current, status: "error" }))
       })
   }, [clearSession])
+
+  React.useEffect(() => {
+    loadSession()
+  }, [loadSession])
+
+  const retrySession = React.useCallback(() => {
+    setState((current) => ({ ...current, status: "loading" }))
+    loadSession()
+  }, [loadSession])
 
   const login = React.useCallback(async (payload: LoginPayload) => {
     const session = await authApi.login(payload)
@@ -88,8 +107,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const value = React.useMemo<AuthContextValue>(
-    () => ({ ...state, login, register, logout, refreshUser }),
-    [state, login, register, logout, refreshUser],
+    () => ({ ...state, login, register, logout, refreshUser, retrySession }),
+    [state, login, register, logout, refreshUser, retrySession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
