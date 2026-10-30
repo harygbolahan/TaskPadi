@@ -53,28 +53,52 @@ export function PopupBanner() {
   const [open, setOpen] = React.useState(false)
   const [dismissing, setDismissing] = React.useState(false)
 
+  // Mirrors `popup` so the poll below can skip re-checking while one is
+  // already on screen without re-subscribing every time it changes.
+  const showingRef = React.useRef(false)
+  showingRef.current = popup !== null && open
+
   React.useEffect(() => {
     if (!user) return
 
     let cancelled = false
 
-    popupBroadcastsApi
-      .getActive()
-      .then((popups) => {
-        if (cancelled) return
-        const dismissedLocally = readDismissedCache()
-        const next = popups.find((p) => !dismissedLocally.has(p.uuid))
-        if (next) {
-          setPopup(next)
-          setOpen(true)
-        }
-      })
-      .catch(() => {
-        // A popup that fails to load just doesn't show — never blocks the app.
-      })
+    const check = () => {
+      if (showingRef.current) return
+
+      popupBroadcastsApi
+        .getActive()
+        .then((popups) => {
+          if (cancelled || showingRef.current) return
+          const dismissedLocally = readDismissedCache()
+          const next = popups.find((p) => !dismissedLocally.has(p.uuid))
+          if (next) {
+            setPopup(next)
+            setOpen(true)
+          }
+        })
+        .catch(() => {
+          // A popup that fails to load just doesn't show — never blocks the app.
+        })
+    }
+
+    // A worker who already has the app open when an admin publishes a popup
+    // would otherwise never see it until a full reload — re-check when the
+    // tab regains focus and on a slow interval.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check()
+    }
+
+    check()
+    document.addEventListener("visibilitychange", onVisible)
+    window.addEventListener("focus", check)
+    const interval = window.setInterval(check, 60_000)
 
     return () => {
       cancelled = true
+      document.removeEventListener("visibilitychange", onVisible)
+      window.removeEventListener("focus", check)
+      window.clearInterval(interval)
     }
   }, [user])
 
@@ -117,11 +141,25 @@ export function PopupBanner() {
         <DialogDescription className="text-sm whitespace-pre-wrap text-foreground/90">
           {popup.body}
         </DialogDescription>
-        {popup.dismissible && (
+        {(popup.action_url || popup.dismissible) && (
           <DialogFooter>
-            <Button onClick={handleDismiss} disabled={dismissing}>
-              Got it
-            </Button>
+            {popup.action_url && (
+              <Button
+                render={<a href={popup.action_url} target="_blank" rel="noopener noreferrer" />}
+                nativeButton={false}
+              >
+                {popup.action_label || "Open link"}
+              </Button>
+            )}
+            {popup.dismissible && (
+              <Button
+                variant={popup.action_url ? "outline" : "default"}
+                onClick={handleDismiss}
+                disabled={dismissing}
+              >
+                {popup.action_url ? "Dismiss" : "Got it"}
+              </Button>
+            )}
           </DialogFooter>
         )}
       </DialogContent>

@@ -4,6 +4,8 @@ export interface PopupBroadcast {
   uuid: string
   title: string
   body: string
+  action_url: string | null
+  action_label: string | null
   dismissible: boolean
   expires_at: string | null
   sent_at: string | null
