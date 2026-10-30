@@ -1,7 +1,7 @@
 import * as React from "react"
 import { NavLink } from "react-router-dom"
 import { motion } from "framer-motion"
-import { Home, ClipboardList, Wallet, User } from "lucide-react"
+import { Home, ClipboardList, Wallet, GraduationCap, User } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -15,6 +15,7 @@ const NAV_ITEMS: FooterNavItem[] = [
   { to: "/dashboard", label: "Home", icon: Home },
   { to: "/tasks", label: "Tasks", icon: ClipboardList },
   { to: "/withdrawals", label: "Withdrawal", icon: Wallet },
+  { to: "/tutorials", label: "Tutorials", icon: GraduationCap },
   { to: "/profile", label: "Profile", icon: User },
 ]
 
