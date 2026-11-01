@@ -47,6 +47,7 @@ import {
   type Assignment,
   type AssignmentStatus,
   type AssignmentsSummary,
+  type Submission,
 } from "@/lib/api/assignments"
 import { getEffectiveInstructions, getTaskTypeMeta, PLATFORM_LABELS } from "@/lib/taskTypeMeta"
 import { mapAssignmentStatusToDisplay, type DisplayTaskStatus } from "@/lib/taskStatus"
@@ -110,6 +111,31 @@ function formatDate(iso: string | null): string {
     minute: "2-digit",
     hour12: true,
   }).format(new Date(iso))
+}
+
+const REJECTION_REASON_TEXT: Record<string, string> = {
+  PROOF_UNREADABLE: "Your proof could not be read. Please upload a clearer one.",
+  ACTION_NOT_PERFORMED: "We could not confirm that you completed the required action.",
+  WRONG_ACCOUNT: "The proof shows a different account from the one required.",
+  DUPLICATE_PROOF: "This proof was already used on another task.",
+  AI_REJECTED: "Our automated check could not verify your proof.",
+  OTHER: "Your proof was not accepted.",
+}
+
+/** Human-readable reason for a rejected submission; never a raw code. */
+function rejectionMessage(sub: Submission | null | undefined): string {
+  if (!sub) return "No detailed reason provided."
+  if (sub.rejection_note?.trim()) return sub.rejection_note
+  if (sub.rejection_reason_code) {
+    return REJECTION_REASON_TEXT[sub.rejection_reason_code] ?? "Your proof was not accepted."
+  }
+  return "No detailed reason provided."
+}
+
+/** True when the latest attempt was rejected but the task is still open for a retry. */
+function isRetryAfterRejection(assignment: Assignment): boolean {
+  const status = assignment.latest_submission?.status
+  return assignment.status === "ACTIVE" && (status === "REJECTED" || status === "AUTO_REJECTED")
 }
 
 function TaskDetailPageInline({
@@ -307,9 +333,22 @@ function TaskDetailPageInline({
                 <AlertCircle className="size-5 text-rose-500" /> Rejection Note
               </h3>
               <p className="mt-1 text-xs leading-relaxed sm:text-sm">
-                {assignment.latest_submission?.rejection_note ??
-                  assignment.latest_submission?.rejection_reason_code ??
-                  "No detailed reason provided."}
+                {rejectionMessage(assignment.latest_submission)}
+              </p>
+            </Card>
+          )}
+
+          {isRetryAfterRejection(assignment) && (
+            <Card className="rounded-3xl border-rose-500/30 bg-rose-500/10 p-5 text-rose-700 dark:text-rose-300">
+              <h3 className="flex items-center gap-2 font-heading text-base font-bold">
+                <AlertCircle className="size-5 text-rose-500" /> Your last proof was rejected
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed sm:text-sm">
+                {rejectionMessage(assignment.latest_submission)}
+              </p>
+              <p className="mt-2 text-xs font-semibold sm:text-sm">
+                You can fix this and submit again
+                {assignment.expires_at ? ` before ${formatDate(assignment.expires_at)}` : ""}.
               </p>
             </Card>
           )}
@@ -815,10 +854,13 @@ export function MyTasksPage() {
                           </div>
                         )}
 
-                        {assignment.status === "REJECTED_FINAL" && assignment.latest_submission?.rejection_note && (
+                        {(assignment.status === "REJECTED_FINAL" || isRetryAfterRejection(assignment)) && (
                           <div className="flex items-start gap-1.5 rounded-xl bg-rose-500/10 p-2.5 text-xs font-medium text-rose-500">
                             <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
-                            <span className="line-clamp-2">{assignment.latest_submission.rejection_note}</span>
+                            <span className="line-clamp-2">
+                              {isRetryAfterRejection(assignment) ? "Rejected — fix and resubmit. " : ""}
+                              {rejectionMessage(assignment.latest_submission)}
+                            </span>
                           </div>
                         )}
                       </div>
