@@ -5,7 +5,7 @@ import {
   EyeOff,
   TrendingUp,
   Lock,
-  Zap,
+  HandCoins,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react"
@@ -192,7 +192,7 @@ export function DashboardBalanceCard({
             size="sm"
             className="h-10 w-full cursor-pointer gap-2 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-white shadow-2xs backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/10 hover:text-white"
           >
-            <Zap className="size-4 text-emerald-400" />
+            <HandCoins className="size-4 text-emerald-400" />
             Earn
           </Button>
         </Link>
