@@ -31,6 +31,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/Dialog"
 import { TaskCard } from "@/components/TaskCard"
+import { TasksTabs } from "@/components/TasksTabs"
 import { TaskDrawer } from "@/components/task-drawer/TaskDrawer"
 import { tasksApi, type TaskListing, type TaskFeedStats } from "@/lib/api/tasks"
 import { taskCategoriesApi, type TaskCategory } from "@/lib/api/taskCategories"
@@ -222,6 +223,10 @@ export function TaskMarketplacePage() {
       animate="show"
       className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 sm:gap-6 sm:p-6"
     >
+      <motion.div variants={itemVariants}>
+        <TasksTabs active="available" />
+      </motion.div>
+
       {/* 1. Hero Marketplace Banner */}
       <motion.div
         variants={itemVariants}

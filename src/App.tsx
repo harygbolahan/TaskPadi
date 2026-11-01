@@ -22,6 +22,7 @@ import { WalletPage } from "@/pages/WalletPage"
 import { WithdrawalsPage } from "@/pages/WithdrawalsPage"
 import { ReferralsPage } from "@/pages/ReferralsPage"
 import { AchievementsPage } from "@/pages/AchievementsPage"
+import { LeaderboardPage } from "@/pages/LeaderboardPage"
 import { TutorialsPage } from "@/pages/TutorialsPage"
 import { SupportPage } from "@/pages/SupportPage"
 import { NotificationsPage } from "@/pages/NotificationsPage"
@@ -55,6 +56,7 @@ export function App() {
             <Route path="/wallet" element={<WalletPage />} />
             <Route path="/withdrawals" element={<WithdrawalsPage />} />
             <Route path="/referrals" element={<ReferralsPage />} />
+            <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/achievements" element={<AchievementsPage />} />
             <Route path="/tutorials" element={<TutorialsPage />} />
             <Route path="/support" element={<SupportPage />} />

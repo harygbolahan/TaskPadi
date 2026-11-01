@@ -23,6 +23,7 @@ import { motion, AnimatePresence, type Variants } from "framer-motion"
 import { toast } from "@/lib/ToastManager"
 
 import { Button } from "@/components/ui/Button"
+import { TasksTabs } from "@/components/TasksTabs"
 import { Input } from "@/components/ui/Input"
 import {
   Select,
@@ -497,6 +498,8 @@ export function MyTasksPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 sm:gap-6 sm:p-6">
+      <TasksTabs active="mine" />
+
       {/* 1. Header Banner */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>

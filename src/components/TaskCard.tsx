@@ -175,11 +175,11 @@ export function TaskCard({ task, viewMode = "grid", onStart }: TaskCardProps) {
         </div>
 
         {/* Card Footer: Action */}
-        <div className="mt-5 flex items-center justify-end border-t border-muted/30 pt-3.5">
+        <div className="mt-5 flex items-center border-t border-muted/30 pt-3.5">
           <Button
             size="sm"
             onClick={() => onStart?.(task)}
-            className="h-8.5 cursor-pointer gap-1 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/30 active:scale-95"
+            className="h-9 w-full cursor-pointer justify-center gap-1.5rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/30 active:scale-95"
           >
             <span>Start task</span>
             <ArrowRight className="size-3.5" />

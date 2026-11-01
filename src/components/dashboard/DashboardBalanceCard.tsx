@@ -5,7 +5,7 @@ import {
   EyeOff,
   TrendingUp,
   Lock,
-  CheckCircle2,
+  Zap,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react"
@@ -186,14 +186,14 @@ export function DashboardBalanceCard({
 
       {/* Bottom Quick Action Buttons: Only My Tasks and Withdraw */}
       <div className="relative z-10 mt-2 grid w-full grid-cols-2 gap-2.5">
-        <Link to="/my-tasks" className="w-full">
+        <Link to="/tasks" className="w-full">
           <Button
             variant="ghost"
             size="sm"
             className="h-10 w-full cursor-pointer gap-2 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-white shadow-2xs backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/10 hover:text-white"
           >
-            <CheckCircle2 className="size-4 text-emerald-400" />
-            My Tasks
+            <Zap className="size-4 text-emerald-400" />
+            Earn
           </Button>
         </Link>
         <Link to="/withdrawals" className="w-full">

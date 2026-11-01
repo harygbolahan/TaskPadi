@@ -7,6 +7,7 @@ import {
   Banknote,
   Users,
   // Award,
+  Trophy,
   Bell,
   User,
   MessageCircle,
@@ -41,6 +42,7 @@ export const SIDEBAR_NAV_GROUPS: SidebarNavGroup[] = [
       { to: "/wallet", label: "Wallet", icon: Wallet },
       { to: "/withdrawals", label: "Withdrawals", icon: Banknote },
       { to: "/referrals", label: "Referrals", icon: Users },
+      { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
     ],
   },
   {
