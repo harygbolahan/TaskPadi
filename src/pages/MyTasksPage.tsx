@@ -614,7 +614,7 @@ export function MyTasksPage() {
               {summary?.pending_review_count ?? "—"}
             </span>
             <span className="mt-0.5 block text-[9px] font-medium text-muted-foreground sm:text-[10px]">
-              Awaiting advertiser approval
+              Submitted, awaiting review
             </span>
           </div>
         </Card>

@@ -70,7 +70,7 @@ export function DashboardBalanceCard({
         label: "Pending Earnings",
         amount: pending,
         badgeColor: "border-amber-500/30 bg-amber-500/10 text-amber-400",
-        subtitle: "Under advertiser verification",
+        subtitle: "Approved — being added to Available",
         showTrend: false,
       },
       {

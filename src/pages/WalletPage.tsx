@@ -273,7 +273,7 @@ export function WalletPage() {
               {wallet?.pending.formatted ?? "—"}
             </span>
             <span className="mt-0.5 block text-[10px] text-muted-foreground">
-              Under advertiser review
+              Approved — being added to Available
             </span>
           </div>
         </Card>
